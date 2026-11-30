@@ -6,8 +6,11 @@ import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import giftCardImg from "@/assets/carte-cadeau-photosurf-pays-basque.jpg";
 import { giftCardPolicy, giftCardPrice, giftCardDuration, GIFT_CARD_WHATSAPP_URL } from "@/lib/gift-card-policy";
+import { useOnlineBooking } from "@/lib/booking/launch";
+import { BookingButtons } from "@/components/booking/BookingButtons";
 
 export default function CarteCadeauSurfPaysBasque() {
+  const { visible } = useOnlineBooking();
   return (
     <div className="min-h-screen bg-background">
       <TopBanner />
@@ -34,7 +37,7 @@ export default function CarteCadeauSurfPaysBasque() {
             <h2 id="gift-conditions" className="mb-6 font-display text-3xl text-foreground">Conditions de la carte cadeau</h2>
             <dl className="grid gap-6 sm:grid-cols-3">
               <div><dt className="mb-2 flex items-center gap-2 font-semibold text-foreground"><CalendarDays className="size-5 text-primary" aria-hidden="true" /> Validité</dt><dd className="text-sm leading-relaxed text-muted-foreground">{giftCardPolicy.validityMonths} mois à compter de la date d’achat.</dd></div>
-              <div><dt className="mb-2 flex items-center gap-2 font-semibold text-foreground"><RefreshCw className="size-5 text-primary" aria-hidden="true" /> Report</dt><dd className="text-sm leading-relaxed text-muted-foreground">Un seul report de la séance est accepté. La nouvelle date est à convenir avec Thom.</dd></div>
+              <div><dt className="mb-2 flex items-center gap-2 font-semibold text-foreground"><RefreshCw className="size-5 text-primary" aria-hidden="true" /> Report</dt><dd className="text-sm leading-relaxed text-muted-foreground">Un report à ta demande est accepté. Si la météo empêche la séance, elle est reportée et tu gardes ton droit à la séance.</dd></div>
               <div><dt className="mb-2 font-semibold text-foreground">Remboursement</dt><dd className="text-sm leading-relaxed text-muted-foreground">Carte cadeau non remboursable, sous réserve des droits légaux applicables, notamment du droit de rétractation lorsqu’il s’applique.</dd></div>
             </dl>
           </section>
@@ -42,8 +45,17 @@ export default function CarteCadeauSurfPaysBasque() {
           <section aria-labelledby="gift-offer" className="mt-10 border-t border-border pt-10">
             <h2 id="gift-offer" className="mb-4 font-display text-3xl text-foreground">Offrir une carte cadeau</h2>
             <p className="mb-3 text-lg font-semibold text-primary">{giftCardPrice} · {giftCardDuration} de shooting · Toutes les photos numériques incluses</p>
-            <p className="mb-6 max-w-2xl leading-relaxed text-muted-foreground">Contacte Thom pour préparer ta carte cadeau.</p>
-            <Button asChild size="lg" className="h-auto min-h-11 whitespace-normal rounded-full bg-gradient-sunset px-7 py-3 text-foreground hover:opacity-90"><a href={GIFT_CARD_WHATSAPP_URL} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" /> Demander ma carte cadeau</a></Button>
+            {visible ? (
+              <>
+                <p className="mb-6 max-w-2xl leading-relaxed text-muted-foreground">Choisis la prestation et paie en ligne : tu reçois aussitôt par e-mail une carte prête à imprimer ou à transférer, avec son code et sa date d’expiration.</p>
+                <BookingButtons tone="light" />
+              </>
+            ) : (
+              <>
+                <p className="mb-6 max-w-2xl leading-relaxed text-muted-foreground">Contacte Thom pour préparer ta carte cadeau.</p>
+                <Button asChild size="lg" className="h-auto min-h-11 whitespace-normal rounded-full bg-gradient-sunset px-7 py-3 text-foreground hover:opacity-90"><a href={GIFT_CARD_WHATSAPP_URL} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" /> Demander ma carte cadeau</a></Button>
+              </>
+            )}
           </section>
         </div>
       </main>

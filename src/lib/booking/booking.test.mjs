@@ -1,0 +1,98 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { generateSlots, isOfferedSlot } from "./slots.ts";
+import { wallTimeToInstant, localTime, formatSlotFr } from "./time.ts";
+import { quote, euros, durationLabel } from "./pricing.ts";
+import { generateGiftCode, normalizeGiftCode, GIFT_CODE_PATTERN } from "./gift-code.ts";
+import { bookingErrorMessage } from "./errors.ts";
+import { verifyStripeSignature, signStripePayload } from "./stripe-signature.ts";
+
+const rules = [
+  { weekday: 6, startTime: "08:00", endTime: "12:00", stepMinutes: 60, mode: null },   // samedi, les deux modes
+  { weekday: 6, startTime: "17:00", endTime: "20:00", stepMinutes: 90, mode: "eau" },   // samedi soir, eau seulement
+];
+const base = { durationMinutes: 60, bufferMinutes: 30, minNoticeHours: 24, blocked: [], busy: [], rules,
+  now: new Date("2026-06-01T08:00:00Z") };
+
+test("les créneaux sont à l’heure d’Anglet, été comme hiver", () => {
+  assert.equal(wallTimeToInstant("2026-07-04", "08:00").toISOString(), "2026-07-04T06:00:00.000Z");
+  assert.equal(wallTimeToInstant("2026-12-05", "08:00").toISOString(), "2026-12-05T07:00:00.000Z");
+  // passage à l’heure d’été (29 mars 2026, 2 h -> 3 h)
+  assert.equal(wallTimeToInstant("2026-03-29", "09:00").toISOString(), "2026-03-29T07:00:00.000Z");
+  assert.equal(localTime(new Date("2026-07-04T06:00:00Z")), "08:00");
+  assert.equal(formatSlotFr(new Date("2026-07-04T06:00:00Z")), "samedi 4 juillet 2026 à 08 h 00");
+});
+
+test("les règles plage et eau donnent des créneaux différents", () => {
+  const [plage] = generateSlots({ ...base, mode: "plage", from: "2026-07-04", days: 1 });
+  const [eau] = generateSlots({ ...base, mode: "eau", from: "2026-07-04", days: 1 });
+  assert.deepEqual(plage.slots.map((s) => s.time), ["08:00", "09:00", "10:00", "11:00"]);
+  assert.deepEqual(eau.slots.map((s) => s.time), ["08:00", "09:00", "10:00", "11:00", "17:00", "18:30"]);
+  const [eau90] = generateSlots({ ...base, durationMinutes: 90, mode: "eau", from: "2026-07-04", days: 1 });
+  assert.deepEqual(eau90.slots.map((s) => s.time), ["08:00", "09:00", "10:00", "17:00", "18:30"]);
+});
+
+test("un créneau réservé ou en cours de paiement bloque aussi la marge de déplacement", () => {
+  const busy = [{ startsAt: "2026-07-04T07:00:00Z", blocksUntil: "2026-07-04T08:30:00Z" }]; // 09:00-10:00 + 30 min
+  const [d] = generateSlots({ ...base, busy, mode: "plage", from: "2026-07-04", days: 1 });
+  assert.deepEqual(d.slots.map((s) => s.time), ["11:00"]); // 08:00 finit à 09:00 + 30 min de marge : refusé
+});
+
+test("dates bloquées, délai de prévenance et jours sans règle", () => {
+  const blocked = [{ startsAt: "2026-07-04T08:00:00Z", endsAt: "2026-07-04T09:30:00Z", mode: "plage" }];
+  const [d] = generateSlots({ ...base, blocked, mode: "plage", from: "2026-07-04", days: 1 });
+  assert.deepEqual(d.slots.map((s) => s.time), ["08:00", "09:00"]);
+  const [e] = generateSlots({ ...base, blocked, mode: "eau", from: "2026-07-04", days: 1 });
+  assert.equal(e.slots.length, 6); // le blocage plage ne touche pas l’eau
+  const soon = generateSlots({ ...base, now: new Date("2026-07-03T07:30:00Z"), mode: "plage", from: "2026-07-04", days: 1 });
+  assert.deepEqual(soon[0].slots.map((s) => s.time), ["10:00", "11:00"]);
+  const [sun] = generateSlots({ ...base, mode: "plage", from: "2026-07-05", days: 1 });
+  assert.equal(sun.slots.length, 0);
+});
+
+test("créneaux ajoutés à la main et vérification d’un créneau proposé", () => {
+  const extraSlots = [{ startsAt: "2026-07-05T05:30:00Z", mode: "eau" }];
+  const q = { ...base, extraSlots, mode: "eau", from: "2026-07-05", days: 1 };
+  assert.deepEqual(generateSlots(q)[0].slots.map((s) => s.time), ["07:30"]);
+  assert.equal(isOfferedSlot(q, "2026-07-05T05:30:00Z"), true);
+  assert.equal(isOfferedSlot(q, "2026-07-05T06:00:00Z"), false);
+  assert.equal(isOfferedSlot({ ...q, mode: "plage" }, "2026-07-05T05:30:00Z"), false);
+});
+
+test("prix total, acompte et solde", () => {
+  const o = { id: "plage-photos", mode: "plage", deliverables: "photos", label: "x", durationMinutes: 60, priceCents: 12000,
+    depositCents: 3600, extraParticipantCents: 3000, bookable: true, giftable: true, active: true };
+  assert.deepEqual(quote(o, 1), { priceCents: 12000, depositCents: 3600, balanceCents: 8400, durationMinutes: 60 });
+  assert.deepEqual(quote(o, 3), { priceCents: 18000, depositCents: 3600, balanceCents: 14400, durationMinutes: 60 });
+  assert.throws(() => quote({ ...o, priceCents: null }, 1));
+  const sp = (x) => x.replace(/\s/g, " ");
+  assert.equal(sp(euros(3600)), "36 €");
+  assert.equal(sp(euros(3650)), "36,50 €");
+  assert.equal(durationLabel(90), "1 h 30");
+});
+
+test("codes de carte cadeau uniques et lisibles", () => {
+  const codes = new Set(Array.from({ length: 2000 }, () => generateGiftCode()));
+  assert.equal(codes.size, 2000);
+  for (const c of codes) assert.match(c, GIFT_CODE_PATTERN);
+  assert.equal(normalizeGiftCode(" pspb abcd efgh "), "PSPB-ABCD-EFGH");
+  assert.equal(normalizeGiftCode("abcd-efgh"), "PSPB-ABCD-EFGH");
+});
+
+test("messages d’erreur clairs pour le client", () => {
+  assert.match(bookingErrorMessage(new Error("ERROR: SLOT_TAKEN")), /vient d’être réservé/);
+  assert.match(bookingErrorMessage({ message: "CODE_EXPIRED" }), /expiré/);
+  assert.match(bookingErrorMessage({ message: "CODE_ALREADY_USED" }), /déjà été utilisé/);
+  assert.match(bookingErrorMessage(new Error("boom")), /WhatsApp/);
+});
+
+test("signature des notifications Stripe", async () => {
+  const payload = '{"id":"evt_1","type":"checkout.session.completed"}';
+  const t = 1_800_000_000;
+  const header = await signStripePayload(payload, "whsec_test", t);
+  assert.equal(await verifyStripeSignature(payload, header, "whsec_test", 300, t + 10), true);
+  assert.equal(await verifyStripeSignature(payload + " ", header, "whsec_test", 300, t + 10), false);
+  assert.equal(await verifyStripeSignature(payload, header, "autre", 300, t + 10), false);
+  assert.equal(await verifyStripeSignature(payload, header, "whsec_test", 300, t + 1000), false);
+  assert.equal(await verifyStripeSignature(payload, null, "whsec_test"), false);
+});

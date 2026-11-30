@@ -1,4 +1,6 @@
-import { Phone } from "lucide-react";
+import { CalendarCheck, Gift, Phone } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { useOnlineBooking } from "@/lib/booking/launch";
 import { PHONE_TEL, PHONE_DISPLAY, WHATSAPP_URL } from "@/lib/contact";
 
 const WhatsAppIcon = ({ className }: { className?: string }) => (
@@ -8,6 +10,22 @@ const WhatsAppIcon = ({ className }: { className?: string }) => (
 );
 
 export const MobileFixedCTA = () => {
+  const { visible } = useOnlineBooking();
+  if (visible) {
+    return (
+      <div className="fixed bottom-0 left-0 right-0 z-[60] md:hidden bg-white border-t border-border shadow-[0_-4px_12px_rgba(0,0,0,0.08)] flex" style={{ height: "56px", paddingBottom: "env(safe-area-inset-bottom)" }}>
+        <Link to="/reserver" className="flex-[1.3] flex items-center justify-center gap-2 bg-gradient-sunset text-foreground font-semibold text-sm">
+          <CalendarCheck className="w-5 h-5" /> Réserver
+        </Link>
+        <Link to="/offrir" className="flex-1 flex items-center justify-center gap-2 text-foreground font-semibold text-sm border-r border-border">
+          <Gift className="w-5 h-5" /> Offrir
+        </Link>
+        <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" aria-label="Question sur WhatsApp" className="w-14 flex items-center justify-center bg-[#25D366] text-white">
+          <WhatsAppIcon className="w-6 h-6" />
+        </a>
+      </div>
+    );
+  }
   return (
     <div
       className="fixed bottom-0 left-0 right-0 z-[60] md:hidden bg-white border-t border-border shadow-[0_-4px_12px_rgba(0,0,0,0.08)] flex"

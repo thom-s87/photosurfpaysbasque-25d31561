@@ -1,4 +1,5 @@
 import { ServicePage } from "@/components/ServicePage";
+import { ONLINE_BOOKING_LIVE } from "@/lib/booking/launch";
 import { allLinks } from "@/components/DiscoverAlso";
 import heroImg from "@/assets/gallery/paddle-hero.jpg";
 import g1 from "@/assets/gallery/paddle-silhouette.jpg";
@@ -37,7 +38,7 @@ const ShootingPaddlePaysBasque = () => (
     ]}
     pricing={
       <>
-        Session photo dès <strong>45€</strong> (1h sur l'eau). Tarifs packs photos détaillés sur la page d'accueil.
+        {ONLINE_BOOKING_LIVE ? <>Prix selon le mode de prise de vue et les livrables, affiché avant paiement sur la page <a href="/reserver" className="underline">Réserver une session</a>.</> : <>Session photo dès <strong>45€</strong> (1h sur l'eau). Tarifs packs photos détaillés sur la page d'accueil.</>}
       </>
     }
     discoverLinks={[allLinks.surf, allLinks.bodysurf, allLinks.hubSurf]}

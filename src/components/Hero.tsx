@@ -1,4 +1,7 @@
 import { Button } from "@/components/ui/button";
+import { BookingButtons } from "@/components/booking/BookingButtons";
+import { useOnlineBooking } from "@/lib/booking/launch";
+import { DELIVERY_DELAY } from "@/lib/booking/terms";
 import { useEffect, useState } from "react";
 import { ChevronDown, MapPin } from "lucide-react";
 
@@ -14,6 +17,7 @@ export { WhatsAppIcon };
 
 export const Hero = () => {
   const [scrollY, setScrollY] = useState(0);
+  const online = useOnlineBooking();
 
   useEffect(() => {
     const handleScroll = () => setScrollY(window.scrollY);
@@ -69,6 +73,9 @@ export const Hero = () => {
           </div>
 
           <div className="max-w-xl">
+            {online.visible ? (
+              <BookingButtons tone="dark" />
+            ) : (
             <Button
               size="lg"
               className="bg-gradient-sunset text-foreground px-6 min-[375px]:px-10 py-5 min-[375px]:py-7 text-sm min-[375px]:text-lg font-semibold rounded-full shadow-2xl hover:opacity-90 transition-opacity w-full min-[375px]:w-auto whitespace-normal text-center leading-tight animate-pulse-wave-yellow booking-hover shimmer-cta"
@@ -78,8 +85,9 @@ export const Hero = () => {
                 📸 Réserver ma session
               </a>
             </Button>
+            )}
             <p className="text-primary-foreground/80 mt-3 text-sm">
-              À partir de 45€ · Livraison photos en 48h
+              {online.visible ? `Photos et vidéos · Livraison en ${DELIVERY_DELAY} · Acompte en ligne` : "À partir de 45€ · Livraison photos en 48h"}
             </p>
           </div>
         </div>

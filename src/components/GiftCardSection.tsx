@@ -3,8 +3,10 @@ import { ArrowRight, CalendarDays, Gift, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import giftCardImg from "@/assets/carte-cadeau-photosurf-pays-basque.jpg";
 import { giftCardPolicy, giftCardPrice, giftCardDuration } from "@/lib/gift-card-policy";
+import { useOnlineBooking } from "@/lib/booking/launch";
 
 export function GiftCardSection() {
+  const { visible } = useOnlineBooking();
   return (
     <section id="cartes-cadeaux" aria-labelledby="gift-card-heading" className="scroll-mt-28 border-b border-border bg-background px-5 py-16 md:py-24">
       <div className="mx-auto max-w-5xl">
@@ -17,13 +19,20 @@ export function GiftCardSection() {
         </Link>
         <div className="mt-7 flex flex-wrap justify-center gap-x-7 gap-y-3 text-sm text-muted-foreground">
           <span className="flex items-center gap-2"><CalendarDays className="size-4 text-primary" aria-hidden="true" /> Valable {giftCardPolicy.validityMonths} mois</span>
-          <span className="flex items-center gap-2"><RefreshCw className="size-4 text-primary" aria-hidden="true" /> {giftCardPolicy.maxReschedules} report accepté</span>
+          <span className="flex items-center gap-2"><RefreshCw className="size-4 text-primary" aria-hidden="true" /> {giftCardPolicy.maxReschedules} report accepté · météo : toujours reporté</span>
           <span>Non remboursable*</span>
         </div>
         <div className="mt-7 text-center">
-          <Button asChild size="lg" className="h-auto min-h-11 whitespace-normal rounded-full bg-gradient-sunset px-7 py-3 text-foreground hover:opacity-90">
-            <Link to="/carte-cadeau-surf-pays-basque">Découvrir la carte cadeau <ArrowRight aria-hidden="true" /></Link>
-          </Button>
+          <div className="flex flex-wrap justify-center gap-3">
+            {visible && (
+              <Button asChild size="lg" className="h-auto min-h-11 whitespace-normal rounded-full bg-gradient-sunset px-7 py-3 text-foreground hover:opacity-90">
+                <Link to="/offrir"><Gift aria-hidden="true" /> Offrir une séance</Link>
+              </Button>
+            )}
+            <Button asChild size="lg" variant={visible ? "outline" : "default"} className={visible ? "h-auto min-h-11 whitespace-normal rounded-full px-7 py-3" : "h-auto min-h-11 whitespace-normal rounded-full bg-gradient-sunset px-7 py-3 text-foreground hover:opacity-90"}>
+              <Link to="/carte-cadeau-surf-pays-basque">Découvrir la carte cadeau <ArrowRight aria-hidden="true" /></Link>
+            </Button>
+          </div>
           <p className="mt-4 text-xs leading-relaxed text-muted-foreground">* Sous réserve des droits légaux applicables, notamment du droit de rétractation.</p>
         </div>
       </div>

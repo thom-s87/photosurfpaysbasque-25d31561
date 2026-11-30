@@ -1,4 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
+import { ONLINE_BOOKING_LIVE } from "@/lib/booking/launch";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
   createRootRouteWithContext,
@@ -36,7 +37,7 @@ const LOCAL_BUSINESS_JSONLD = JSON.stringify({
   areaServed: ["Anglet", "Biarritz", "Bidart", "Guéthary", "Hendaye"].map(
     (name) => ({ "@type": "City", name }),
   ),
-  priceRange: "45€ - 150€",
+  ...(ONLINE_BOOKING_LIVE ? {} : { priceRange: "45€ - 150€" }),
   currenciesAccepted: "EUR",
   openingHours: "Mo-Su 07:00-20:00",
   sameAs: ["https://www.instagram.com/photosurfpaysbasque"],
@@ -59,7 +60,7 @@ const LOCAL_BUSINESS_JSONLD = JSON.stringify({
     "@type": "ReserveAction",
     target: {
       "@type": "EntryPoint",
-      urlTemplate: "https://wa.me/33695349187",
+      urlTemplate: ONLINE_BOOKING_LIVE ? "https://photosurfpaysbasque.fr/reserver" : "https://wa.me/33695349187",
       inLanguage: "fr",
       actionPlatform: [
         "http://schema.org/DesktopWebPlatform",
@@ -71,21 +72,24 @@ const LOCAL_BUSINESS_JSONLD = JSON.stringify({
     {
       "@type": "Offer",
       name: "Session photo dans l'eau",
-      description:
-        "Shooting photo surf / sports aquatiques dans l'eau au Pays Basque, à partir de 45 € l'heure.",
-      price: "45",
+      description: ONLINE_BOOKING_LIVE
+        ? "Shooting photo et vidéo surf depuis la plage ou dans l'eau au Pays Basque, réservation et acompte en ligne."
+        : "Shooting photo surf / sports aquatiques dans l'eau au Pays Basque, à partir de 45 € l'heure.",
+      ...(ONLINE_BOOKING_LIVE ? {} : { price: "45" }),
       priceCurrency: "EUR",
       availability: "https://schema.org/InStock",
       areaServed: ["Anglet", "Biarritz", "Bidart"],
       url: "https://photosurfpaysbasque.fr/#tarifs",
     },
   ],
-  offers: {
-    "@type": "AggregateOffer",
-    lowPrice: "45",
-    priceCurrency: "EUR",
-    offerCount: 1,
-  },
+  ...(ONLINE_BOOKING_LIVE ? {} : {
+    offers: {
+      "@type": "AggregateOffer",
+      lowPrice: "45",
+      priceCurrency: "EUR",
+      offerCount: 1,
+    },
+  }),
   knowsAbout: [
     "Photographie de surf",
     "Vidéo de surf",
@@ -104,7 +108,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "📸 Photographe surf à Anglet & Biarritz. Capture ta session dans l'eau dès 45€. Réservation rapide par WhatsApp ou tél. Réponse en 15 min !",
+          ONLINE_BOOKING_LIVE
+            ? "📸 Photographe surf à Anglet & Biarritz. Photos et vidéos depuis la plage ou dans l'eau. Réserve ton créneau en ligne, ou pose tes questions sur WhatsApp."
+            : "📸 Photographe surf à Anglet & Biarritz. Capture ta session dans l'eau dès 45€. Réservation rapide par WhatsApp ou tél. Réponse en 15 min !",
       },
       {
         name: "keywords",
@@ -126,7 +132,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         property: "og:description",
         content:
-          "Photographe surf à Anglet & Biarritz. Sessions photo à l'eau dès 45€. Famille, grossesse, natation. Réservation WhatsApp.",
+          ONLINE_BOOKING_LIVE
+            ? "Photographe surf à Anglet & Biarritz. Photos et vidéos depuis la plage ou dans l'eau. Famille, grossesse, natation. Réservation en ligne."
+            : "Photographe surf à Anglet & Biarritz. Sessions photo à l'eau dès 45€. Famille, grossesse, natation. Réservation WhatsApp.",
       },
       { property: "og:url", content: "https://photosurfpaysbasque.fr/" },
       {

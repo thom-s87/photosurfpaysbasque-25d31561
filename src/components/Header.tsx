@@ -1,5 +1,7 @@
 import { Instagram, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Link } from "@tanstack/react-router";
+import { useOnlineBooking } from "@/lib/booking/launch";
 import logoImg from "@/assets/logo-photosurf.png";
 import { PHONE_TEL, PHONE_DISPLAY } from "@/lib/contact";
 
@@ -13,6 +15,7 @@ const WhatsAppIcon = ({ className }: { className?: string }) => (
 );
 
 export const Header = () => {
+  const online = useOnlineBooking();
   return (
     <header className="fixed top-[30px] w-full bg-night/85 backdrop-blur-md z-50 border-b border-primary-foreground/10">
       <div className="container mx-auto px-4 py-1.5 md:py-2">
@@ -37,12 +40,18 @@ export const Header = () => {
             <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram PhotoSurfPaysBasque" className="text-primary-foreground/50 hover:text-primary-foreground transition-colors">
               <Instagram className="w-5 h-5" />
             </a>
+              {online.visible ? (
+                <Button size="sm" className="bg-gradient-sunset text-foreground font-semibold rounded-full px-5 h-9 text-[13px] hover:opacity-90 transition-opacity booking-hover" asChild>
+                  <Link to="/reserver">Réserver une session</Link>
+                </Button>
+              ) : (
               <Button size="sm" className="bg-gradient-sunset text-foreground font-semibold rounded-full px-5 h-9 text-[13px] hover:opacity-90 transition-opacity animate-pulse-wave-yellow booking-hover" asChild>
                 <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
                   <WhatsAppIcon className="w-4 h-4 mr-2" />
                   Réserver
                 </a>
               </Button>
+              )}
             </div>
           </nav>
 

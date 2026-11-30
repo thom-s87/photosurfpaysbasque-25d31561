@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { MapPin, Waves } from "lucide-react";
 import { SurfContactForm } from "@/components/SurfContactForm";
+import { BookingButtons } from "@/components/booking/BookingButtons";
 import { MobileFixedCTA } from "@/components/MobileFixedCTA";
 import { DiscoverAlso, allLinks } from "@/components/DiscoverAlso";
 import {
@@ -140,6 +141,7 @@ const PhotographeSurfAnglet = () => {
              <p className="text-base md:text-lg text-foreground/70 leading-relaxed max-w-3xl mx-auto mb-8 md:mb-10">
                Chaque session est pensée pour capturer l'énergie de l'océan et vos meilleurs moments sur les plages d'Anglet.
              </p>
+            <BookingButtons tone="light" className="mb-5 items-center" />
             <Button
               size="lg"
               className="bg-golden hover:bg-golden/90 text-foreground px-7 py-4 min-[375px]:px-8 min-[375px]:py-5 md:px-10 md:py-6 text-base min-[375px]:text-lg md:text-xl font-bold rounded-full shadow-2xl hover:opacity-90 transition-opacity w-full sm:w-auto"
@@ -368,6 +370,7 @@ const PhotographeSurfAnglet = () => {
             <p className="text-primary-foreground/90 text-base min-[375px]:text-lg md:text-xl mb-8 md:mb-10 leading-relaxed">
               Un message suffit. Je vérifie les conditions à Anglet et on s'organise dans l'heure.
             </p>
+            <BookingButtons tone="dark" className="mb-5 items-center" />
             <Button
               size="lg"
               className="bg-golden hover:bg-golden/90 text-foreground px-8 py-5 min-[375px]:px-10 min-[375px]:py-6 md:px-12 md:py-7 text-base min-[375px]:text-lg md:text-xl font-bold rounded-full shadow-2xl hover:opacity-90 transition-opacity w-full sm:w-auto"

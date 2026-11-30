@@ -1,0 +1,108 @@
+import { useState } from "react";
+import { CheckCircle2, Loader2, MessageCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { BookingShell, Step, SummaryRow } from "@/components/booking/BookingShell";
+import { SlotPicker } from "@/components/booking/SlotPicker";
+import { CustomerFields, customerIsValid, emptyCustomer, type Customer } from "@/components/booking/CustomerFields";
+import { useCatalog } from "@/components/booking/useCatalog";
+import { useBookingPreview } from "@/lib/booking/launch";
+import { checkGiftCode, redeemGiftCode } from "@/lib/booking/booking.functions";
+import { formatSlotFr } from "@/lib/booking/time";
+import type { Mode } from "@/lib/booking/slots";
+import { WHATSAPP_URL } from "@/lib/contact";
+
+type Card = { code: string; prestation: string; recipient: string; mode: string; deliverables: string; duration: string | null; expiresLabel: string | null; modeKey: Mode; durationMinutes: number | null };
+
+export default function UtiliserCarteCadeau() {
+  const apercu = useBookingPreview();
+  const catalog = useCatalog(apercu);
+  const [code, setCode] = useState("");
+  const [card, setCard] = useState<Card | null>(null);
+  const [startsAt, setStartsAt] = useState<string | null>(null);
+  const [customer, setCustomer] = useState<Customer>(emptyCustomer);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<{ startsAt: string; label: string } | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  if (catalog && !catalog.open) {
+    return (
+      <BookingShell kicker="Carte cadeau" title="Utiliser ma carte cadeau" intro="Pour l’instant, envoie-moi ton code sur WhatsApp et on cale la date ensemble.">
+        <Button asChild size="lg" className="rounded-full bg-gradient-sunset text-foreground"><a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer"><MessageCircle /> Envoyer mon code</a></Button>
+      </BookingShell>
+    );
+  }
+
+  const check = async () => {
+    setBusy(true); setError(null); setCard(null);
+    const r = await checkGiftCode({ data: { code, apercu } }).catch(() => ({ ok: false as const, code: null, message: "Une erreur est survenue." }));
+    setBusy(false);
+    if (r.ok && "card" in r) setCard(r.card as Card); else setError(r.message);
+  };
+  const confirm = async () => {
+    if (!card || !startsAt) return;
+    setBusy(true); setError(null);
+    const r = await redeemGiftCode({ data: { code: card.code, startsAt, name: customer.name, email: customer.email, phone: customer.phone,
+      participants: customer.participants, level: customer.level as "débutant", notes: customer.notes || undefined, origin: window.location.origin, apercu } })
+      .catch(() => ({ ok: false as const, code: null, message: "Une erreur est survenue." }));
+    setBusy(false);
+    if (r.ok && "startsAt" in r) { setDone({ startsAt: r.startsAt, label: r.label }); return; }
+    setError(r.message);
+    if (r.code === "SLOT_TAKEN" || r.code === "SLOT_BLOCKED" || r.code === "SLOT_NOT_OFFERED") { setStartsAt(null); setRefreshKey((k) => k + 1); }
+  };
+
+  if (done) {
+    return (
+      <BookingShell kicker="Carte cadeau" title="C’est réservé !">
+        <p className="mb-4 flex items-center gap-2 text-lg font-semibold"><CheckCircle2 className="text-green-600" /> {done.label}</p>
+        <p className="text-lg">{formatSlotFr(new Date(done.startsAt))} (heure d’Anglet).</p>
+        <p className="mt-4 text-muted-foreground">Rien à payer : la séance est réglée par la carte cadeau. Un e-mail de confirmation arrive, et je te confirme le spot la veille selon les conditions.</p>
+      </BookingShell>
+    );
+  }
+
+  return (
+    <BookingShell kicker="Carte cadeau" title="Utiliser ma carte cadeau" testMode={catalog?.testMode}
+      intro={<p>Saisis ton code, puis choisis ton créneau dans le calendrier. La séance est déjà payée : aucun acompte à régler.</p>}>
+      <Step n={1} title="Ton code">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="flex-1"><Label htmlFor="gc-code">Code de la carte (ex. PSPB-AB12-CD34)</Label>
+            <Input id="gc-code" className="mt-1 h-12 font-mono text-lg uppercase tracking-wider" value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" /></div>
+          <Button size="lg" className="h-12 rounded-full" onClick={check} disabled={busy || code.trim().length < 8}>{busy && !card ? <Loader2 className="animate-spin" /> : null} Vérifier</Button>
+        </div>
+        {error && !card && <p role="alert" className="mt-4 rounded-lg bg-destructive/10 p-4 text-sm text-destructive">{error}</p>}
+        {card && (
+          <dl className="mt-6 rounded-xl border-2 border-foreground/80 bg-card p-5">
+            <SummaryRow label="Pour" value={card.recipient} />
+            <SummaryRow label="Prestation" value={card.prestation} />
+            <SummaryRow label="Prise de vue" value={card.mode} />
+            <SummaryRow label="Livrables" value={card.deliverables} />
+            {card.duration && <SummaryRow label="Durée" value={card.duration} />}
+            <SummaryRow label="Valable jusqu’au" value={card.expiresLabel} />
+            <SummaryRow label="À payer" value="0 € (déjà réglé)" strong />
+          </dl>
+        )}
+      </Step>
+      {card && (
+        <>
+          <Step n={2} title="Ton créneau">
+            {card.durationMinutes ? <SlotPicker mode={card.modeKey} durationMinutes={card.durationMinutes} apercu={apercu} value={startsAt} onChange={setStartsAt} refreshKey={refreshKey} />
+              : <p className="text-muted-foreground">Cette carte se réserve avec moi directement : écris-moi sur WhatsApp.</p>}
+          </Step>
+          <Step n={3} title="Tes coordonnées">
+            <CustomerFields value={customer} onChange={setCustomer} maxParticipants={catalog?.maxParticipants ?? 3} />
+          </Step>
+          <section className="border-t border-border pt-8">
+            {error && <p role="alert" className="mb-4 rounded-lg bg-destructive/10 p-4 text-sm text-destructive">{error}</p>}
+            <Button size="lg" disabled={!startsAt || !customerIsValid(customer) || busy} onClick={confirm} className="h-auto min-h-12 w-full rounded-full bg-gradient-sunset px-8 py-3 text-base font-semibold text-foreground hover:opacity-90 sm:w-auto">
+              {busy ? <Loader2 className="animate-spin" /> : null} Confirmer ma séance
+            </Button>
+            <p className="mt-3 text-sm text-muted-foreground">Le code est marqué comme utilisé à la confirmation. En cas de mauvaise météo, on décale et tu gardes ton droit à la séance.</p>
+          </section>
+        </>
+      )}
+    </BookingShell>
+  );
+}

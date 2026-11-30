@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { ONLINE_BOOKING_LIVE } from "@/lib/booking/launch";
 import { setSeo } from "@/lib/seo";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -52,7 +53,7 @@ const faqItems = [
 
 const PhotographeBodySurfPaysBasque = () => {
   useEffect(() => {
-    setSeo({ title: "Photographe Body Surf Pays Basque | Photos à l'eau", description: "Spécialiste de la photo body surf au Pays Basque. Immortalise tes rides sans planche dans l'océan basque. Sessions dès 45€ à Anglet et Biarritz.", keywords: "photographe body surf pays basque, photo bodysurf anglet, body surf biarritz, bodysurf photography basque country", path: '/photographe-body-surf-pays-basque' });
+    setSeo({ title: "Photographe Body Surf Pays Basque | Photos à l'eau", description: ONLINE_BOOKING_LIVE ? "Spécialiste de la photo body surf au Pays Basque. Immortalise tes rides sans planche dans l'océan basque, à Anglet et Biarritz. Réservation en ligne." : "Spécialiste de la photo body surf au Pays Basque. Immortalise tes rides sans planche dans l'océan basque. Sessions dès 45€ à Anglet et Biarritz.", keywords: "photographe body surf pays basque, photo bodysurf anglet, body surf biarritz, bodysurf photography basque country", path: '/photographe-body-surf-pays-basque' });
   }, []);
 
   const jsonLd = {

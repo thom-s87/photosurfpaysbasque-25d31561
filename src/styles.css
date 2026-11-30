@@ -521,3 +521,10 @@ a[role="button"]:active,
     transition: none !important;
   }
 }
+
+/* Printable gift card: only the card is printed. */
+@media print {
+  body * { visibility: hidden; }
+  .gift-card-print, .gift-card-print * { visibility: visible; }
+  .gift-card-print { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; }
+}

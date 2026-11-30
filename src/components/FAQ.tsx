@@ -5,6 +5,39 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { useScrollFadeIn } from "@/hooks/useScrollFadeIn";
+import { useOnlineBooking } from "@/lib/booking/launch";
+import { BALANCE_PAYMENT_METHODS, DELIVERY_DELAY } from "@/lib/booking/terms";
+import { giftCardPolicy } from "@/lib/gift-card-policy";
+
+/** Answers used once online booking is live (replace the 45 €/h + packs model). */
+const onlineAnswers: Record<string, string> = {
+  "Combien coûte une session photo surf à Anglet ?":
+    "Le prix dépend du mode de prise de vue (depuis la plage ou dans l’eau) et des livrables (photos, vidéo ou photos + vidéo). Sur la page « Réserver une session », tu vois la durée, le prix total, l’acompte et le solde avant de payer.",
+  "Comment réserver une session ?":
+    "En ligne : choisis le mode, les livrables et un créneau libre dans le calendrier, puis paie l’acompte. Tu reçois la confirmation par e-mail dès que le paiement est validé. Pour une question ou une demande sur mesure, écris-moi sur WhatsApp au 06 95 34 91 87.",
+  "Sous combien de temps je reçois mes photos ?":
+    `Ta galerie privée arrive sous ${DELIVERY_DELAY} après la séance. Pour les urgences (cadeau, départ, concours…), un traitement express est possible sur demande.`,
+  "Et si les conditions ne sont pas bonnes ?":
+    "On décale sans frais : ton acompte ou ta carte cadeau reste valable pour la nouvelle date. Dans l’eau, la réalisation dépend des conditions de mer ; je te confirme le spot la veille selon la houle, le vent et la marée.",
+  "Peut-on venir en groupe ?":
+    "Oui ! Indique le nombre de participants en réservant : le prix total s’affiche avant le paiement. Pour un grand groupe, écris-moi sur WhatsApp.",
+  "Quels moyens de paiement acceptez-vous ?":
+    `À la réservation, tu paies l’acompte en ligne par carte bancaire (paiement sécurisé Stripe). Le solde se règle le jour de la séance (${BALANCE_PAYMENT_METHODS}). Une carte cadeau est payée en totalité en ligne.`,
+};
+
+const onlineExtraFaqs = [
+  {
+    question: "Puis-je reporter ma séance ?",
+    answer: `Oui, un report à ta demande est accepté. Si la météo ne permet pas la séance, je la reporte sans limite et tu gardes ton droit à la séance.`,
+  },
+  {
+    question: "Comment fonctionne la carte cadeau ?",
+    answer: `Tu choisis la prestation et tu paies en ligne. Tu reçois aussitôt par e-mail une carte à imprimer ou à transférer, avec un code unique et une date d’expiration exacte : elle est valable ${giftCardPolicy.validityMonths} mois à compter de l’achat. La personne qui la reçoit choisit son créneau sur « Utiliser ma carte cadeau », sans rien payer de plus.`,
+  },
+];
+
+const withOnline = (list: { question: string; answer: string }[]) =>
+  list.map((f) => (onlineAnswers[f.question] ? { ...f, answer: onlineAnswers[f.question] as string } : f));
 
 const visibleFaqs = [
   {
@@ -66,6 +99,10 @@ const allFaqs = [...visibleFaqs, ...accordionFaqs];
 
 export const FAQ = () => {
   const ref = useScrollFadeIn();
+  const { visible: online } = useOnlineBooking();
+  const shownVisible = online ? withOnline(visibleFaqs) : visibleFaqs;
+  const shownAccordion = online ? [...withOnline(accordionFaqs), ...onlineExtraFaqs] : accordionFaqs;
+  const shownAll = [...shownVisible, ...shownAccordion];
 
   return (
     <section id="faq" className="py-16 min-[375px]:py-20 md:py-28 px-5 md:px-4 bg-background">
@@ -79,7 +116,7 @@ export const FAQ = () => {
 
         {/* FAQ visible dans le HTML */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 mb-14 md:mb-20">
-          {visibleFaqs.map((faq, i) => (
+          {shownVisible.map((faq, i) => (
             <article
               key={i}
               className="bg-sand rounded-2xl p-6 md:p-8"
@@ -100,7 +137,7 @@ export const FAQ = () => {
             Autres questions
           </p>
           <Accordion type="single" collapsible className="w-full">
-            {accordionFaqs.map((faq, i) => (
+            {shownAccordion.map((faq, i) => (
               <AccordionItem key={i} value={`item-${i}`} className="border-border/60">
                 <AccordionTrigger className="text-left text-foreground hover:no-underline text-base min-[375px]:text-lg font-medium py-5">
                   {faq.question}
@@ -121,7 +158,7 @@ export const FAQ = () => {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "FAQPage",
-            mainEntity: allFaqs.map((faq) => ({
+            mainEntity: shownAll.map((faq) => ({
               "@type": "Question",
               name: faq.question,
               acceptedAnswer: {

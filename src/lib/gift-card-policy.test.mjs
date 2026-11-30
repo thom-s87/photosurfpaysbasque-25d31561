@@ -64,5 +64,5 @@ test("la base de données reprend les mêmes conditions", () => {
   assert.match(sql, new RegExp(`gift_card_validity_basis text not null default '${giftCardPolicy.validityBasis}'`));
   assert.match(sql, new RegExp(`weather_grace_days integer not null default ${giftCardPolicy.weatherGraceDays}`));
   assert.match(sql, new RegExp(`timezone text not null default '${giftCardPolicy.timezone}'`));
-  assert.match(sql, /'cadeau-180-photos-video', 'plage', 'photos_video', 'Carte cadeau 180 € · Photos \+ vidéo', 18000/);
+  assert.match(sql, /'cadeau-180-photos-video', 'sportif', 'Carte cadeau 180 €', 'plage', 'photos_video', 'Carte cadeau 180 € · Photos \+ vidéo', 18000/);
 });

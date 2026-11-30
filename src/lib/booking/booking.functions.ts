@@ -63,8 +63,10 @@ export const getAvailability = createServerFn({ method: "GET" })
     } catch (e) { return fail(e); }
   });
 
+const deliverables = z.enum(["photos", "video", "photos_video"]);
+
 export const startBooking = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ offerId: z.string().max(60), apercu: z.boolean().optional(), ...customer }).parse(d))
+  .inputValidator((d: unknown) => z.object({ offerId: z.string().max(60), deliverables, apercu: z.boolean().optional(), ...customer }).parse(d))
   .handler(async ({ data }) => {
     try {
       const s = await assertOpen(data.apercu);
@@ -82,7 +84,7 @@ export const getBookingResult = createServerFn({ method: "GET" })
 
 export const startGiftCard = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({
-    offerId: z.string().max(60), recipientFirstName: z.string().trim().min(1).max(40),
+    offerId: z.string().max(60), deliverables, recipientFirstName: z.string().trim().min(1).max(40),
     buyerEmail: z.string().trim().email().max(160), origin: z.string().max(200).optional(), apercu: z.boolean().optional(),
   }).parse(d))
   .handler(async ({ data }) => {

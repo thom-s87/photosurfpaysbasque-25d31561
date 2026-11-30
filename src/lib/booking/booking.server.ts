@@ -3,7 +3,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { generateSlots, isOfferedSlot, type AvailabilityRule, type Mode, type SlotQuery } from "./slots.ts";
-import { DELIVERABLES_LABEL, MODE_LABEL, durationLabel, euros, isConfigured, type Deliverables, type Offer } from "./pricing.ts";
+import { DELIVERABLES_LABEL, MODE_LABEL, deliverableChoices, durationLabel, euros, isConfigured, type Category, type Deliverables, type Offer, type OfferDeliverables } from "./pricing.ts";
 import { formatSlotFr, localDate } from "./time.ts";
 import { generateGiftCode } from "./gift-code.ts";
 import { formatGiftCardExpiry } from "../gift-card-policy.ts";
@@ -49,12 +49,12 @@ export async function loadSettings(): Promise<BookingSettings> {
 }
 
 type OfferRow = {
-  id: string; mode: Mode; deliverables: Deliverables; label: string; duration_minutes: number | null;
+  id: string; mode: Mode; deliverables: OfferDeliverables; category: Category; session: string; max_participants: number | null; label: string; duration_minutes: number | null;
   price_cents: number | null; deposit_cents: number | null; extra_participant_cents: number;
   bookable: boolean; giftable: boolean; active: boolean; sort: number;
 };
 export const toOffer = (r: OfferRow): Offer => ({
-  id: r.id, mode: r.mode, deliverables: r.deliverables, label: r.label, durationMinutes: r.duration_minutes,
+  id: r.id, mode: r.mode, deliverables: r.deliverables, category: r.category, session: r.session, maxParticipants: r.max_participants, label: r.label, durationMinutes: r.duration_minutes,
   priceCents: r.price_cents, depositCents: r.deposit_cents, extraParticipantCents: r.extra_participant_cents,
   bookable: r.bookable, giftable: r.giftable, active: r.active,
 });
@@ -187,7 +187,7 @@ export function siteOrigin(clientOrigin?: string): string {
 // Bookings
 // ---------------------------------------------------------------------------
 export interface BookingInput {
-  offerId: string; startsAt: string; name: string; email: string; phone: string;
+  offerId: string; deliverables: Deliverables; startsAt: string; name: string; email: string; phone: string;
   participants: number; level: string; notes?: string | undefined; origin?: string | undefined;
 }
 
@@ -195,10 +195,11 @@ export async function startDepositCheckout(input: BookingInput, s: BookingSettin
   assertPaymentsAllowed();
   const offer = await loadOffer(input.offerId);
   if (!offer || !isConfigured(offer) || !offer.bookable) throw new Error("OFFER_UNAVAILABLE");
+  if (!deliverableChoices(offer).includes(input.deliverables)) throw new Error("OFFER_UNAVAILABLE");
   await assertOfferedSlot(offer.mode, offer.durationMinutes, input.startsAt, s);
 
   const { data: booking, error } = await db().rpc("hold_booking", {
-    p_offer_id: offer.id, p_starts_at: input.startsAt, p_name: input.name, p_email: input.email,
+    p_offer_id: offer.id, p_deliverables: input.deliverables, p_starts_at: input.startsAt, p_name: input.name, p_email: input.email,
     p_phone: input.phone, p_participants: input.participants, p_level: input.level, p_notes: input.notes ?? null,
   });
   if (error) throw new Error(error.message);
@@ -207,7 +208,7 @@ export async function startDepositCheckout(input: BookingInput, s: BookingSettin
   try {
     const when = formatSlotFr(new Date(booking.starts_at), s.timezone);
     const session = await createCheckoutSession({
-      name: `Acompte · ${offer.label}`,
+      name: `Acompte · ${offer.label} · ${DELIVERABLES_LABEL[input.deliverables]}`,
       description: `${when} · ${durationLabel(offer.durationMinutes)} · total ${euros(booking.price_cents)}, solde ${euros(booking.balance_cents)} le jour de la séance`,
       amountCents: booking.deposit_cents,
       email: input.email,
@@ -239,7 +240,7 @@ export async function bookingBySession(sessionId: string) {
 // Gift cards
 // ---------------------------------------------------------------------------
 export interface GiftCardInput {
-  offerId: string; recipientFirstName: string; buyerEmail: string; origin?: string | undefined;
+  offerId: string; deliverables: Deliverables; recipientFirstName: string; buyerEmail: string; origin?: string | undefined;
 }
 
 export const COMMITTED_OFFER_ID = "cadeau-180-photos-video";
@@ -252,11 +253,12 @@ export async function startGiftCardCheckout(input: GiftCardInput, opts: { admin?
   const allowed = !!offer && offer.giftable && offer.priceCents != null &&
     (offer.active || (opts.admin === true && offer.id === COMMITTED_OFFER_ID));
   if (!offer || !allowed || offer.priceCents == null) throw new Error("OFFER_UNAVAILABLE");
+  if (!deliverableChoices(offer).includes(input.deliverables)) throw new Error("OFFER_UNAVAILABLE");
   // Unique code; retry on the (very unlikely) collision.
   let card: { id: string; code: string } | null = null;
   for (let i = 0; i < 5 && !card; i++) {
     const { data, error } = await db().from("gift_cards").insert({
-      code: generateGiftCode(), offer_id: offer.id, mode: offer.mode, deliverables: offer.deliverables,
+      code: generateGiftCode(), offer_id: offer.id, mode: offer.mode, deliverables: input.deliverables,
       offer_label: offer.label, duration_minutes: offer.durationMinutes, price_cents: offer.priceCents,
       recipient_first_name: input.recipientFirstName, buyer_email: input.buyerEmail.toLowerCase(),
     }).select("id, code").single();
@@ -268,7 +270,7 @@ export async function startGiftCardCheckout(input: GiftCardInput, opts: { admin?
   const origin = siteOrigin(input.origin);
   const session = await createCheckoutSession({
     name: `Carte cadeau · ${offer.label}`,
-    description: `Pour ${input.recipientFirstName} · ${MODE_LABEL[offer.mode]} · ${DELIVERABLES_LABEL[offer.deliverables]}${offer.durationMinutes ? ` · ${durationLabel(offer.durationMinutes)}` : ""}`,
+    description: `Pour ${input.recipientFirstName} · ${MODE_LABEL[offer.mode]} · ${DELIVERABLES_LABEL[input.deliverables]}${offer.durationMinutes ? ` · ${durationLabel(offer.durationMinutes)}` : ""}`,
     amountCents: offer.priceCents,
     email: input.buyerEmail,
     successUrl: `${origin}/carte-cadeau-confirmee?session_id={CHECKOUT_SESSION_ID}`,

@@ -8,13 +8,14 @@ import { ChoiceCards } from "@/components/booking/ChoiceCards";
 import { useCatalog } from "@/components/booking/useCatalog";
 import { useBookingPreview } from "@/lib/booking/launch";
 import { startGiftCard } from "@/lib/booking/booking.functions";
-import { DELIVERABLES_LABEL, MODE_LABEL, durationLabel, euros, type Deliverables } from "@/lib/booking/pricing";
+import { CATEGORY_LABEL, DELIVERABLES_LABEL, MODE_LABEL, deliverableChoices, durationLabel, euros, type Category, type Deliverables } from "@/lib/booking/pricing";
 import type { Mode } from "@/lib/booking/slots";
 import { giftCardPolicy, GIFT_CARD_WHATSAPP_URL } from "@/lib/gift-card-policy";
 
 export default function OffrirSeance() {
   const apercu = useBookingPreview();
   const catalog = useCatalog(apercu);
+  const [session, setSession] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode | null>(null);
   const [deliverables, setDeliverables] = useState<Deliverables | null>(null);
   const [recipient, setRecipient] = useState("");
@@ -22,7 +23,8 @@ export default function OffrirSeance() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const offers = useMemo(() => (catalog?.offers ?? []).filter((o) => o.giftable && o.priceCents != null), [catalog]);
-  const offer = offers.find((o) => o.mode === mode && o.deliverables === deliverables) ?? null;
+  const sessionOffers = offers.filter((o) => o.session === session);
+  const offer = sessionOffers.find((o) => o.mode === mode) ?? null;
   const months = catalog?.giftCardValidityMonths ?? giftCardPolicy.validityMonths;
 
   if (!catalog) return <BookingShell kicker="Carte cadeau" title="Offrir une séance"><p className="flex items-center gap-2 text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Chargement…</p></BookingShell>;
@@ -33,11 +35,11 @@ export default function OffrirSeance() {
       </BookingShell>
     );
   }
-  const valid = !!offer && recipient.trim().length > 0 && /\S+@\S+\.\S+/.test(email);
+  const valid = !!offer && !!deliverables && recipient.trim().length > 0 && /\S+@\S+\.\S+/.test(email);
   const submit = async () => {
     if (!offer || !valid) return;
     setBusy(true); setError(null);
-    const r = await startGiftCard({ data: { offerId: offer.id, recipientFirstName: recipient.trim(), buyerEmail: email.trim(), origin: window.location.origin, apercu } })
+    const r = await startGiftCard({ data: { offerId: offer.id, deliverables: deliverables ?? "photos_video", recipientFirstName: recipient.trim(), buyerEmail: email.trim(), origin: window.location.origin, apercu } })
       .catch(() => ({ ok: false as const, code: null, message: "Une erreur est survenue. Réessaie ou écris-moi sur WhatsApp." }));
     if (r.ok) { window.location.assign(r.url); return; }
     setBusy(false); setError(r.message);
@@ -48,10 +50,30 @@ export default function OffrirSeance() {
       intro={<p>Choisis la prestation, sans date : la personne qui reçoit la carte choisira elle-même son créneau. Tu reçois par e-mail une carte prête à imprimer ou à transférer.</p>}>
       <Step n={1} title="La prestation">
         <div className="grid gap-6">
-          <ChoiceCards name="mode" legend="Mode de prise de vue" value={mode} onChange={(m) => { setMode(m); if (deliverables && !offers.some((o) => o.mode === m && o.deliverables === deliverables)) setDeliverables(null); }}
-            choices={(["plage", "eau"] as Mode[]).map((m) => ({ value: m, title: MODE_LABEL[m], hint: m === "eau" ? "Selon les conditions de mer le jour J." : "Au téléobjectif depuis le sable.", disabled: !offers.some((o) => o.mode === m) }))} />
-          <ChoiceCards name="deliverables" legend="Livrables" columns={3} value={deliverables} onChange={setDeliverables}
-            choices={(["photos", "video", "photos_video"] as Deliverables[]).map((d) => ({ value: d, title: DELIVERABLES_LABEL[d], disabled: !mode || !offers.some((o) => o.mode === mode && o.deliverables === d) }))} />
+          {(["sportif", "famille", "groupes"] as Category[]).map((c) => {
+            const sessions = [...new Set(offers.filter((o) => o.category === c).map((o) => o.session))];
+            if (sessions.length === 0) return null;
+            return (
+              <fieldset key={c}>
+                <legend className="mb-2 font-semibold text-foreground">{CATEGORY_LABEL[c]}</legend>
+                <div className="flex flex-wrap gap-2">
+                  {sessions.map((name) => (
+                    <button key={name} type="button" aria-pressed={session === name}
+                      onClick={() => { setSession(name); const ms = offers.filter((o) => o.session === name).map((o) => o.mode); if (!mode || !ms.includes(mode)) setMode(ms.length === 1 ? ms[0] ?? null : null); }}
+                      className={`min-h-11 rounded-xl border-2 px-4 py-2 text-sm font-semibold transition-colors ${session === name ? "border-primary bg-primary/10" : "border-border hover:border-primary/50"}`}>{name}</button>
+                  ))}
+                </div>
+              </fieldset>
+            );
+          })}
+          {session && (
+            <>
+              <ChoiceCards name="mode" legend="Mode de prise de vue" value={mode} onChange={setMode}
+                choices={(["plage", "eau"] as Mode[]).map((m) => { const o = sessionOffers.find((x) => x.mode === m); return { value: m, title: `${MODE_LABEL[m]}${o?.priceCents != null ? ` · ${euros(o.priceCents)}` : ""}`, hint: m === "eau" ? "Selon les conditions de mer le jour J." : "Au téléobjectif depuis le sable.", disabled: !o }; })} />
+              <ChoiceCards name="deliverables" legend="Livrables (même prix)" columns={3} value={deliverables} onChange={setDeliverables}
+                choices={(["photos", "video", "photos_video"] as Deliverables[]).map((d) => ({ value: d, title: DELIVERABLES_LABEL[d], disabled: !offer || !deliverableChoices(offer).includes(d) }))} />
+            </>
+          )}
         </div>
         {offer && offer.priceCents != null && (
           <dl className="mt-6 rounded-xl border-2 border-foreground/80 bg-card p-5">

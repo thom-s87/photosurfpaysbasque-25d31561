@@ -8,16 +8,18 @@ import { CustomerFields, customerIsValid, emptyCustomer, type Customer } from "@
 import { useCatalog } from "@/components/booking/useCatalog";
 import { useBookingPreview } from "@/lib/booking/launch";
 import { releaseHold, startBooking } from "@/lib/booking/booking.functions";
-import { DELIVERABLES_LABEL, MODE_LABEL, durationLabel, euros, quote, type Deliverables } from "@/lib/booking/pricing";
+import { CATEGORY_LABEL, DELIVERABLES_LABEL, MODE_LABEL, deliverableChoices, durationLabel, euros, quote, type Category, type Deliverables } from "@/lib/booking/pricing";
 import type { Mode } from "@/lib/booking/slots";
 import { formatSlotFr } from "@/lib/booking/time";
 import { WHATSAPP_URL } from "@/lib/contact";
 
 const DELIVERABLES: Deliverables[] = ["photos", "video", "photos_video"];
+const CATEGORIES: Category[] = ["sportif", "famille", "groupes"];
 
 export default function Reserver() {
   const apercu = useBookingPreview();
   const catalog = useCatalog(apercu);
+  const [session, setSession] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode | null>(null);
   const [deliverables, setDeliverables] = useState<Deliverables | null>(null);
   const [startsAt, setStartsAt] = useState<string | null>(null);
@@ -34,7 +36,9 @@ export default function Reserver() {
   }, []);
 
   const offers = useMemo(() => (catalog?.offers ?? []).filter((o) => o.bookable), [catalog]);
-  const offer = offers.find((o) => o.mode === mode && o.deliverables === deliverables) ?? null;
+  const sessionOffers = offers.filter((o) => o.session === session);
+  const offer = sessionOffers.find((o) => o.mode === mode) ?? null;
+  const maxParticipants = offer?.maxParticipants ?? catalog?.maxParticipants ?? 3;
   const q = offer ? quote(offer, customer.participants) : null;
 
   if (!catalog) return <BookingShell kicker="Réservation" title="Réserver une session"><p className="flex items-center gap-2 text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Chargement…</p></BookingShell>;
@@ -46,12 +50,11 @@ export default function Reserver() {
     );
   }
 
-  const modes = (["plage", "eau"] as Mode[]).filter((m) => offers.some((o) => o.mode === m));
   const submit = async () => {
-    if (!offer || !startsAt || !customerIsValid(customer)) return;
+    if (!offer || !deliverables || !startsAt || !customerIsValid(customer)) return;
     setBusy(true); setError(null);
     const r = await startBooking({ data: {
-      offerId: offer.id, startsAt, name: customer.name, email: customer.email, phone: customer.phone,
+      offerId: offer.id, deliverables: deliverables ?? "photos_video", startsAt, name: customer.name, email: customer.email, phone: customer.phone,
       participants: customer.participants, level: customer.level as "débutant", notes: customer.notes || undefined,
       origin: window.location.origin, apercu,
     } }).catch(() => ({ ok: false as const, code: null, message: "Une erreur est survenue. Réessaie ou écris-moi sur WhatsApp." }));
@@ -65,22 +68,50 @@ export default function Reserver() {
       intro={<p>Choisis ta prise de vue, tes livrables et ton créneau. Tu paies l’acompte en ligne, le solde se règle le jour de la séance.</p>}>
       {cancelled && <p className="mb-6 rounded-lg bg-muted p-4 text-sm">Paiement annulé : ton créneau a été libéré. Tu peux en choisir un autre.</p>}
 
-      <Step n={1} title="Mode de prise de vue">
-        <ChoiceCards name="mode" legend="Où je te photographie" value={mode} onChange={(m) => { setMode(m); setStartsAt(null); if (deliverables && !offers.some((o) => o.mode === m && o.deliverables === deliverables)) setDeliverables(null); }}
-          choices={[
-            { value: "plage", title: MODE_LABEL.plage, hint: "Au téléobjectif depuis le sable.", disabled: !modes.includes("plage") },
-            { value: "eau", title: MODE_LABEL.eau, hint: "Au caisson, à côté de toi. Selon les conditions de mer.", disabled: !modes.includes("eau") },
-          ]} />
+      <Step n={1} title="Ta séance">
+        <div className="grid gap-5">
+          {CATEGORIES.map((c) => {
+            const sessions = [...new Set(offers.filter((o) => o.category === c).map((o) => o.session))];
+            if (sessions.length === 0) return null;
+            return (
+              <fieldset key={c}>
+                <legend className="mb-2 font-semibold text-foreground">{CATEGORY_LABEL[c]}</legend>
+                <div className="flex flex-wrap gap-2">
+                  {sessions.map((name) => {
+                    const from = Math.min(...offers.filter((o) => o.session === name).map((o) => o.priceCents ?? 0));
+                    return (
+                      <button key={name} type="button" aria-pressed={session === name}
+                        onClick={() => { setSession(name); setStartsAt(null); const ms = offers.filter((o) => o.session === name).map((o) => o.mode); if (!mode || !ms.includes(mode)) setMode(ms.length === 1 ? ms[0] ?? null : null); }}
+                        className={`min-h-11 rounded-xl border-2 px-4 py-2 text-left text-sm font-semibold transition-colors ${session === name ? "border-primary bg-primary/10" : "border-border hover:border-primary/50"}`}>
+                        {name}<span className="block text-xs font-normal text-muted-foreground">dès {euros(from)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            );
+          })}
+        </div>
       </Step>
 
-      <Step n={2} title="Livrables">
-        <ChoiceCards name="deliverables" legend="Ce que tu reçois" columns={3} value={deliverables} onChange={(d) => { setDeliverables(d); setStartsAt(null); }}
-          choices={DELIVERABLES.map((d) => ({ value: d, title: DELIVERABLES_LABEL[d], disabled: !mode || !offers.some((o) => o.mode === mode && o.deliverables === d) }))} />
+      <Step n={2} title="Prise de vue et livrables">
+        {session ? (
+          <div className="grid gap-6">
+            <ChoiceCards name="mode" legend="Où je te photographie" value={mode} onChange={(m) => { setMode(m); setStartsAt(null); }}
+              choices={(["plage", "eau"] as Mode[]).map((m) => {
+                const o = sessionOffers.find((x) => x.mode === m);
+                return { value: m, title: `${MODE_LABEL[m]}${o?.priceCents != null ? ` · ${euros(o.priceCents)}` : ""}`, hint: m === "plage" ? "Au téléobjectif depuis le sable." : "Au caisson, à côté de toi. Selon les conditions de mer.", disabled: !o };
+              })} />
+            <ChoiceCards name="deliverables" legend="Ce que tu reçois (même prix)" columns={3} value={deliverables} onChange={setDeliverables}
+              choices={DELIVERABLES.map((d) => ({ value: d, title: DELIVERABLES_LABEL[d], disabled: !offer || !deliverableChoices(offer).includes(d) }))} />
+          </div>
+        ) : <p className="text-muted-foreground">Choisis d’abord ta séance.</p>}
         {mode === "eau" && <p className="mt-3 text-sm text-muted-foreground">Dans l’eau, la réalisation dépend des conditions de mer. Je te confirme le spot la veille ; si la mer ne le permet pas, on décale sans frais.</p>}
-        {q && (
+        {q && offer && (
           <dl className="mt-6 rounded-xl border-2 border-foreground/80 bg-card p-5">
+            <SummaryRow label="Séance" value={offer.label} />
             <SummaryRow label="Durée" value={durationLabel(q.durationMinutes)} />
-            <SummaryRow label={`Prix total${customer.participants > 1 ? ` (${customer.participants} participants)` : ""}`} value={euros(q.priceCents)} />
+            <SummaryRow label={`Prix total${customer.participants > 1 && offer.extraParticipantCents > 0 ? ` (${customer.participants} participants)` : ""}`} value={euros(q.priceCents)} />
             <SummaryRow label="Acompte à payer maintenant" value={euros(q.depositCents)} strong />
             <SummaryRow label="Solde le jour de la séance" value={euros(q.balanceCents)} />
           </dl>
@@ -88,19 +119,19 @@ export default function Reserver() {
       </Step>
 
       <Step n={3} title="Créneau">
-        {offer && mode ? (
+        {offer && mode && deliverables ? (
           <SlotPicker mode={mode} durationMinutes={offer.durationMinutes ?? 60} apercu={apercu} value={startsAt} onChange={setStartsAt} refreshKey={refreshKey} />
-        ) : <p className="text-muted-foreground">Choisis d’abord le mode et les livrables.</p>}
+        ) : <p className="text-muted-foreground">Choisis d’abord ta séance, la prise de vue et les livrables.</p>}
       </Step>
 
       <Step n={4} title="Tes coordonnées">
-        <CustomerFields value={customer} onChange={setCustomer} maxParticipants={catalog.maxParticipants} />
+        <CustomerFields value={customer} onChange={(c) => setCustomer({ ...c, participants: Math.min(c.participants, maxParticipants) })} maxParticipants={maxParticipants} />
       </Step>
 
       <section className="border-t border-border pt-8" aria-label="Paiement">
-        {startsAt && q && <p className="mb-4 font-semibold">{formatSlotFr(new Date(startsAt))} · {offer?.label}</p>}
+        {startsAt && q && <p className="mb-4 font-semibold">{formatSlotFr(new Date(startsAt))} · {offer?.label} · {deliverables ? DELIVERABLES_LABEL[deliverables] : ""}</p>}
         {error && <p role="alert" className="mb-4 rounded-lg bg-destructive/10 p-4 text-sm text-destructive">{error}</p>}
-        <Button size="lg" disabled={!offer || !startsAt || !customerIsValid(customer) || busy} onClick={submit}
+        <Button size="lg" disabled={!offer || !deliverables || !startsAt || !customerIsValid(customer) || busy} onClick={submit}
           className="h-auto min-h-12 w-full rounded-full bg-gradient-sunset px-8 py-3 text-base font-semibold text-foreground hover:opacity-90 sm:w-auto">
           {busy ? <Loader2 className="animate-spin" /> : <Lock />} {q ? `Payer l’acompte de ${euros(q.depositCents)}` : "Payer l’acompte"}
         </Button>

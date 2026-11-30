@@ -54,13 +54,23 @@ export const Hero = () => {
           <h1 className="mb-5 flex flex-col items-center min-[375px]:mb-7">
             <span className="sr-only">PHOTO SURF PAYS BASQUE — Photographe Océan à Anglet</span>
             <span aria-hidden="true" className="logo-splash relative block w-full max-w-[560px] md:max-w-[760px]">
-              <span className="splash-ring" />
-              <span className="splash-ring splash-ring-2" />
-              <span className="splash-foam" />
-              {Array.from({ length: 20 }, (_, i) => (
-                <span key={i} className="splash-drop" style={{ "--a": `${i * 18 + (i % 2 ? 7 : -5)}deg`, "--d": `clamp(90px, ${18 + (i % 4) * 6}vw, ${170 + (i % 4) * 60}px)`, "--s": `${12 + (i % 4) * 6}px`, "--t": `${(i % 5) * 35}ms` } as React.CSSProperties} />
+              {Array.from({ length: 22 }, (_, i) => (
+                <span key={i} className="splash-drop" style={{ "--a": `${i * (360 / 22) + (i % 2 ? 8 : -5)}deg`, "--d": `clamp(110px, ${20 + (i % 4) * 7}vw, ${200 + (i % 4) * 70}px)`, "--s": `${6 + (i % 5) * 4}px`, "--t": `${(i % 6) * 45}ms` } as React.CSSProperties} />
               ))}
-              <img src={logoImg} alt="" width={1200} height={275} className="logo-splash-img relative z-10 h-auto w-full" />
+              {/* Liquid distortion: the logo takes shape like water settling. */}
+              <svg viewBox="0 0 1200 275" className="logo-liquid relative z-10 block h-auto w-full overflow-visible">
+                <defs>
+                  <filter id="logo-liquid" x="-15%" y="-60%" width="130%" height="220%">
+                    <feTurbulence type="fractalNoise" baseFrequency="0.001 0.001" numOctaves="2" seed="4" result="noise">
+                      <animate attributeName="baseFrequency" dur="2.2s" begin="0.5s" values="0.018 0.07;0.01 0.04;0.001 0.001" keyTimes="0;0.5;1" fill="freeze" />
+                    </feTurbulence>
+                    <feDisplacementMap in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G">
+                      <animate attributeName="scale" dur="2.2s" begin="0.5s" values="220;70;0" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.2 0.6 0.3 1;0.2 0.6 0.3 1" fill="freeze" />
+                    </feDisplacementMap>
+                  </filter>
+                </defs>
+                <image href={logoImg} width="1200" height="275" filter="url(#logo-liquid)" />
+              </svg>
             </span>
             <span aria-hidden="true" className="splash-ribbon mt-4 inline-block rounded-sm border-2 border-night bg-golden px-4 py-1.5 font-mono text-xs font-medium uppercase tracking-widest text-night min-[375px]:text-sm">De la plage à la vague · côte basque &amp; sud Landes</span>
           </h1>

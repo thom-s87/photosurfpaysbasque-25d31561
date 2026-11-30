@@ -144,7 +144,7 @@ export const adminCancelWeather = createServerFn({ method: "POST" })
 /** Gift card paid outside the site (or the 180 € commitment): issue it now, or create a payment link. */
 export const adminGiftCard = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ token, offerId: z.string().max(60), recipientFirstName: z.string().trim().min(1).max(40),
-    buyerEmail: z.string().trim().email(), action: z.enum(["issue_paid", "payment_link"]), origin: z.string().max(200).optional() }).parse(d))
+    buyerEmail: z.string().trim().email(), deliverables: z.enum(["photos", "video", "photos_video"]).default("photos_video"), action: z.enum(["issue_paid", "payment_link"]), origin: z.string().max(200).optional() }).parse(d))
   .handler(async ({ data }) => {
     const db = await requireAdmin(data.token);
     const s = await import("./booking.server");
@@ -158,7 +158,7 @@ export const adminGiftCard = createServerFn({ method: "POST" })
     const settings = await s.loadSettings();
     const now = new Date();
     const card = check(await db.from("gift_cards").insert({
-      code: generateGiftCode(), offer_id: offer.id, mode: offer.mode, deliverables: offer.deliverables, offer_label: offer.label,
+      code: generateGiftCode(), offer_id: offer.id, mode: offer.mode, deliverables: offer.deliverables === "au_choix" ? data.deliverables : offer.deliverables, offer_label: offer.label,
       duration_minutes: offer.durationMinutes, price_cents: offer.priceCents, recipient_first_name: data.recipientFirstName,
       buyer_email: data.buyerEmail.toLowerCase(), status: "active", purchased_at: now.toISOString(),
       expires_at: giftCardExpiresAt(now, settings.giftCardValidityMonths).toISOString(), issued_manually: true,

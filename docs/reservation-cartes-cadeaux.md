@@ -44,7 +44,7 @@ Supabase Auth : autoriser `…/admin` comme URL de redirection pour le lien de c
 ## Tester en mode test
 
 1. Appliquer la migration (Lovable Cloud).
-2. Dans `/admin` : renseigner au moins une formule (durée, prix, acompte, « Active »), ajouter des créneaux habituels.
+2. Dans `/admin` : les formules de la grille de la refonte sont déjà créées et actives (voir ci-dessous) ; vérifier les prix et ajouter des créneaux habituels.
 3. Ouvrir le site avec `?apercu=1` (fonctionne uniquement avec une clé `sk_test_`) : les boutons « Réserver une session » et « Offrir une séance » apparaissent sur l’accueil, la page Surf Anglet, l’en-tête et la barre mobile.
 4. Carte de test Stripe : `4242 4242 4242 4242`, date future, n’importe quel CVC. Carte refusée : `4000 0000 0000 0002`.
 5. Rejouer une notification depuis Stripe (« Renvoyer ») : aucune deuxième réservation ni deuxième e-mail.
@@ -57,7 +57,11 @@ Supabase Auth : autoriser `…/admin` comme URL de redirection pour le lien de c
 
 ## À valider avec Thom
 
-- Prix, durée, acompte et supplément par participant de chaque formule (plage/eau × photos/vidéo/photos + vidéo).
+- Grille de la refonte, déjà en base (acompte 30 %, photos / vidéo / photos + vidéo au même prix, dans l’eau = +30 € sauf grossesse) :
+  - Sportif : surf 1 h 120 / 150 €, surf 1 h 30 170 / 200 € (+30 € par personne en plus, 4 max), sports d’eau 1 h 120 / 150 €.
+  - Famille : couple 1 h 180 / 210 € (2 max), grossesse 260 € plage (1 h) / 450 € eau (1 h 30), famille 1 h 290 / 320 € (5 max), bébé nageur 290 € (eau).
+  - Groupes (team, EVJF, EVG, anniversaire) : 1 h 30, 350 / 380 €, 10 personnes max.
+  - À confirmer par Thom avant ouverture.
 - Carte à 180 € avec vidéo : mode de prise de vue et durée (la carte peut déjà être créée ou envoyée en lien de paiement depuis `/admin`).
 - Base des 12 mois : utilisation du code avant l’expiration (par défaut) ou séance avant l’expiration.
 - Délai de livraison affiché (48 à 72 h), délai minimum avant une séance (24 h), marge entre deux séances (30 min), participants maximum en ligne (3).

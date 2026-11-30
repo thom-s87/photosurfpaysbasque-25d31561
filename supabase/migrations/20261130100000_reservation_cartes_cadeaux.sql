@@ -27,13 +27,18 @@ create table public.booking_settings (
 insert into public.booking_settings (id) values (1);
 
 -- ---------------------------------------------------------------------------
--- Offers: shooting mode x deliverables. Prices stay NULL until Thom sets them;
--- an offer cannot be sold while its price, duration or deposit is missing.
+-- Offers: one row per session type x shooting mode (grid of the redesign).
+-- Deliverables (photos / video / photos + video) are chosen by the customer;
+-- 'au_choix' means all three are offered at the same price.
+-- An offer cannot be sold while its price, duration or deposit is missing.
 -- ---------------------------------------------------------------------------
 create table public.offers (
   id text primary key,
   mode text not null check (mode in ('plage', 'eau')),
-  deliverables text not null check (deliverables in ('photos', 'video', 'photos_video')),
+  deliverables text not null default 'au_choix' check (deliverables in ('photos', 'video', 'photos_video', 'au_choix')),
+  category text not null default 'sportif' check (category in ('sportif', 'famille', 'groupes')),
+  session text not null default '',
+  max_participants integer check (max_participants between 1 and 20),
   label text not null,
   duration_minutes integer check (duration_minutes between 15 and 480),
   price_cents integer check (price_cents >= 0),
@@ -50,19 +55,30 @@ create table public.offers (
   )
 );
 
-insert into public.offers (id, mode, deliverables, label, sort) values
-  ('plage-photos',       'plage', 'photos',       'Depuis la plage · Photos',          10),
-  ('plage-video',        'plage', 'video',        'Depuis la plage · Vidéo',           11),
-  ('plage-photos-video', 'plage', 'photos_video', 'Depuis la plage · Photos + vidéo',  12),
-  ('eau-photos',         'eau',   'photos',       'Dans l''eau · Photos',              20),
-  ('eau-video',          'eau',   'video',        'Dans l''eau · Vidéo',               21),
-  ('eau-photos-video',   'eau',   'photos_video', 'Dans l''eau · Photos + vidéo',      22);
+-- Grid announced for the redesign (16/11/2026). Deposit 30 %. "Dans l'eau" = +30 EUR,
+-- except pregnancy in the water (450 EUR). Groups: price for up to 10 people.
+insert into public.offers (id, category, session, mode, label, duration_minutes, price_cents, deposit_cents, extra_participant_cents, max_participants, active, sort) values
+  ('surf-1h-plage',        'sportif', 'Surf · 1 h',          'plage', 'Surf 1 h · depuis la plage',          60, 12000, 3600, 3000, 4,  true, 10),
+  ('surf-1h-eau',          'sportif', 'Surf · 1 h',          'eau',   'Surf 1 h · dans l''eau',              60, 15000, 4500, 3000, 4,  true, 11),
+  ('surf-1h30-plage',      'sportif', 'Surf · 1 h 30',       'plage', 'Surf 1 h 30 · depuis la plage',       90, 17000, 5100, 3000, 4,  true, 12),
+  ('surf-1h30-eau',        'sportif', 'Surf · 1 h 30',       'eau',   'Surf 1 h 30 · dans l''eau',           90, 20000, 6000, 3000, 4,  true, 13),
+  ('sports-eau-plage',     'sportif', 'Sports d''eau · 1 h', 'plage', 'Body, paddle, natation, longe-côte, apnée · depuis la plage', 60, 12000, 3600, 3000, 4, true, 14),
+  ('sports-eau-eau',       'sportif', 'Sports d''eau · 1 h', 'eau',   'Body, paddle, natation, longe-côte, apnée · dans l''eau',     60, 15000, 4500, 3000, 4, true, 15),
+  ('couple-plage',         'famille', 'Couple · 1 h',        'plage', 'Couple 1 h · depuis la plage',        60, 18000, 5400, 0, 2,  true, 20),
+  ('couple-eau',           'famille', 'Couple · 1 h',        'eau',   'Couple 1 h · dans l''eau',            60, 21000, 6300, 0, 2,  true, 21),
+  ('grossesse-plage',      'famille', 'Grossesse',           'plage', 'Grossesse 1 h · depuis la plage',     60, 26000, 7800, 0, 3,  true, 22),
+  ('grossesse-eau',        'famille', 'Grossesse',           'eau',   'Grossesse 1 h 30 · dans l''eau',      90, 45000, 13500, 0, 3, true, 23),
+  ('famille-plage',        'famille', 'Famille · 1 h',       'plage', 'Famille 1 h · depuis la plage',       60, 29000, 8700, 0, 5,  true, 24),
+  ('famille-eau',          'famille', 'Famille · 1 h',       'eau',   'Famille 1 h · dans l''eau',           60, 32000, 9600, 0, 5,  true, 25),
+  ('bebe-nageur-eau',      'famille', 'Bébé nageur · 1 h',   'eau',   'Bébé nageur 1 h · dans l''eau',       60, 29000, 8700, 0, 4,  true, 26),
+  ('groupe-plage',         'groupes', 'Team, EVJF, EVG, anniversaire · 1 h 30', 'plage', 'Groupe 1 h 30 · depuis la plage (jusqu''à 10)', 90, 35000, 10500, 0, 10, true, 30),
+  ('groupe-eau',           'groupes', 'Team, EVJF, EVG, anniversaire · 1 h 30', 'eau',   'Groupe 1 h 30 · dans l''eau (jusqu''à 10)',     90, 38000, 11400, 0, 10, true, 31);
 
 -- Commitment already made to a customer: 180 EUR gift card, video included.
 -- Mode and duration must be confirmed by Thom; kept separate so it never changes
 -- with the general price grid.
-insert into public.offers (id, mode, deliverables, label, price_cents, deposit_cents, bookable, giftable, active, sort)
-values ('cadeau-180-photos-video', 'plage', 'photos_video', 'Carte cadeau 180 € · Photos + vidéo', 18000, 0, false, true, false, 90);
+insert into public.offers (id, category, session, mode, deliverables, label, price_cents, deposit_cents, bookable, giftable, active, sort)
+values ('cadeau-180-photos-video', 'sportif', 'Carte cadeau 180 €', 'plage', 'photos_video', 'Carte cadeau 180 € · Photos + vidéo', 18000, 0, false, true, false, 90);
 
 -- ---------------------------------------------------------------------------
 -- Availability
@@ -211,7 +227,7 @@ $$;
 
 -- Places a temporary hold on a slot for a deposit payment.
 create or replace function public.hold_booking(
-  p_offer_id text, p_starts_at timestamptz,
+  p_offer_id text, p_deliverables text, p_starts_at timestamptz,
   p_name text, p_email text, p_phone text,
   p_participants integer, p_level text, p_notes text
 ) returns public.bookings
@@ -228,8 +244,11 @@ begin
   if o.id is null or not o.active or not o.bookable then
     raise exception 'OFFER_UNAVAILABLE' using errcode = 'P0001';
   end if;
-  if p_participants < 1 or p_participants > s.max_participants then
+  if p_participants < 1 or p_participants > coalesce(o.max_participants, s.max_participants) then
     raise exception 'PARTICIPANTS_OUT_OF_RANGE' using errcode = 'P0001';
+  end if;
+  if p_deliverables not in ('photos', 'video', 'photos_video') or (o.deliverables <> 'au_choix' and o.deliverables <> p_deliverables) then
+    raise exception 'OFFER_UNAVAILABLE' using errcode = 'P0001';
   end if;
   if p_starts_at < now() + make_interval(hours => s.min_notice_hours) then
     raise exception 'SLOT_TOO_SOON' using errcode = 'P0001';
@@ -252,7 +271,7 @@ begin
       customer_name, customer_email, customer_phone, participants, surf_level, notes,
       price_cents, deposit_cents, balance_cents
     ) values (
-      o.id, o.mode, o.deliverables, o.label, p_starts_at, v_end,
+      o.id, o.mode, p_deliverables, o.label, p_starts_at, v_end,
       v_end + make_interval(mins => s.buffer_minutes), 'held',
       now() + make_interval(mins => s.hold_minutes),
       p_name, lower(p_email), p_phone, p_participants, p_level, p_notes,
@@ -362,13 +381,13 @@ begin
   if s.gift_card_validity_basis = 'session' and p_starts_at > c.expires_at then
     raise exception 'SESSION_AFTER_EXPIRY' using errcode = 'P0001';
   end if;
-  if p_participants < 1 or p_participants > s.max_participants then
+  select * into o from public.offers where id = c.offer_id;
+  if p_participants < 1 or p_participants > coalesce(o.max_participants, s.max_participants) then
     raise exception 'PARTICIPANTS_OUT_OF_RANGE' using errcode = 'P0001';
   end if;
   if p_starts_at < now() + make_interval(hours => s.min_notice_hours) then
     raise exception 'SLOT_TOO_SOON' using errcode = 'P0001';
   end if;
-  select * into o from public.offers where id = c.offer_id;
   v_duration := coalesce(c.duration_minutes, o.duration_minutes);
   if v_duration is null then
     raise exception 'OFFER_NOT_CONFIGURED' using errcode = 'P0001';
@@ -456,7 +475,7 @@ begin
 end $$;
 
 revoke all on function public.expire_stale_holds() from public, anon, authenticated;
-revoke all on function public.hold_booking(text, timestamptz, text, text, text, integer, text, text) from public, anon, authenticated;
+revoke all on function public.hold_booking(text, text, timestamptz, text, text, text, integer, text, text) from public, anon, authenticated;
 revoke all on function public.attach_checkout_session(uuid, text) from public, anon, authenticated;
 revoke all on function public.confirm_booking_payment(text, text, integer) from public, anon, authenticated;
 revoke all on function public.release_booking(text) from public, anon, authenticated;

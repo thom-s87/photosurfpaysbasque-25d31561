@@ -1,11 +1,17 @@
 import type { Mode } from "./slots.ts";
 
 export type Deliverables = "photos" | "video" | "photos_video";
+export type OfferDeliverables = Deliverables | "au_choix";
+export type Category = "sportif" | "famille" | "groupes";
 
 export interface Offer {
   id: string;
   mode: Mode;
-  deliverables: Deliverables;
+  /** "au_choix": the customer picks photos, video or both at the same price. */
+  deliverables: OfferDeliverables;
+  category: Category;
+  session: string;
+  maxParticipants: number | null;
   label: string;
   durationMinutes: number | null;
   priceCents: number | null;
@@ -17,7 +23,13 @@ export interface Offer {
 }
 
 export const MODE_LABEL: Record<Mode, string> = { plage: "Depuis la plage", eau: "Dans l’eau" };
-export const DELIVERABLES_LABEL: Record<Deliverables, string> = { photos: "Photos", video: "Vidéo", photos_video: "Photos + vidéo" };
+export const DELIVERABLES_LABEL: Record<OfferDeliverables, string> = { photos: "Photos", video: "Vidéo", photos_video: "Photos + vidéo", au_choix: "Photos, vidéo ou les deux" };
+export const CATEGORY_LABEL: Record<Category, string> = { sportif: "Sportif", famille: "Famille", groupes: "Groupes" };
+
+/** Deliverables a customer can pick for this offer. */
+export function deliverableChoices(o: Pick<Offer, "deliverables">): Deliverables[] {
+  return o.deliverables === "au_choix" ? ["photos", "video", "photos_video"] : [o.deliverables];
+}
 
 export function isConfigured(o: Offer): o is Offer & { durationMinutes: number; priceCents: number; depositCents: number } {
   return o.active && o.durationMinutes != null && o.priceCents != null && o.depositCents != null;

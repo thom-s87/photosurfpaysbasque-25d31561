@@ -2,9 +2,8 @@ import { CalendarCheck, CreditCard, Images, RefreshCw } from "lucide-react";
 import { BookingButtons } from "@/components/booking/BookingButtons";
 import { useCatalog } from "@/components/booking/useCatalog";
 import { useBookingPreview } from "@/lib/booking/launch";
-import { DELIVERABLES_LABEL, MODE_LABEL, durationLabel, euros, isConfigured } from "@/lib/booking/pricing";
+import { CATEGORY_LABEL, euros, isConfigured, type Category } from "@/lib/booking/pricing";
 import { DELIVERY_DELAY } from "@/lib/booking/terms";
-import type { Mode } from "@/lib/booking/slots";
 
 /** Tarifs section of the home page once online booking is live (replaces 45 €/h + packs). */
 export function TarifsReservation() {
@@ -33,27 +32,34 @@ export function TarifsReservation() {
           ))}
         </div>
         {offers.length > 0 && (
-          <div className="mb-12 grid gap-6 md:grid-cols-2">
-            {(["plage", "eau"] as Mode[]).map((m) => {
-              const list = offers.filter((o) => o.mode === m);
-              if (list.length === 0) return null;
+          <div className="mb-12 grid gap-6 md:grid-cols-3">
+            {(["sportif", "famille", "groupes"] as Category[]).map((c) => {
+              const sessions = [...new Set(offers.filter((o) => o.category === c).map((o) => o.session))];
+              if (sessions.length === 0) return null;
               return (
-                <div key={m} className="rounded-2xl bg-primary-foreground p-6 text-foreground">
-                  <p className="mb-1 font-display text-2xl">{MODE_LABEL[m]}</p>
-                  {m === "eau" && <p className="mb-3 text-sm text-muted-foreground">Selon les conditions de mer.</p>}
+                <div key={c} className="rounded-2xl bg-primary-foreground p-6 text-foreground">
+                  <p className="mb-3 font-display text-3xl">{CATEGORY_LABEL[c].toUpperCase()}</p>
                   <ul className="divide-y divide-border">
-                    {list.map((o) => (
-                      <li key={o.id} className="flex items-baseline justify-between gap-4 py-3">
-                        <span><b>{DELIVERABLES_LABEL[o.deliverables]}</b> · {durationLabel(o.durationMinutes ?? 0)}<br /><span className="text-sm text-muted-foreground">Acompte {euros(o.depositCents ?? 0)}</span></span>
-                        <span className="font-display text-2xl">{euros(o.priceCents ?? 0)}</span>
-                      </li>
-                    ))}
+                    {sessions.map((name) => {
+                      const plage = offers.find((o) => o.session === name && o.mode === "plage");
+                      const eau = offers.find((o) => o.session === name && o.mode === "eau");
+                      return (
+                        <li key={name} className="py-3">
+                          <p className="font-semibold">{name}</p>
+                          <p className="mt-1 flex flex-wrap gap-x-4 text-sm">
+                            {plage && <span>Plage <b className="text-base">{euros(plage.priceCents ?? 0)}</b></span>}
+                            {eau && <span>Eau <b className="text-base">{euros(eau.priceCents ?? 0)}</b></span>}
+                          </p>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               );
             })}
           </div>
         )}
+        <p className="-mt-6 mb-10 text-center text-sm text-primary-foreground/70">Photos, vidéo ou photos + vidéo au même prix · acompte 30 % en ligne · surf : +30 € par personne en plus · groupes : jusqu’à 10 personnes.</p>
         <div className="flex justify-center"><BookingButtons tone="dark" className="items-center" /></div>
       </div>
     </section>

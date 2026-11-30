@@ -9,10 +9,16 @@ exception when others then
 end $$;
 
 -- 0. an unconfigured offer cannot be activated
-select expect_error($$update offers set active = true where id = 'eau-video'$$, 'active_offer_is_configured');
-
-update offers set duration_minutes = 60, price_cents = 12000, deposit_cents = 3600, extra_participant_cents = 3000, active = true where id = 'plage-photos';
-update offers set duration_minutes = 90, price_cents = 20000, deposit_cents = 6000, active = true where id = 'eau-photos-video';
+insert into offers (id, mode, label) values ('test-vide', 'eau', 'test');
+select expect_error($$update offers set active = true where id = 'test-vide'$$, 'active_offer_is_configured');
+-- the redesign grid is loaded
+do $$ begin
+  assert (select price_cents from offers where id='surf-1h-plage') = 12000;
+  assert (select price_cents from offers where id='surf-1h-eau') = 15000;
+  assert (select price_cents from offers where id='surf-1h30-eau') = 20000;
+  assert (select price_cents from offers where id='grossesse-eau') = 45000;
+  assert (select price_cents from offers where id='groupe-plage') = 35000 and (select max_participants from offers where id='groupe-plage') = 10;
+end $$;
 
 -- slot in 3 days at 09:00 Anglet time
 create temp table t(k text primary key, v timestamptz);
@@ -20,7 +26,7 @@ insert into t values ('x', ((current_date + 3)::timestamp + time '09:00') at tim
 
 -- 1. hold + price/deposit/balance with extra participant
 do $$ declare b bookings; x timestamptz := (select v from t where k='x'); begin
-  b := hold_booking('plage-photos', x, 'Léa', 'LEA@ex.fr', '0600000000', 2, 'intermédiaire', null);
+  b := hold_booking('surf-1h-plage', 'photos_video', x, 'Léa', 'LEA@ex.fr', '0600000000', 2, 'intermédiaire', null);
   assert b.status = 'held', 'held';
   assert b.price_cents = 15000 and b.deposit_cents = 3600 and b.balance_cents = 11400, 'price ' || b.price_cents;
   assert b.customer_email = 'lea@ex.fr';
@@ -28,11 +34,11 @@ do $$ declare b bookings; x timestamptz := (select v from t where k='x'); begin
 end $$;
 
 -- 2. same slot and overlapping slot (buffer) are refused
-select expect_error(format($$select hold_booking('plage-photos', %L, 'B', 'b@ex.fr', '1', 1, 'débutant', null)$$, (select v from t where k='x')), 'SLOT_TAKEN');
-select expect_error(format($$select hold_booking('eau-photos-video', %L, 'B', 'b@ex.fr', '1', 1, 'débutant', null)$$, (select v from t where k='x') + interval '80 minutes'), 'SLOT_TAKEN');
+select expect_error(format($$select hold_booking('surf-1h-plage', 'photos_video', %L, 'B', 'b@ex.fr', '1', 1, 'débutant', null)$$, (select v from t where k='x')), 'SLOT_TAKEN');
+select expect_error(format($$select hold_booking('surf-1h30-eau', 'photos', %L, 'B', 'b@ex.fr', '1', 1, 'débutant', null)$$, (select v from t where k='x') + interval '80 minutes'), 'SLOT_TAKEN');
 -- after end + buffer (60 + 30) it is free
 do $$ declare b bookings; begin
-  b := hold_booking('plage-photos', (select v from t where k='x') + interval '90 minutes', 'C', 'c@ex.fr', '1', 1, 'débutant', null);
+  b := hold_booking('surf-1h-plage', 'photos_video', (select v from t where k='x') + interval '90 minutes', 'C', 'c@ex.fr', '1', 1, 'débutant', null);
   perform release_booking('none'); -- no-op
   update bookings set status = 'cancelled' where id = b.id;
 end $$;
@@ -40,14 +46,14 @@ end $$;
 -- 3. abandoned checkout frees the slot
 select release_booking('cs_1');
 do $$ declare b bookings; begin
-  b := hold_booking('plage-photos', (select v from t where k='x'), 'D', 'd@ex.fr', '1', 1, 'confirmé', null);
+  b := hold_booking('surf-1h-plage', 'photos_video', (select v from t where k='x'), 'D', 'd@ex.fr', '1', 1, 'confirmé', null);
   perform attach_checkout_session(b.id, 'cs_2');
 end $$;
 
 -- 4. stale hold (timer passed) no longer blocks
 update bookings set hold_expires_at = now() - interval '1 minute' where stripe_session_id = 'cs_2';
 do $$ declare b bookings; begin
-  b := hold_booking('plage-photos', (select v from t where k='x'), 'E', 'e@ex.fr', '1', 1, 'confirmé', null);
+  b := hold_booking('surf-1h-plage', 'photos_video', (select v from t where k='x'), 'E', 'e@ex.fr', '1', 1, 'confirmé', null);
   perform attach_checkout_session(b.id, 'cs_3');
   assert (select status from bookings where stripe_session_id='cs_2') = 'expired', 'cs_2 expired';
 end $$;
@@ -69,9 +75,9 @@ end $$;
 
 -- 7. blocked period and too-soon slot
 insert into blocked_periods (starts_at, ends_at, reason) values ((select v from t where k='x') + interval '1 day', (select v from t where k='x') + interval '2 days', 'vacances');
-select expect_error(format($$select hold_booking('plage-photos', %L, 'F', 'f@ex.fr', '1', 1, 'x', null)$$, (select v from t where k='x') + interval '1 day 2 hours'), 'SLOT_BLOCKED');
-select expect_error(format($$select hold_booking('plage-photos', %L, 'F', 'f@ex.fr', '1', 1, 'x', null)$$, now() + interval '2 hours'), 'SLOT_TOO_SOON');
-select expect_error(format($$select hold_booking('plage-photos', %L, 'F', 'f@ex.fr', '1', 9, 'x', null)$$, (select v from t where k='x') + interval '5 days'), 'PARTICIPANTS_OUT_OF_RANGE');
+select expect_error(format($$select hold_booking('surf-1h-plage', 'photos_video', %L, 'F', 'f@ex.fr', '1', 1, 'x', null)$$, (select v from t where k='x') + interval '1 day 2 hours'), 'SLOT_BLOCKED');
+select expect_error(format($$select hold_booking('surf-1h-plage', 'photos_video', %L, 'F', 'f@ex.fr', '1', 1, 'x', null)$$, now() + interval '2 hours'), 'SLOT_TOO_SOON');
+select expect_error(format($$select hold_booking('surf-1h-plage', 'photos_video', %L, 'F', 'f@ex.fr', '1', 9, 'x', null)$$, (select v from t where k='x') + interval '5 days'), 'PARTICIPANTS_OUT_OF_RANGE');
 
 -- 8. gift card purchase activation is idempotent; 12 months from purchase
 insert into gift_cards (code, offer_id, mode, deliverables, offer_label, duration_minutes, price_cents, recipient_first_name, buyer_email, stripe_session_id)
@@ -132,6 +138,10 @@ do $$ declare b bookings; begin
   b := cancel_for_weather(b.id);
   assert (select expires_at from gift_cards where code='PSPB-OLD0-0001') > now() + interval '89 days', 'grace period';
 end $$;
+
+-- deliverables must be one of the three choices
+select expect_error(format($$select hold_booking('surf-1h-plage', 'drone', %L, 'G', 'g@ex.fr', '1', 1, 'x', null)$$, (select v from t where k='x') + interval '20 days'), 'OFFER_UNAVAILABLE');
+do $$ begin assert (select deliverables from bookings where stripe_session_id='cs_3') = 'photos_video'; end $$;
 
 -- 11. anon / authenticated cannot call the functions or read tables
 set role anon;

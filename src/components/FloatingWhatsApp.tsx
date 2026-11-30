@@ -1,3 +1,5 @@
+import { useOnlineBooking } from "@/lib/booking/launch";
+
 const WHATSAPP_URL = "https://wa.me/33695349187?text=Bonjour%20Thom%20%F0%9F%8C%8A%20Je%20souhaite%20r%C3%A9server%20une%20session%20photo%20surf%20au%20Pays%20Basque.%20Voici%20mes%20disponibilit%C3%A9s%20%3A%20...";
 
 const WhatsAppIcon = ({ className }: { className?: string }) => (
@@ -7,19 +9,21 @@ const WhatsAppIcon = ({ className }: { className?: string }) => (
 );
 
 export const FloatingWhatsApp = () => {
+  // Once booking is online, the mobile bar already has WhatsApp: keep the bubble for questions on larger screens.
+  const { visible } = useOnlineBooking();
   return (
     <a
       href={WHATSAPP_URL}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 flex items-center gap-2 group"
-      aria-label="Réserver sur WhatsApp"
+      className={`fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 items-center gap-2 group ${visible ? "hidden md:flex" : "flex"}`}
+      aria-label={visible ? "Poser une question sur WhatsApp" : "Réserver sur WhatsApp"}
     >
       <span
         className="bg-foreground/85 text-background font-semibold rounded-full px-3 py-1.5 shadow-lg backdrop-blur-sm"
         style={{ fontSize: "12px" }}
       >
-        Réserver
+        {visible ? "Une question ?" : "Réserver"}
       </span>
       <span className="w-14 h-14 bg-[#25D366] hover:bg-[#20bd5a] rounded-full flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform animate-pulse-wave booking-hover">
         <WhatsAppIcon className="w-7 h-7 text-white" />

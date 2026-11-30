@@ -45,7 +45,7 @@ export const Hero = () => {
       <div className="absolute inset-0 bg-night/25" />
       <div className="absolute inset-0 vhs-lines" />
       
-      <div className="container mx-auto relative z-10 px-4 pb-16 pt-32 min-[375px]:pb-20 min-[375px]:pt-36 md:pb-32 md:pt-44">
+      <div className={`container mx-auto relative z-10 px-4 pt-32 min-[375px]:pt-36 md:pb-32 md:pt-44 ${online.visible ? "pb-40" : "pb-16 min-[375px]:pb-20"}`}>
         <div className="max-w-4xl" style={{ opacity: Math.max(0.9, 1 - Math.max(0, scrollY - 600) / 2000), transform: `translateY(${scrollY * 0.02}px)` }}>
           
           {/* Retro top accent — thin sunset stripe */}
@@ -74,7 +74,7 @@ export const Hero = () => {
 
           <div className="max-w-xl">
             {online.visible ? (
-              <BookingButtons tone="dark" />
+              <BookingButtons tone="dark" showRedeem={false} />
             ) : (
             <Button
               size="lg"

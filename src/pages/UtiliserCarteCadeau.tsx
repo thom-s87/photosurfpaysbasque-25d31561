@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { CheckCircle2, Loader2, MessageCircle } from "lucide-react";
+import { CalendarPlus, CheckCircle2, Loader2, MessageCircle } from "lucide-react";
+import { googleCalendarUrl } from "@/lib/booking/calendar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,7 +28,7 @@ export default function UtiliserCarteCadeau() {
   const [customer, setCustomer] = useState<Customer>(emptyCustomer);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ startsAt: string; label: string; travelCents: number } | null>(null);
+  const [done, setDone] = useState<{ startsAt: string; endsAt: string; label: string; travelCents: number } | null>(null);
   const zone = (catalog?.zones ?? []).find((z) => z.id === zoneId) ?? null;
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -52,7 +53,7 @@ export default function UtiliserCarteCadeau() {
       participants: customer.participants, level: customer.level as "débutant", notes: customer.notes || undefined, origin: window.location.origin, apercu } })
       .catch(() => ({ ok: false as const, code: null, message: "Une erreur est survenue." }));
     setBusy(false);
-    if (r.ok && "startsAt" in r) { setDone({ startsAt: r.startsAt, label: r.label, travelCents: zone?.supplementCents ?? 0 }); return; }
+    if (r.ok && "startsAt" in r) { setDone({ startsAt: r.startsAt, endsAt: r.endsAt, label: r.label, travelCents: zone?.supplementCents ?? 0 }); return; }
     setError(r.message);
     if (r.code === "SLOT_TAKEN" || r.code === "SLOT_BLOCKED" || r.code === "SLOT_NOT_OFFERED") { setStartsAt(null); setRefreshKey((k) => k + 1); }
   };
@@ -62,7 +63,8 @@ export default function UtiliserCarteCadeau() {
       <BookingShell kicker="Carte cadeau" title="C’est réservé !">
         <p className="mb-4 flex items-center gap-2 text-lg font-semibold"><CheckCircle2 className="text-green-600" /> {done.label}</p>
         <p className="text-lg">{formatSlotFr(new Date(done.startsAt))} (heure d’Anglet).</p>
-        <p className="mt-4 text-muted-foreground">{done.travelCents > 0 ? `La séance est réglée par la carte cadeau ; seul le déplacement (${euros(done.travelCents)}) se règle le jour J.` : "Rien à payer : la séance est réglée par la carte cadeau."} Un e-mail de confirmation arrive, et je te confirme le spot la veille selon les conditions.</p>
+        <p className="mt-4 text-muted-foreground">{done.travelCents > 0 ? `La séance est réglée par la carte cadeau ; seul le déplacement (${euros(done.travelCents)}) se règle le jour J.` : "Rien à payer : la séance est réglée par la carte cadeau."} Je te confirme le spot la veille selon les conditions.</p>
+        <a href={googleCalendarUrl({ title: `Séance photo PhotoSurfPaysBasque · ${done.label}`, startsAt: done.startsAt, endsAt: done.endsAt, details: "Séance offerte par carte cadeau. Spot confirmé la veille. Questions : WhatsApp 06 95 34 91 87.", location: zone ? `${zone.label} (spot confirmé la veille)` : "Spot confirmé la veille" })} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-foreground bg-golden px-6 py-3 font-semibold text-foreground shadow-[3px_3px_0_hsl(var(--foreground))] hover:opacity-90"><CalendarPlus className="size-5" /> Ajouter à Google Agenda</a>
       </BookingShell>
     );
   }

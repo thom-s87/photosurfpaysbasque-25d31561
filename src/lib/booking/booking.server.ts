@@ -8,6 +8,7 @@ import { formatSlotFr, localDate } from "./time.ts";
 import { generateGiftCode } from "./gift-code.ts";
 import { formatGiftCardExpiry } from "../gift-card-policy.ts";
 import { DELIVERY_DELAY } from "./terms.ts";
+import { googleCalendarUrl } from "./calendar.ts";
 
 // The generated Database type has no tables until Lovable regenerates it
 // after the migration, so queries go through an untyped client.
@@ -245,10 +246,12 @@ export async function startDepositCheckout(input: BookingInput, s: BookingSettin
 
 export async function bookingBySession(sessionId: string) {
   const { data, error } = await db().from("bookings")
-    .select("id, status, offer_label, mode, deliverables, starts_at, ends_at, price_cents, deposit_cents, balance_cents, participants, customer_name")
+    .select("id, status, offer_label, mode, deliverables, starts_at, ends_at, price_cents, deposit_cents, balance_cents, paid_cents, participants, customer_name, travel_cents, club_discount_cents, zone:travel_zones(label)")
     .eq("stripe_session_id", sessionId).maybeSingle();
   if (error) throw error;
-  return data;
+  if (!data) return null;
+  const zone = (data as { zone?: { label?: string } | null }).zone;
+  return { ...data, zone_label: zone?.label ?? null, email_sent: emailConfigured() };
 }
 
 // ---------------------------------------------------------------------------
@@ -388,7 +391,8 @@ ${payment}
 </table>
 <p>Je te confirme le spot la veille selon la houle, le vent et la marée.</p>${waterNote}
 <p><b>Météo :</b> si les conditions sont mauvaises, on décale sans frais et tu gardes ton droit à la séance.</p>
-<p><b>Livraison :</b> ta galerie privée arrive sous ${DELIVERY_DELAY} après la séance.</p>`);
+<p><b>Livraison :</b> ta galerie privée arrive sous ${DELIVERY_DELAY} après la séance.</p>
+<p><a href="${esc(googleCalendarUrl({ title: `Séance photo PhotoSurfPaysBasque · ${b.offer_label}`, startsAt: b.starts_at, endsAt: b.ends_at, details: `${b.customer_name} · ${b.participants} pers. · spot confirmé la veille. WhatsApp : ${WHATSAPP}`, location: "Spot confirmé la veille selon les conditions" }))}" style="display:inline-block;background:#f6e23c;color:#111;font-weight:bold;padding:10px 16px;border:2px solid #111;border-radius:999px;text-decoration:none">Ajouter à Google Agenda</a></p>`);
 }
 
 export function giftCardHtml(v: ReturnType<typeof giftCardView>) {
@@ -530,7 +534,7 @@ export async function redeemGiftCard(input: Omit<BookingInput, "offerId" | "club
   });
   if (error) throw new Error(error.message);
   if (emailConfigured()) await sendBookingConfirmationOnce(booking.id, s.timezone).catch((e) => console.error(e));
-  return { startsAt: booking.starts_at as string, label: booking.offer_label as string };
+  return { startsAt: booking.starts_at as string, endsAt: booking.ends_at as string, label: booking.offer_label as string };
 }
 
 /** What the "Utiliser ma carte cadeau" page shows after the code is typed. */

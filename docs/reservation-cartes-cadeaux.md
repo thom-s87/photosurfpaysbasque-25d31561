@@ -74,3 +74,9 @@ Supabase Auth : autoriser `…/admin` comme URL de redirection pour le lien de c
 - Identité unique `#business` (LocalBusiness + Photographer) dans `__root.tsx` ; chaque page de séance publie un `Service` relié à cette identité, plus `WebPage` et `BreadcrumbList`.
 - `public/sitemap.xml` = pages indexables du registre (vérifié par `src/lib/seo-consistency.test.mjs`). `public/llms.txt` = résumé pour les assistants IA.
 - À l’ouverture de la réservation (`ONLINE_BOOKING_LIVE = true`) : `/reserver`, `/offrir` et `/utiliser-ma-carte-cadeau` passent automatiquement en « index » ; ajouter ces trois adresses au sitemap, ajouter la grille et le lien de réservation dans `llms.txt`, puis demander une nouvelle exploration dans Google Search Console.
+
+## Agenda et e-mails, version simple (30/11)
+
+- Pas besoin d’adresse @photosurfpaysbasque.fr : `ADMIN_EMAILS` et `OWNER_EMAIL` acceptent l’adresse perso de Thom (la connexion à /admin passe par l’envoi de lien de Lovable Cloud, pas par Resend).
+- Sans Resend, aucun e-mail client ne part : la page de confirmation le dit (« Garde cette page ») et récapitule tout. Resend pourra être ajouté plus tard (domaine à vérifier par DNS, aucune boîte mail à créer).
+- Google Agenda : bouton « Ajouter à Google Agenda » sur la page de confirmation, après l’utilisation d’une carte cadeau, dans l’e-mail de confirmation et sur chaque réservation dans /admin (avec nom, téléphone et montant à encaisser). Aucune configuration Google.

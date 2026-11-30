@@ -10,6 +10,7 @@ import {
 } from "@/lib/booking/admin.functions";
 import { euros } from "@/lib/booking/pricing";
 import { formatSlotFr } from "@/lib/booking/time";
+import { googleCalendarUrl } from "@/lib/booking/calendar";
 
 type Overview = Awaited<ReturnType<typeof adminOverview>>;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -80,7 +81,7 @@ export default function Admin() {
       <Section title="Réservations à venir">
         {(data.bookings as Row[]).length === 0 && <p className="text-muted-foreground">Aucune réservation.</p>}
         <div className="grid gap-3">
-          {(data.bookings as Row[]).map((b) => <BookingCard key={b.id} b={b} token={token} run={run} />)}
+          {(data.bookings as Row[]).map((b) => <BookingCard key={b.id} b={b} zone={(data.zones as Row[]).find((z) => z.id === b.zone_id)?.label} token={token} run={run} />)}
         </div>
       </Section>
 
@@ -125,7 +126,15 @@ export default function Admin() {
   );
 }
 
-function BookingCard({ b, token, run }: { b: Row; token: string; run: (p: Promise<unknown>, ok?: string) => Promise<void> }) {
+function BookingCard({ b, zone, token, run }: { b: Row; zone?: string; token: string; run: (p: Promise<unknown>, ok?: string) => Promise<void> }) {
+  const calendar = googleCalendarUrl({
+    title: `📸 ${b.customer_name} · ${b.offer_label}`,
+    startsAt: b.starts_at, endsAt: b.ends_at,
+    details: [`${b.customer_phone} · ${b.customer_email}`, `${b.participants} pers. · niveau ${b.surf_level}`,
+      b.gift_card_id ? "Carte cadeau" : `Payé ${euros(b.paid_cents)}`, b.balance_cents > 0 ? `À encaisser : ${euros(b.balance_cents)}` : "Rien à encaisser",
+      b.notes ? `« ${b.notes} »` : ""].filter(Boolean).join("\n"),
+    location: zone ?? b.spot ?? "",
+  });
   const [spot, setSpot] = useState(b.spot ?? "");
   const [date, setDate] = useState(""); const [time, setTime] = useState("");
   return (
@@ -133,6 +142,8 @@ function BookingCard({ b, token, run }: { b: Row; token: string; run: (p: Promis
       <p className="font-semibold">{formatSlotFr(new Date(b.starts_at))} · {b.offer_label} · {STATUS[b.status] ?? b.status}</p>
       <p>{b.customer_name} · {b.customer_phone} · {b.customer_email} · {b.participants} pers. · {b.surf_level}{b.gift_card_id ? " · carte cadeau" : ` · payé ${euros(b.paid_cents)}`}{b.balance_cents > 0 ? ` · à encaisser ${euros(b.balance_cents)}` : ""}{b.travel_cents > 0 ? ` · dont déplacement ${euros(b.travel_cents)}` : ""}{b.club_discount_cents > 0 ? ` · remise club −${euros(b.club_discount_cents)}` : ""}</p>
       {b.notes && <p className="text-muted-foreground">« {b.notes} »</p>}
+      {zone && <p>Secteur : <b>{zone}</b></p>}
+      {b.status === "confirmed" && <a href={calendar} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block font-semibold text-primary underline">+ Ajouter à mon Google Agenda</a>}
       {b.status === "confirmed" && (
         <div className="mt-3 flex flex-wrap items-end gap-2">
           <div><Label>Spot</Label><Input value={spot} onChange={(e) => setSpot(e.target.value)} className="h-9 w-44" /></div>

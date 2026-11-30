@@ -105,3 +105,13 @@ test("signature des notifications Stripe", async () => {
   assert.equal(await verifyStripeSignature(payload, header, "whsec_test", 300, t + 1000), false);
   assert.equal(await verifyStripeSignature(payload, null, "whsec_test"), false);
 });
+
+import { googleCalendarUrl } from "./calendar.ts";
+test("lien Google Agenda pré-rempli", () => {
+  const u = new URL(googleCalendarUrl({ title: "Séance surf", startsAt: "2026-12-05T08:00:00.000Z", endsAt: "2026-12-05T09:00:00.000Z", location: "Anglet" }));
+  assert.equal(u.hostname, "calendar.google.com");
+  assert.equal(u.searchParams.get("action"), "TEMPLATE");
+  assert.equal(u.searchParams.get("dates"), "20261205T080000Z/20261205T090000Z");
+  assert.equal(u.searchParams.get("text"), "Séance surf");
+  assert.equal(u.searchParams.get("location"), "Anglet");
+});

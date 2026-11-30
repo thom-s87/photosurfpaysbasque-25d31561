@@ -45,7 +45,7 @@ const SpotReportAnglet = () => {
         {/* Hero */}
         <section className="py-16 px-4">
           <div className="container mx-auto max-w-4xl text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent font-poppins">
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-cyan-700 to-blue-600 bg-clip-text text-transparent font-poppins">
               Surf report Anglet – VVF (Petite Chambre d'Amour)
             </h1>
             <p className="text-lg text-gray-500 mb-6 flex items-center justify-center">
@@ -64,7 +64,7 @@ const SpotReportAnglet = () => {
         {/* Historique du spot */}
         <section className="py-16 px-4 bg-white/40">
           <div className="container mx-auto max-w-4xl">
-            <h2 className="text-3xl md:text-4xl font-bold mb-8 text-center text-purple-700 font-poppins">
+            <h2 className="text-3xl md:text-4xl font-bold mb-8 text-center text-cyan-800 font-poppins">
               Petite Chambre d'Amour – Anciennement VVF
             </h2>
             <div className="prose prose-lg max-w-none text-gray-700 space-y-4">
@@ -84,7 +84,7 @@ const SpotReportAnglet = () => {
         {/* Conditions idéales */}
         <section className="py-16 px-4">
           <div className="container mx-auto max-w-5xl">
-            <h2 className="text-3xl md:text-4xl font-bold mb-10 text-center text-purple-700 font-poppins">
+            <h2 className="text-3xl md:text-4xl font-bold mb-10 text-center text-cyan-800 font-poppins">
               Conditions idéales pour la photo
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -123,7 +123,7 @@ const SpotReportAnglet = () => {
         </section>
 
         {/* CTA */}
-        <section className="py-20 px-4 bg-gradient-to-r from-purple-600 via-pink-500 to-yellow-500">
+        <section className="py-20 px-4 bg-gradient-to-r from-cyan-700 via-pink-500 to-yellow-500">
           <div className="container mx-auto text-center">
             <h2 className="text-4xl md:text-5xl font-bold text-white mb-4 font-poppins">
               Me contacter pour une session aujourd'hui

@@ -75,47 +75,48 @@
 }
 
 :root {
-  --background: 30 50% 97%;
-  --foreground: 270 40% 8%;
+  --background: 42 55% 95%;
+  --foreground: 300 9% 7%;
 
-  --card: 30 40% 98%;
-  --card-foreground: 270 40% 8%;
+  --card: 45 60% 99%;
+  --card-foreground: 300 9% 7%;
 
-  --popover: 30 40% 96%;
-  --popover-foreground: 270 40% 8%;
+  --popover: 45 60% 99%;
+  --popover-foreground: 300 9% 7%;
 
-  --primary: 270 80% 30%;
-  --primary-foreground: 30 40% 98%;
+  --primary: 331 87% 47%;
+  --primary-foreground: 45 60% 99%;
 
-  --secondary: 30 30% 90%;
-  --secondary-foreground: 270 40% 8%;
+  --secondary: 42 40% 89%;
+  --secondary-foreground: 300 9% 7%;
 
-  --muted: 270 10% 90%;
-  --muted-foreground: 270 10% 40%;
+  --muted: 40 30% 89%;
+  --muted-foreground: 30 8% 32%;
 
-  --accent: 30 50% 94%;
-  --accent-foreground: 270 80% 30%;
+  --accent: 55 90% 88%;
+  --accent-foreground: 300 9% 7%;
 
   --destructive: 0 72% 50%;
   --destructive-foreground: 0 85% 97%;
 
-  --border: 270 10% 88%;
-  --input: 270 10% 88%;
-  --ring: 270 80% 30%;
+  --border: 35 22% 80%;
+  --input: 35 22% 72%;
+  --ring: 331 87% 47%;
 
   --radius: 0.5rem;
 
   /* Brand colors */
   --announcement: #0a4f6e;
-  --night: 270 80% 16%;
-  --deep-purple: 270 80% 30%;
-  --electric-violet: 270 65% 42%;
-  --hot-pink: 330 90% 63%;
-  --sunset-orange: 22 100% 62%;
-  --golden: 42 100% 61%;
-  --sand: 30 40% 92%;
-  --sand-light: 30 50% 96%;
-  --warm-white: 30 100% 97%;
+  /* New art direction: ink, ocean blue, logo pink, ribbon yellow, paper */
+  --night: 205 72% 11%;
+  --deep-purple: 198 85% 22%;
+  --electric-violet: 192 78% 36%;
+  --hot-pink: 331 87% 47%;
+  --sunset-orange: 33 100% 56%;
+  --golden: 55 91% 60%;
+  --sand: 42 45% 90%;
+  --sand-light: 42 55% 95%;
+  --warm-white: 45 60% 99%;
 
   --sidebar-background: 30 40% 98%;
   --sidebar-foreground: 270 40% 8%;
@@ -204,9 +205,15 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  h1, h2, h3, h4 {
-    font-family: "Bebas Neue", sans-serif;
-    letter-spacing: 0.04em;
+  /* Art direction: big titles in the logo's slab, small titles in bold sans for easy reading. */
+  h1, h2 {
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+  }
+  h3, h4 {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    letter-spacing: 0;
   }
 }
 
@@ -268,7 +275,7 @@ a[role="button"],
 
 /* Sunset gradient text */
 .text-gradient-sunset {
-  background: linear-gradient(135deg, #FFC83A 0%, #FF8A3D 45%, #F44FA3 100%);
+  background: linear-gradient(135deg, #F6E23C 0%, #FF9A1F 45%, #E0106F 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -276,12 +283,12 @@ a[role="button"],
 
 /* Premium dark gradient background */
 .bg-gradient-night {
-  background: linear-gradient(180deg, #2A0A4A 0%, #4B128C 45%, #6D1FB8 100%);
+  background: linear-gradient(180deg, #071A27 0%, #0A3550 50%, #0A5C7A 100%);
 }
 
 /* Sunset gradient background */
 .bg-gradient-sunset {
-  background: linear-gradient(135deg, #FFC83A 0%, #FF8A3D 45%, #F44FA3 100%);
+  background: #F6E23C;
 }
 
 /* Wave SVG transition */
@@ -549,3 +556,22 @@ a[role="button"]:active,
 }
 /* Titles on light backgrounds take the logo pink. */
 .font-display.text-foreground { color: #e0106f; }
+
+/* Buttons in the art direction: ribbon yellow, ink outline, offset shadow. */
+:is(a, button).bg-gradient-sunset {
+  color: #111010;
+  box-shadow: inset 0 0 0 2px #111010, 3px 3px 0 #111010;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+:is(a, button).bg-gradient-sunset:hover { transform: translate(-1px, -1px); box-shadow: inset 0 0 0 2px #111010, 4px 4px 0 #111010; opacity: 1; }
+:is(a, button).bg-gradient-sunset:active { transform: translate(2px, 2px); box-shadow: inset 0 0 0 2px #111010, 1px 1px 0 #111010; }
+:is(a, button).bg-gradient-sunset:disabled { opacity: .5; transform: none; }
+
+/* Readable body text on paper. */
+body { line-height: 1.6; }
+:is(a, button).bg-gradient-sunset.animate-pulse-wave-yellow { animation: none; }
+/* Small display titles stay plain so they read easily. */
+.font-display:is(.text-sm, .text-base, .text-lg, .text-xl, .text-2xl) {
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}

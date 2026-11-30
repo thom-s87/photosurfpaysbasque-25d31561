@@ -121,7 +121,7 @@ export const FAQ = () => {
               key={i}
               className="bg-sand rounded-2xl p-6 md:p-8"
             >
-              <h3 className="font-display text-xl md:text-2xl text-deep-purple mb-3 leading-tight">
+              <h3 className="text-lg md:text-xl font-bold text-deep-purple mb-3 leading-snug">
                 {faq.question}
               </h3>
               <p className="text-foreground/80 leading-relaxed text-base">

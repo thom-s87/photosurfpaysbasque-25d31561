@@ -24,7 +24,7 @@ export const SurfEnClub = () => {
             <p
               className="uppercase mb-4"
               style={{
-                color: "#5a3e8a",
+                color: "#0a5c7a",
                 fontSize: "11px",
                 letterSpacing: "0.25em",
                 fontWeight: 600,
@@ -37,14 +37,14 @@ export const SurfEnClub = () => {
               style={{
                 fontFamily: "'Barlow Condensed', 'Bebas Neue', sans-serif",
                 fontWeight: 900,
-                color: "#3a1f6e",
+                color: "#0a3550",
                 fontSize: "clamp(2.25rem, 6vw, 4rem)",
                 lineHeight: 0.95,
                 letterSpacing: "0.01em",
               }}
             >
               C'EST LE MOMENT DE TRACER TON{" "}
-              <span style={{ color: "#d44faa" }}>ÉVOLUTION</span> 🤙
+              <span style={{ color: "#e0106f" }}>ÉVOLUTION</span> 🤙
             </h2>
 
             <p
@@ -69,7 +69,7 @@ export const SurfEnClub = () => {
               <div
                 className="inline-flex items-center justify-center gap-3 cursor-pointer transition-all duration-300 hover:scale-[1.03] hover:shadow-[0_16px_40px_rgba(212,79,170,0.55)]"
                 style={{
-                  background: "linear-gradient(90deg, #5a3e8a 0%, #d44faa 55%, #f08a5d 100%)",
+                  background: "linear-gradient(90deg, #0a5c7a 0%, #e0106f 55%, #ff9a1f 100%)",
                   color: "#fff",
                   fontWeight: 800,
                   borderRadius: "9999px",
@@ -98,7 +98,7 @@ export const SurfEnClub = () => {
                   style={{
                     fontFamily: "'Barlow Condensed', 'Bebas Neue', sans-serif",
                     fontWeight: 900,
-                    color: "#5a3e8a",
+                    color: "#0a5c7a",
                     fontSize: "20px",
                     letterSpacing: "0.2em",
                   }}
@@ -126,8 +126,8 @@ export const SurfEnClub = () => {
                 href="#tarifs"
                 className="inline-flex items-center justify-center gap-3 booking-hover"
                 style={{
-                  background: "linear-gradient(90deg, #f9b35a 0%, #f08a5d 50%, #e85a8a 100%)",
-                  color: "#1a1033",
+                  background: "linear-gradient(90deg, #f6e23c 0%, #ff9a1f 50%, #e0106f 100%)",
+                  color: "#071a27",
                   fontWeight: 800,
                   borderRadius: "9999px",
                   padding: "18px 36px",
@@ -179,7 +179,7 @@ export const SurfEnClub = () => {
                 className="absolute bottom-3 left-3 px-3 py-1 rounded-full"
                 style={{
                   backgroundColor: "rgba(245, 239, 232, 0.92)",
-                  color: "#3a1f6e",
+                  color: "#0a3550",
                   fontSize: "11px",
                   fontWeight: 600,
                   letterSpacing: "0.05em",
@@ -208,7 +208,7 @@ export const SurfEnClub = () => {
                 className="absolute bottom-3 left-3 px-3 py-1 rounded-full"
                 style={{
                   backgroundColor: "rgba(245, 239, 232, 0.92)",
-                  color: "#3a1f6e",
+                  color: "#0a3550",
                   fontSize: "11px",
                   fontWeight: 600,
                   letterSpacing: "0.05em",

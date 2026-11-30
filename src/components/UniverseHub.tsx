@@ -29,6 +29,8 @@ interface UniverseHubProps {
   cards: HubCard[];
   whatsapp: string;
   backLabel?: string;
+  /** Optional block shown right after the cards (e.g. the partner club). */
+  extra?: React.ReactNode;
 }
 
 function CardLink({ c, className, children, ...rest }: { c: HubCard; className: string; children: React.ReactNode; "aria-label"?: string }) {
@@ -44,8 +46,7 @@ export const UniverseHub = ({
   heroAlt,
   cards,
   whatsapp,
-  backLabel = "Retour à l'accueil",
-}: UniverseHubProps) => {
+  backLabel = "Retour à l'accueil", extra }: UniverseHubProps) => {
   return (
     <div className="min-h-screen bg-background pb-16 md:pb-0 overflow-x-hidden">
       <Header />
@@ -121,6 +122,7 @@ export const UniverseHub = ({
             </div>
           </div>
         </section>
+        {extra}
 
         {/* CTA WhatsApp */}
         <section className="px-5 md:px-4 py-12 md:py-16 bg-card/40">

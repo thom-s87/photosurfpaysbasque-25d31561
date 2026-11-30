@@ -8,7 +8,7 @@ import { ChoiceCards } from "@/components/booking/ChoiceCards";
 import { useCatalog } from "@/components/booking/useCatalog";
 import { useBookingPreview } from "@/lib/booking/launch";
 import { startGiftCard } from "@/lib/booking/booking.functions";
-import { CATEGORY_LABEL, DELIVERABLES_LABEL, MODE_LABEL, deliverableChoices, durationLabel, euros, type Category, type Deliverables } from "@/lib/booking/pricing";
+import { CATEGORY_LABEL, MODE_LABEL, PACK_LABEL, durationLabel, euros, type Category } from "@/lib/booking/pricing";
 import type { Mode } from "@/lib/booking/slots";
 import { giftCardPolicy, GIFT_CARD_WHATSAPP_URL } from "@/lib/gift-card-policy";
 
@@ -17,7 +17,6 @@ export default function OffrirSeance() {
   const catalog = useCatalog(apercu);
   const [session, setSession] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode | null>(null);
-  const [deliverables, setDeliverables] = useState<Deliverables | null>(null);
   const [recipient, setRecipient] = useState("");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -35,11 +34,11 @@ export default function OffrirSeance() {
       </BookingShell>
     );
   }
-  const valid = !!offer && !!deliverables && recipient.trim().length > 0 && /\S+@\S+\.\S+/.test(email);
+  const valid = !!offer && recipient.trim().length > 0 && /\S+@\S+\.\S+/.test(email);
   const submit = async () => {
     if (!offer || !valid) return;
     setBusy(true); setError(null);
-    const r = await startGiftCard({ data: { offerId: offer.id, deliverables: deliverables ?? "photos_video", recipientFirstName: recipient.trim(), buyerEmail: email.trim(), origin: window.location.origin, apercu } })
+    const r = await startGiftCard({ data: { offerId: offer.id, recipientFirstName: recipient.trim(), buyerEmail: email.trim(), origin: window.location.origin, apercu } })
       .catch(() => ({ ok: false as const, code: null, message: "Une erreur est survenue. Réessaie ou écris-moi sur WhatsApp." }));
     if (r.ok) { window.location.assign(r.url); return; }
     setBusy(false); setError(r.message);
@@ -70,14 +69,14 @@ export default function OffrirSeance() {
             <>
               <ChoiceCards name="mode" legend="Mode de prise de vue" value={mode} onChange={setMode}
                 choices={(["plage", "eau"] as Mode[]).map((m) => { const o = sessionOffers.find((x) => x.mode === m); return { value: m, title: `${MODE_LABEL[m]}${o?.priceCents != null ? ` · ${euros(o.priceCents)}` : ""}`, hint: m === "eau" ? "Selon les conditions de mer le jour J." : "Au téléobjectif depuis le sable.", disabled: !o }; })} />
-              <ChoiceCards name="deliverables" legend="Livrables (même prix)" columns={3} value={deliverables} onChange={setDeliverables}
-                choices={(["photos", "video", "photos_video"] as Deliverables[]).map((d) => ({ value: d, title: DELIVERABLES_LABEL[d], disabled: !offer || !deliverableChoices(offer).includes(d) }))} />
+              <p className="rounded-xl bg-muted px-4 py-3 text-sm"><b>{PACK_LABEL}</b>, payé en entier. Déplacement inclus à Anglet, Biarritz et Bayonne ; ailleurs, le supplément se règle le jour de la séance.</p>
             </>
           )}
         </div>
         {offer && offer.priceCents != null && (
           <dl className="mt-6 rounded-xl border-2 border-foreground/80 bg-card p-5">
             <SummaryRow label="Prestation" value={offer.label} />
+            <SummaryRow label="Contenu" value={PACK_LABEL} />
             {offer.durationMinutes && <SummaryRow label="Durée" value={durationLabel(offer.durationMinutes)} />}
             <SummaryRow label="Validité" value={`${months} mois à compter de l’achat`} />
             <SummaryRow label="À payer (total)" value={euros(offer.priceCents)} strong />

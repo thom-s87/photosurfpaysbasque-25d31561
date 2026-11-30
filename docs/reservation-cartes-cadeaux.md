@@ -57,11 +57,12 @@ Supabase Auth : autoriser `…/admin` comme URL de redirection pour le lien de c
 
 ## À valider avec Thom
 
-- Grille de la refonte, déjà en base (acompte 30 %, photos / vidéo / photos + vidéo au même prix, dans l’eau = +30 € sauf grossesse) :
-  - Sportif : surf 1 h 120 / 150 €, surf 1 h 30 170 / 200 € (+30 € par personne en plus, 4 max), sports d’eau 1 h 120 / 150 €.
-  - Famille : couple 1 h 180 / 210 € (2 max), grossesse 260 € plage (1 h) / 450 € eau (1 h 30), famille 1 h 290 / 320 € (5 max), bébé nageur 290 € (eau).
-  - Groupes (team, EVJF, EVG, anniversaire) : 1 h 30, 350 / 380 €, 10 personnes max.
-  - À confirmer par Thom avant ouverture.
+- Règles de vente (30/11, Thom) : toujours le pack complet photos + vidéo, aucune vente annexe (plus de choix de livrables, plus de supplément par personne). Seul supplément : le déplacement selon le secteur.
+- Paiement : sport = acompte 30 % du total (déplacement compris), solde le jour J ; famille, groupes et cartes cadeaux = payés en entier (acompte = prix dans /admin).
+- Grille (plage / eau) : surf 1 h 120 / 150 €, surf 1 h 30 170 / 200 €, sports d’eau 1 h 120 / 150 € ; couple 180 / 210 €, grossesse 260 € (1 h) / 450 € (1 h 30), famille 290 / 320 €, bébé nageur 290 € (eau) ; groupes 1 h 30 350 / 380 € (10 max).
+- Déplacement (table `travel_zones`, modifiable dans /admin) : Anglet, Biarritz, Bayonne inclus ; Tarnos, Ondres, Boucau +5 € ; Bidart, Labenne +10 € ; Guéthary, Capbreton +15 € ; Saint-Jean-de-Luz, Ciboure, Hossegor +20 € ; Hendaye, Seignosse +30 €. Avec une carte cadeau, le déplacement se règle le jour J. Paliers intermédiaires à valider (seuls 5 € Tarnos/Ondres et 30 € Seignosse venaient du document de départ).
+- Anglet Surf Club : −50 % sur le prix de la séance (pas sur le déplacement), avec un code adhérent réglé dans /admin (vide = pas de remise en ligne). Pas de remise sur les cartes cadeaux. Bloc « Club partenaire » sur la page Sportif.
+- À confirmer par Thom avant ouverture.
 - Carte à 180 € avec vidéo : mode de prise de vue et durée (la carte peut déjà être créée ou envoyée en lien de paiement depuis `/admin`).
 - Base des 12 mois : utilisation du code avant l’expiration (par défaut) ou séance avant l’expiration.
 - Délai de livraison affiché (48 à 72 h), délai minimum avant une séance (24 h), marge entre deux séances (30 min), participants maximum en ligne (3).

@@ -35,14 +35,33 @@ export function isConfigured(o: Offer): o is Offer & { durationMinutes: number; 
   return o.active && o.durationMinutes != null && o.priceCents != null && o.depositCents != null;
 }
 
-export interface Quote { priceCents: number; depositCents: number; balanceCents: number; durationMinutes: number }
+export interface TravelZone { id: string; label: string; supplementCents: number }
+export interface Club { name: string; discountPercent: number; enabled: boolean }
 
-/** Same formula as hold_booking() in the database. */
-export function quote(o: Offer, participants: number): Quote {
+/** Every session is the full pack: photos + video, no add-ons. */
+export const PACK: Deliverables = "photos_video";
+export const PACK_LABEL = "Pack complet : photos + vidéo";
+
+/** Family and group sessions are paid in full at booking (deposit = price). */
+export function paysInFull(o: Pick<Offer, "priceCents" | "depositCents">): boolean {
+  return o.priceCents != null && o.depositCents != null && o.depositCents >= o.priceCents;
+}
+
+export interface Quote {
+  sessionCents: number; clubDiscountCents: number; travelCents: number;
+  priceCents: number; depositCents: number; balanceCents: number; durationMinutes: number; full: boolean;
+}
+
+/** Same formula as hold_booking() in the database. The club discount applies
+ *  to the session price only, never to the travel supplement. */
+export function quote(o: Offer, opts: { travelCents?: number; clubPercent?: number } = {}): Quote {
   if (!isConfigured(o)) throw new Error("Formule non configurée");
-  const price = o.priceCents + Math.max(participants - 1, 0) * o.extraParticipantCents;
-  const deposit = Math.min(o.depositCents, price);
-  return { priceCents: price, depositCents: deposit, balanceCents: price - deposit, durationMinutes: o.durationMinutes };
+  const discount = Math.round((o.priceCents * (opts.clubPercent ?? 0)) / 100);
+  const travel = opts.travelCents ?? 0;
+  const price = o.priceCents - discount + travel;
+  const full = paysInFull(o);
+  const deposit = full ? price : Math.min(price, Math.round((price * o.depositCents) / o.priceCents));
+  return { sessionCents: o.priceCents, clubDiscountCents: discount, travelCents: travel, priceCents: price, depositCents: deposit, balanceCents: price - deposit, durationMinutes: o.durationMinutes, full };
 }
 
 export function euros(cents: number): string {

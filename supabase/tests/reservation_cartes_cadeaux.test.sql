@@ -24,21 +24,21 @@ end $$;
 create temp table t(k text primary key, v timestamptz);
 insert into t values ('x', ((current_date + 3)::timestamp + time '09:00') at time zone 'Europe/Paris');
 
--- 1. hold + price/deposit/balance with extra participant
+-- 1. hold + price/deposit/balance: full pack, no per-person add-on
 do $$ declare b bookings; x timestamptz := (select v from t where k='x'); begin
-  b := hold_booking('surf-1h-plage', 'photos_video', x, 'Léa', 'LEA@ex.fr', '0600000000', 2, 'intermédiaire', null);
+  b := hold_booking('surf-1h-plage', 'photos_video', x, 'Léa', 'LEA@ex.fr', '0600000000', 2, 'intermédiaire', null, 'anglet-biarritz-bayonne', null);
   assert b.status = 'held', 'held';
-  assert b.price_cents = 15000 and b.deposit_cents = 3600 and b.balance_cents = 11400, 'price ' || b.price_cents;
+  assert b.price_cents = 12000 and b.deposit_cents = 3600 and b.balance_cents = 8400 and b.travel_cents = 0, 'price ' || b.price_cents;
   assert b.customer_email = 'lea@ex.fr';
   perform attach_checkout_session(b.id, 'cs_1');
 end $$;
 
 -- 2. same slot and overlapping slot (buffer) are refused
-select expect_error(format($$select hold_booking('surf-1h-plage', 'photos_video', %L, 'B', 'b@ex.fr', '1', 1, 'débutant', null)$$, (select v from t where k='x')), 'SLOT_TAKEN');
-select expect_error(format($$select hold_booking('surf-1h30-eau', 'photos', %L, 'B', 'b@ex.fr', '1', 1, 'débutant', null)$$, (select v from t where k='x') + interval '80 minutes'), 'SLOT_TAKEN');
+select expect_error(format($$select hold_booking('surf-1h-plage', 'photos_video', %L, 'B', 'b@ex.fr', '1', 1, 'débutant', null, 'anglet-biarritz-bayonne', null)$$, (select v from t where k='x')), 'SLOT_TAKEN');
+select expect_error(format($$select hold_booking('surf-1h30-eau', 'photos_video', %L, 'B', 'b@ex.fr', '1', 1, 'débutant', null, 'anglet-biarritz-bayonne', null)$$, (select v from t where k='x') + interval '80 minutes'), 'SLOT_TAKEN');
 -- after end + buffer (60 + 30) it is free
 do $$ declare b bookings; begin
-  b := hold_booking('surf-1h-plage', 'photos_video', (select v from t where k='x') + interval '90 minutes', 'C', 'c@ex.fr', '1', 1, 'débutant', null);
+  b := hold_booking('surf-1h-plage', 'photos_video', (select v from t where k='x') + interval '90 minutes', 'C', 'c@ex.fr', '1', 1, 'débutant', null, 'anglet-biarritz-bayonne', null);
   perform release_booking('none'); -- no-op
   update bookings set status = 'cancelled' where id = b.id;
 end $$;
@@ -46,14 +46,14 @@ end $$;
 -- 3. abandoned checkout frees the slot
 select release_booking('cs_1');
 do $$ declare b bookings; begin
-  b := hold_booking('surf-1h-plage', 'photos_video', (select v from t where k='x'), 'D', 'd@ex.fr', '1', 1, 'confirmé', null);
+  b := hold_booking('surf-1h-plage', 'photos_video', (select v from t where k='x'), 'D', 'd@ex.fr', '1', 1, 'confirmé', null, 'anglet-biarritz-bayonne', null);
   perform attach_checkout_session(b.id, 'cs_2');
 end $$;
 
 -- 4. stale hold (timer passed) no longer blocks
 update bookings set hold_expires_at = now() - interval '1 minute' where stripe_session_id = 'cs_2';
 do $$ declare b bookings; begin
-  b := hold_booking('surf-1h-plage', 'photos_video', (select v from t where k='x'), 'E', 'e@ex.fr', '1', 1, 'confirmé', null);
+  b := hold_booking('surf-1h-plage', 'photos_video', (select v from t where k='x'), 'E', 'e@ex.fr', '1', 1, 'confirmé', null, 'anglet-biarritz-bayonne', null);
   perform attach_checkout_session(b.id, 'cs_3');
   assert (select status from bookings where stripe_session_id='cs_2') = 'expired', 'cs_2 expired';
 end $$;
@@ -75,9 +75,9 @@ end $$;
 
 -- 7. blocked period and too-soon slot
 insert into blocked_periods (starts_at, ends_at, reason) values ((select v from t where k='x') + interval '1 day', (select v from t where k='x') + interval '2 days', 'vacances');
-select expect_error(format($$select hold_booking('surf-1h-plage', 'photos_video', %L, 'F', 'f@ex.fr', '1', 1, 'x', null)$$, (select v from t where k='x') + interval '1 day 2 hours'), 'SLOT_BLOCKED');
-select expect_error(format($$select hold_booking('surf-1h-plage', 'photos_video', %L, 'F', 'f@ex.fr', '1', 1, 'x', null)$$, now() + interval '2 hours'), 'SLOT_TOO_SOON');
-select expect_error(format($$select hold_booking('surf-1h-plage', 'photos_video', %L, 'F', 'f@ex.fr', '1', 9, 'x', null)$$, (select v from t where k='x') + interval '5 days'), 'PARTICIPANTS_OUT_OF_RANGE');
+select expect_error(format($$select hold_booking('surf-1h-plage', 'photos_video', %L, 'F', 'f@ex.fr', '1', 1, 'x', null, 'anglet-biarritz-bayonne', null)$$, (select v from t where k='x') + interval '1 day 2 hours'), 'SLOT_BLOCKED');
+select expect_error(format($$select hold_booking('surf-1h-plage', 'photos_video', %L, 'F', 'f@ex.fr', '1', 1, 'x', null, 'anglet-biarritz-bayonne', null)$$, now() + interval '2 hours'), 'SLOT_TOO_SOON');
+select expect_error(format($$select hold_booking('surf-1h-plage', 'photos_video', %L, 'F', 'f@ex.fr', '1', 9, 'x', null, 'anglet-biarritz-bayonne', null)$$, (select v from t where k='x') + interval '5 days'), 'PARTICIPANTS_OUT_OF_RANGE');
 
 -- 8. gift card purchase activation is idempotent; 12 months from purchase
 insert into gift_cards (code, offer_id, mode, deliverables, offer_label, duration_minutes, price_cents, recipient_first_name, buyer_email, stripe_session_id)
@@ -93,29 +93,29 @@ end $$;
 
 -- 9. redemption: books without deposit, marks the code used
 do $$ declare b bookings; begin
-  b := redeem_gift_card(' pspb-aaaa-bbbb ', (select v from t where k='x') + interval '5 days', 'Julie', 'julie@ex.fr', '1', 1, 'débutant', null);
+  b := redeem_gift_card(' pspb-aaaa-bbbb ', (select v from t where k='x') + interval '5 days', 'Julie', 'julie@ex.fr', '1', 1, 'débutant', null, 'anglet-biarritz-bayonne');
   assert b.status = 'confirmed' and b.deposit_cents = 0 and b.gift_card_id is not null, 'redeemed booking';
   assert b.ends_at - b.starts_at = interval '90 minutes', 'gift duration';
   assert (select status from gift_cards where code='PSPB-AAAA-BBBB') = 'redeemed';
 end $$;
-select expect_error(format($$select redeem_gift_card('PSPB-AAAA-BBBB', %L, 'J', 'j@ex.fr', '1', 1, 'x', null)$$, (select v from t where k='x') + interval '6 days'), 'CODE_ALREADY_USED');
-select expect_error(format($$select redeem_gift_card('PSPB-ZZZZ-ZZZZ', %L, 'J', 'j@ex.fr', '1', 1, 'x', null)$$, (select v from t where k='x') + interval '6 days'), 'CODE_INVALID');
+select expect_error(format($$select redeem_gift_card('PSPB-AAAA-BBBB', %L, 'J', 'j@ex.fr', '1', 1, 'x', null, 'anglet-biarritz-bayonne')$$, (select v from t where k='x') + interval '6 days'), 'CODE_ALREADY_USED');
+select expect_error(format($$select redeem_gift_card('PSPB-ZZZZ-ZZZZ', %L, 'J', 'j@ex.fr', '1', 1, 'x', null, 'anglet-biarritz-bayonne')$$, (select v from t where k='x') + interval '6 days'), 'CODE_INVALID');
 -- pending (unpaid) card is invalid
 insert into gift_cards (code, offer_id, mode, deliverables, offer_label, duration_minutes, price_cents, recipient_first_name, buyer_email, stripe_session_id)
 values ('PSPB-PEND-0001', 'cadeau-180-photos-video', 'plage', 'photos_video', 'x', 90, 18000, 'P', 'p@ex.fr', 'cs_g2');
-select expect_error(format($$select redeem_gift_card('PSPB-PEND-0001', %L, 'J', 'j@ex.fr', '1', 1, 'x', null)$$, (select v from t where k='x') + interval '6 days'), 'CODE_INVALID');
+select expect_error(format($$select redeem_gift_card('PSPB-PEND-0001', %L, 'J', 'j@ex.fr', '1', 1, 'x', null, 'anglet-biarritz-bayonne')$$, (select v from t where k='x') + interval '6 days'), 'CODE_INVALID');
 -- expired card
 insert into gift_cards (code, offer_id, mode, deliverables, offer_label, duration_minutes, price_cents, recipient_first_name, buyer_email, status, purchased_at, expires_at)
 values ('PSPB-OLD0-0001', 'cadeau-180-photos-video', 'plage', 'photos_video', 'x', 90, 18000, 'O', 'o@ex.fr', 'active', now() - interval '13 months', now() - interval '1 month');
-select expect_error(format($$select redeem_gift_card('PSPB-OLD0-0001', %L, 'J', 'j@ex.fr', '1', 1, 'x', null)$$, (select v from t where k='x') + interval '6 days'), 'CODE_EXPIRED');
+select expect_error(format($$select redeem_gift_card('PSPB-OLD0-0001', %L, 'J', 'j@ex.fr', '1', 1, 'x', null, 'anglet-biarritz-bayonne')$$, (select v from t where k='x') + interval '6 days'), 'CODE_EXPIRED');
 -- validity basis 'session': the session must take place before expiry
 insert into gift_cards (code, offer_id, mode, deliverables, offer_label, duration_minutes, price_cents, recipient_first_name, buyer_email, status, purchased_at, expires_at)
 values ('PSPB-SOON-0001', 'cadeau-180-photos-video', 'plage', 'photos_video', 'x', 90, 18000, 'S', 's@ex.fr', 'active', now() - interval '11 months', now() + interval '4 days');
 update booking_settings set gift_card_validity_basis = 'session';
-select expect_error(format($$select redeem_gift_card('PSPB-SOON-0001', %L, 'J', 'j@ex.fr', '1', 1, 'x', null)$$, (select v from t where k='x') + interval '10 days'), 'SESSION_AFTER_EXPIRY');
+select expect_error(format($$select redeem_gift_card('PSPB-SOON-0001', %L, 'J', 'j@ex.fr', '1', 1, 'x', null, 'anglet-biarritz-bayonne')$$, (select v from t where k='x') + interval '10 days'), 'SESSION_AFTER_EXPIRY');
 update booking_settings set gift_card_validity_basis = 'booking';
 do $$ declare b bookings; begin
-  b := redeem_gift_card('PSPB-SOON-0001', (select v from t where k='x') + interval '10 days', 'S', 's@ex.fr', '1', 1, 'x', null);
+  b := redeem_gift_card('PSPB-SOON-0001', (select v from t where k='x') + interval '10 days', 'S', 's@ex.fr', '1', 1, 'x', null, 'anglet-biarritz-bayonne');
   assert b.status = 'confirmed', 'basis booking allows later session';
 end $$;
 
@@ -127,20 +127,48 @@ do $$ declare b bookings; bid uuid; begin
   b := cancel_for_weather(bid);
   assert b.status = 'cancelled_weather';
   assert (select status from gift_cards where code='PSPB-AAAA-BBBB') = 'active', 'card back to active';
-  b := redeem_gift_card('PSPB-AAAA-BBBB', (select v from t where k='x') + interval '8 days', 'Julie', 'julie@ex.fr', '1', 1, 'débutant', null);
+  b := redeem_gift_card('PSPB-AAAA-BBBB', (select v from t where k='x') + interval '8 days', 'Julie', 'julie@ex.fr', '1', 1, 'débutant', null, 'anglet-biarritz-bayonne');
   assert b.status = 'confirmed', 'card usable again after weather';
 end $$;
 -- the expired card given back after weather keeps at least the grace period
 do $$ declare b bookings; begin
   update gift_cards set status='active', expires_at = now() + interval '2 days' where code='PSPB-OLD0-0001';
-  b := redeem_gift_card('PSPB-OLD0-0001', (select v from t where k='x') + interval '12 days', 'O', 'o@ex.fr', '1', 1, 'x', null);
+  b := redeem_gift_card('PSPB-OLD0-0001', (select v from t where k='x') + interval '12 days', 'O', 'o@ex.fr', '1', 1, 'x', null, 'anglet-biarritz-bayonne');
   update gift_cards set expires_at = now() - interval '1 day' where code='PSPB-OLD0-0001'; -- time passes
   b := cancel_for_weather(b.id);
   assert (select expires_at from gift_cards where code='PSPB-OLD0-0001') > now() + interval '89 days', 'grace period';
 end $$;
 
+-- pack complet only: photos alone or anything else is refused
+select expect_error(format($$select hold_booking('surf-1h-plage', 'photos', %L, 'G', 'g@ex.fr', '1', 1, 'x', null, 'anglet-biarritz-bayonne', null)$$, (select v from t where k='x') + interval '20 days'), 'OFFER_UNAVAILABLE');
+-- travel supplement is added; sport keeps a 30 % deposit on the total
+do $$ declare b bookings; begin
+  b := hold_booking('surf-1h-plage', 'photos_video', (select v from t where k='x') + interval '21 days', 'Z', 'z@ex.fr', '1', 1, 'x', null, 'hendaye-seignosse', null);
+  assert b.price_cents = 15000 and b.travel_cents = 3000 and b.deposit_cents = 4500 and b.balance_cents = 10500, 'zone ' || b.price_cents || '/' || b.deposit_cents;
+end $$;
+select expect_error(format($$select hold_booking('surf-1h-plage', 'photos_video', %L, 'Z', 'z@ex.fr', '1', 1, 'x', null, 'paris', null)$$, (select v from t where k='x') + interval '22 days'), 'ZONE_UNAVAILABLE');
+-- family and groups are paid in full
+do $$ declare b bookings; begin
+  b := hold_booking('famille-plage', 'photos_video', (select v from t where k='x') + interval '23 days', 'F', 'f@ex.fr', '1', 4, 'x', null, 'bidart-labenne', null);
+  assert b.price_cents = 30000 and b.deposit_cents = 30000 and b.balance_cents = 0, 'full ' || b.deposit_cents;
+end $$;
+-- club: no code configured -> refused; with the code -> -50 % on the session, not on travel
+select expect_error(format($$select hold_booking('surf-1h-plage', 'photos_video', %L, 'C', 'c@ex.fr', '1', 1, 'x', null, 'anglet-biarritz-bayonne', 'ASC2027')$$, (select v from t where k='x') + interval '24 days'), 'CLUB_CODE_INVALID');
+update booking_settings set club_code = 'ASC2027';
+select expect_error(format($$select hold_booking('surf-1h-plage', 'photos_video', %L, 'C', 'c@ex.fr', '1', 1, 'x', null, 'anglet-biarritz-bayonne', 'FAUX')$$, (select v from t where k='x') + interval '24 days'), 'CLUB_CODE_INVALID');
+do $$ declare b bookings; begin
+  b := hold_booking('surf-1h-plage', 'photos_video', (select v from t where k='x') + interval '25 days', 'C', 'c@ex.fr', '1', 1, 'x', null, 'tarnos-ondres-boucau', ' asc2027 ');
+  assert b.club_discount_cents = 6000 and b.price_cents = 6500 and b.deposit_cents = 1950, 'club ' || b.price_cents || '/' || b.deposit_cents;
+end $$;
+-- gift card outside the included area: travel left to pay on the day
+do $$ declare b bookings; begin
+  insert into gift_cards (code, offer_id, mode, deliverables, offer_label, duration_minutes, price_cents, recipient_first_name, buyer_email, status, purchased_at, expires_at)
+  values ('PSPB-ZONE-0001', 'surf-1h-plage', 'plage', 'photos_video', 'Surf 1 h', 60, 12000, 'Z', 'z@ex.fr', 'active', now(), now() + interval '1 year');
+  b := redeem_gift_card('PSPB-ZONE-0001', (select v from t where k='x') + interval '26 days', 'Z', 'z@ex.fr', '1', 1, 'x', null, 'saint-jean-hossegor');
+  assert b.paid_cents = 12000 and b.balance_cents = 2000 and b.travel_cents = 2000, 'gift travel ' || b.balance_cents;
+end $$;
 -- deliverables must be one of the three choices
-select expect_error(format($$select hold_booking('surf-1h-plage', 'drone', %L, 'G', 'g@ex.fr', '1', 1, 'x', null)$$, (select v from t where k='x') + interval '20 days'), 'OFFER_UNAVAILABLE');
+select expect_error(format($$select hold_booking('surf-1h-plage', 'drone', %L, 'G', 'g@ex.fr', '1', 1, 'x', null, 'anglet-biarritz-bayonne', null)$$, (select v from t where k='x') + interval '20 days'), 'OFFER_UNAVAILABLE');
 do $$ begin assert (select deliverables from bookings where stripe_session_id='cs_3') = 'photos_video'; end $$;
 
 -- 11. anon / authenticated cannot call the functions or read tables

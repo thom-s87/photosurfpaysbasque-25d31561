@@ -11,17 +11,17 @@ export function TarifsReservation() {
   const catalog = useCatalog(apercu);
   const offers = (catalog?.offers ?? []).filter((o) => isConfigured(o) && o.bookable);
   const steps = [
-    { icon: CalendarCheck, title: "Tu réserves en ligne", text: "Mode de prise de vue, livrables et créneau libre dans le calendrier, à l’heure d’Anglet." },
-    { icon: CreditCard, title: "Acompte en ligne", text: "Tu vois le prix total, l’acompte et le solde avant de payer. Le solde se règle le jour de la séance." },
+    { icon: CalendarCheck, title: "Tu réserves en ligne", text: "Ta séance, plage ou eau, ton secteur et un créneau libre dans le calendrier, à l’heure d’Anglet." },
+    { icon: CreditCard, title: "Paiement en ligne", text: "Sport : acompte de 30 %, solde le jour J. Famille, groupes et cartes cadeaux : réglés en entier." },
     { icon: RefreshCw, title: "Météo : on décale", text: "Je confirme le spot la veille. Si la mer ne le permet pas, on reporte sans frais." },
-    { icon: Images, title: "Ta galerie", text: `Photos et/ou vidéos retouchées, livrées sous ${DELIVERY_DELAY} dans ta galerie privée.` },
+    { icon: Images, title: "Ta galerie", text: `Pack complet : photos et vidéo retouchées, livrées sous ${DELIVERY_DELAY} dans ta galerie privée.` },
   ];
   return (
     <section id="tarifs" className="relative overflow-hidden bg-gradient-night px-5 py-16 retro-grain min-[375px]:py-20 md:px-4 md:py-32">
       <div className="container relative z-10 mx-auto max-w-5xl">
         <p className="mb-4 text-center text-xs font-medium uppercase tracking-[0.3em] text-gradient-sunset">Tarifs transparents</p>
         <h2 className="mb-3 text-center font-display text-4xl tracking-wide text-primary-foreground min-[375px]:text-5xl md:text-6xl">COMMENT ÇA FONCTIONNE&nbsp;?</h2>
-        <p className="mx-auto mb-12 max-w-2xl text-center text-base text-primary-foreground/70 min-[375px]:text-lg">Un prix total annoncé avant de payer, un acompte en ligne, et c’est réservé.</p>
+        <p className="mx-auto mb-12 max-w-2xl text-center text-base text-primary-foreground/70 min-[375px]:text-lg">Un pack complet photos + vidéo, un prix total annoncé avant de payer, et c’est réservé.</p>
         <div className="mb-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(({ icon: Icon, title, text }) => (
             <div key={title} className="rounded-2xl border border-primary-foreground/15 bg-primary-foreground/5 p-5 text-primary-foreground">
@@ -59,7 +59,7 @@ export function TarifsReservation() {
             })}
           </div>
         )}
-        <p className="-mt-6 mb-10 text-center text-sm text-primary-foreground/70">Photos, vidéo ou photos + vidéo au même prix · acompte 30 % en ligne · surf : +30 € par personne en plus · groupes : jusqu’à 10 personnes.</p>
+        <p className="-mt-6 mb-10 text-center text-sm text-primary-foreground/70">Toujours le pack complet photos + vidéo, sans option · déplacement inclus à Anglet, Biarritz et Bayonne, de +5 € à +30 € ailleurs · adhérents Anglet Surf Club : −50 %.</p>
         <div className="flex justify-center"><BookingButtons tone="dark" className="items-center" /></div>
       </div>
     </section>

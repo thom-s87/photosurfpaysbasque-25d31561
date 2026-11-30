@@ -22,20 +22,26 @@ create table public.booking_settings (
   -- 'session': the session itself must take place before expiry
   gift_card_validity_basis text not null default 'booking' check (gift_card_validity_basis in ('booking', 'session')),
   weather_grace_days integer not null default 90 check (weather_grace_days >= 0),
+  -- Club partnership: members get a discount on the session price (not on travel)
+  -- with a code given by the club. No code = no online club discount.
+  club_name text not null default 'Anglet Surf Club',
+  club_discount_percent integer not null default 50 check (club_discount_percent between 0 and 90),
+  club_code text,
   updated_at timestamptz not null default now()
 );
 insert into public.booking_settings (id) values (1);
 
 -- ---------------------------------------------------------------------------
 -- Offers: one row per session type x shooting mode (grid of the redesign).
--- Deliverables (photos / video / photos + video) are chosen by the customer;
--- 'au_choix' means all three are offered at the same price.
+-- Every session is sold as the full pack (photos + video); no add-ons.
+-- Sport sessions take a deposit; family and group sessions are paid in full
+-- (deposit_cents = price_cents).
 -- An offer cannot be sold while its price, duration or deposit is missing.
 -- ---------------------------------------------------------------------------
 create table public.offers (
   id text primary key,
   mode text not null check (mode in ('plage', 'eau')),
-  deliverables text not null default 'au_choix' check (deliverables in ('photos', 'video', 'photos_video', 'au_choix')),
+  deliverables text not null default 'photos_video' check (deliverables in ('photos', 'video', 'photos_video', 'au_choix')),
   category text not null default 'sportif' check (category in ('sportif', 'famille', 'groupes')),
   session text not null default '',
   max_participants integer check (max_participants between 1 and 20),
@@ -55,30 +61,51 @@ create table public.offers (
   )
 );
 
--- Grid announced for the redesign (16/11/2026). Deposit 30 %. "Dans l'eau" = +30 EUR,
--- except pregnancy in the water (450 EUR). Groups: price for up to 10 people.
-insert into public.offers (id, category, session, mode, label, duration_minutes, price_cents, deposit_cents, extra_participant_cents, max_participants, active, sort) values
-  ('surf-1h-plage',        'sportif', 'Surf · 1 h',          'plage', 'Surf 1 h · depuis la plage',          60, 12000, 3600, 3000, 4,  true, 10),
-  ('surf-1h-eau',          'sportif', 'Surf · 1 h',          'eau',   'Surf 1 h · dans l''eau',              60, 15000, 4500, 3000, 4,  true, 11),
-  ('surf-1h30-plage',      'sportif', 'Surf · 1 h 30',       'plage', 'Surf 1 h 30 · depuis la plage',       90, 17000, 5100, 3000, 4,  true, 12),
-  ('surf-1h30-eau',        'sportif', 'Surf · 1 h 30',       'eau',   'Surf 1 h 30 · dans l''eau',           90, 20000, 6000, 3000, 4,  true, 13),
-  ('sports-eau-plage',     'sportif', 'Sports d''eau · 1 h', 'plage', 'Body, paddle, natation, longe-côte, apnée · depuis la plage', 60, 12000, 3600, 3000, 4, true, 14),
-  ('sports-eau-eau',       'sportif', 'Sports d''eau · 1 h', 'eau',   'Body, paddle, natation, longe-côte, apnée · dans l''eau',     60, 15000, 4500, 3000, 4, true, 15),
-  ('couple-plage',         'famille', 'Couple · 1 h',        'plage', 'Couple 1 h · depuis la plage',        60, 18000, 5400, 0, 2,  true, 20),
-  ('couple-eau',           'famille', 'Couple · 1 h',        'eau',   'Couple 1 h · dans l''eau',            60, 21000, 6300, 0, 2,  true, 21),
-  ('grossesse-plage',      'famille', 'Grossesse',           'plage', 'Grossesse 1 h · depuis la plage',     60, 26000, 7800, 0, 3,  true, 22),
-  ('grossesse-eau',        'famille', 'Grossesse',           'eau',   'Grossesse 1 h 30 · dans l''eau',      90, 45000, 13500, 0, 3, true, 23),
-  ('famille-plage',        'famille', 'Famille · 1 h',       'plage', 'Famille 1 h · depuis la plage',       60, 29000, 8700, 0, 5,  true, 24),
-  ('famille-eau',          'famille', 'Famille · 1 h',       'eau',   'Famille 1 h · dans l''eau',           60, 32000, 9600, 0, 5,  true, 25),
-  ('bebe-nageur-eau',      'famille', 'Bébé nageur · 1 h',   'eau',   'Bébé nageur 1 h · dans l''eau',       60, 29000, 8700, 0, 4,  true, 26),
-  ('groupe-plage',         'groupes', 'Team, EVJF, EVG, anniversaire · 1 h 30', 'plage', 'Groupe 1 h 30 · depuis la plage (jusqu''à 10)', 90, 35000, 10500, 0, 10, true, 30),
-  ('groupe-eau',           'groupes', 'Team, EVJF, EVG, anniversaire · 1 h 30', 'eau',   'Groupe 1 h 30 · dans l''eau (jusqu''à 10)',     90, 38000, 11400, 0, 10, true, 31);
+-- Grid announced for the redesign (16/11/2026), full pack photos + video.
+-- Sport: 30 % deposit. Family and groups: paid in full when booking.
+-- "Dans l'eau" = +30 EUR, except pregnancy in the water (450 EUR).
+insert into public.offers (id, category, session, mode, label, duration_minutes, price_cents, deposit_cents, max_participants, active, sort) values
+  ('surf-1h-plage',        'sportif', 'Surf · 1 h',          'plage', 'Surf 1 h · depuis la plage',          60, 12000, 3600, 4,  true, 10),
+  ('surf-1h-eau',          'sportif', 'Surf · 1 h',          'eau',   'Surf 1 h · dans l''eau',              60, 15000, 4500, 4,  true, 11),
+  ('surf-1h30-plage',      'sportif', 'Surf · 1 h 30',       'plage', 'Surf 1 h 30 · depuis la plage',       90, 17000, 5100, 4,  true, 12),
+  ('surf-1h30-eau',        'sportif', 'Surf · 1 h 30',       'eau',   'Surf 1 h 30 · dans l''eau',           90, 20000, 6000, 4,  true, 13),
+  ('sports-eau-plage',     'sportif', 'Sports d''eau · 1 h', 'plage', 'Body, paddle, natation, longe-côte, apnée · depuis la plage', 60, 12000, 3600, 4, true, 14),
+  ('sports-eau-eau',       'sportif', 'Sports d''eau · 1 h', 'eau',   'Body, paddle, natation, longe-côte, apnée · dans l''eau',     60, 15000, 4500, 4, true, 15),
+  ('couple-plage',         'famille', 'Couple · 1 h',        'plage', 'Couple 1 h · depuis la plage',        60, 18000, 18000, 2,  true, 20),
+  ('couple-eau',           'famille', 'Couple · 1 h',        'eau',   'Couple 1 h · dans l''eau',            60, 21000, 21000, 2,  true, 21),
+  ('grossesse-plage',      'famille', 'Grossesse',           'plage', 'Grossesse 1 h · depuis la plage',     60, 26000, 26000, 3,  true, 22),
+  ('grossesse-eau',        'famille', 'Grossesse',           'eau',   'Grossesse 1 h 30 · dans l''eau',      90, 45000, 45000, 3,  true, 23),
+  ('famille-plage',        'famille', 'Famille · 1 h',       'plage', 'Famille 1 h · depuis la plage',       60, 29000, 29000, 5,  true, 24),
+  ('famille-eau',          'famille', 'Famille · 1 h',       'eau',   'Famille 1 h · dans l''eau',           60, 32000, 32000, 5,  true, 25),
+  ('bebe-nageur-eau',      'famille', 'Bébé nageur · 1 h',   'eau',   'Bébé nageur 1 h · dans l''eau',       60, 29000, 29000, 4,  true, 26),
+  ('groupe-plage',         'groupes', 'Team, EVJF, EVG, anniversaire · 1 h 30', 'plage', 'Groupe 1 h 30 · depuis la plage (jusqu''à 10)', 90, 35000, 35000, 10, true, 30),
+  ('groupe-eau',           'groupes', 'Team, EVJF, EVG, anniversaire · 1 h 30', 'eau',   'Groupe 1 h 30 · dans l''eau (jusqu''à 10)',     90, 38000, 38000, 10, true, 31);
 
 -- Commitment already made to a customer: 180 EUR gift card, video included.
 -- Mode and duration must be confirmed by Thom; kept separate so it never changes
 -- with the general price grid.
 insert into public.offers (id, category, session, mode, deliverables, label, price_cents, deposit_cents, bookable, giftable, active, sort)
 values ('cadeau-180-photos-video', 'sportif', 'Carte cadeau 180 €', 'plage', 'photos_video', 'Carte cadeau 180 € · Photos + vidéo', 18000, 0, false, true, false, 90);
+
+-- ---------------------------------------------------------------------------
+-- Travel supplement by area (the only extra ever charged). Included in
+-- Anglet, Biarritz and Bayonne. Paid with the booking; for a gift card it is
+-- paid on the day of the session.
+-- ---------------------------------------------------------------------------
+create table public.travel_zones (
+  id text primary key,
+  label text not null,
+  supplement_cents integer not null default 0 check (supplement_cents >= 0),
+  active boolean not null default true,
+  sort integer not null default 0
+);
+insert into public.travel_zones (id, label, supplement_cents, sort) values
+  ('anglet-biarritz-bayonne', 'Anglet, Biarritz, Bayonne', 0, 10),
+  ('tarnos-ondres-boucau',    'Tarnos, Ondres, Boucau', 500, 20),
+  ('bidart-labenne',          'Bidart, Labenne', 1000, 30),
+  ('guethary-capbreton',      'Guéthary, Capbreton', 1500, 40),
+  ('saint-jean-hossegor',     'Saint-Jean-de-Luz, Ciboure, Hossegor', 2000, 50),
+  ('hendaye-seignosse',       'Hendaye, Seignosse', 3000, 60);
 
 -- ---------------------------------------------------------------------------
 -- Availability
@@ -165,6 +192,9 @@ create table public.bookings (
   balance_cents integer not null,
   paid_cents integer not null default 0,
   gift_card_id uuid references public.gift_cards(id),
+  zone_id text references public.travel_zones(id),
+  travel_cents integer not null default 0 check (travel_cents >= 0),     -- included in price_cents
+  club_discount_cents integer not null default 0 check (club_discount_cents >= 0),  -- already deducted
   stripe_session_id text unique,
   stripe_payment_intent text,
   spot text,                                   -- confirmed by Thom depending on conditions
@@ -203,6 +233,7 @@ create table public.admins (
 
 alter table public.booking_settings enable row level security;
 alter table public.offers enable row level security;
+alter table public.travel_zones enable row level security;
 alter table public.availability_rules enable row level security;
 alter table public.blocked_periods enable row level security;
 alter table public.extra_slots enable row level security;
@@ -229,15 +260,19 @@ $$;
 create or replace function public.hold_booking(
   p_offer_id text, p_deliverables text, p_starts_at timestamptz,
   p_name text, p_email text, p_phone text,
-  p_participants integer, p_level text, p_notes text
+  p_participants integer, p_level text, p_notes text,
+  p_zone_id text, p_club_code text
 ) returns public.bookings
 language plpgsql as $$
 declare
   o public.offers;
   s public.booking_settings;
+  z public.travel_zones;
   b public.bookings;
   v_end timestamptz;
+  v_discount integer := 0;
   v_price integer;
+  v_deposit integer;
 begin
   select * into s from public.booking_settings where id = 1;
   select * into o from public.offers where id = p_offer_id;
@@ -264,18 +299,31 @@ begin
 
   perform public.expire_stale_holds();
 
-  v_price := o.price_cents + greatest(p_participants - 1, 0) * o.extra_participant_cents;
+  select * into z from public.travel_zones where id = p_zone_id and active;
+  if z.id is null then
+    raise exception 'ZONE_UNAVAILABLE' using errcode = 'P0001';
+  end if;
+  if nullif(trim(p_club_code), '') is not null then
+    if s.club_code is null or upper(trim(p_club_code)) <> upper(trim(s.club_code)) then
+      raise exception 'CLUB_CODE_INVALID' using errcode = 'P0001';
+    end if;
+    v_discount := round(o.price_cents * s.club_discount_percent / 100.0);
+  end if;
+  -- Same formula as quote() in src/lib/booking/pricing.ts.
+  v_price := o.price_cents - v_discount + z.supplement_cents;
+  v_deposit := case when o.deposit_cents >= o.price_cents then v_price
+                    else least(v_price, round(v_price * o.deposit_cents::numeric / o.price_cents)::integer) end;
   begin
     insert into public.bookings (
       offer_id, mode, deliverables, offer_label, starts_at, ends_at, blocks_until, status, hold_expires_at,
       customer_name, customer_email, customer_phone, participants, surf_level, notes,
-      price_cents, deposit_cents, balance_cents
+      price_cents, deposit_cents, balance_cents, zone_id, travel_cents, club_discount_cents
     ) values (
       o.id, o.mode, p_deliverables, o.label, p_starts_at, v_end,
       v_end + make_interval(mins => s.buffer_minutes), 'held',
       now() + make_interval(mins => s.hold_minutes),
       p_name, lower(p_email), p_phone, p_participants, p_level, p_notes,
-      v_price, least(o.deposit_cents, v_price), v_price - least(o.deposit_cents, v_price)
+      v_price, v_deposit, v_price - v_deposit, z.id, z.supplement_cents, v_discount
     ) returning * into b;
   exception when exclusion_violation then
     raise exception 'SLOT_TAKEN' using errcode = 'P0001';
@@ -356,11 +404,12 @@ end $$;
 create or replace function public.redeem_gift_card(
   p_code text, p_starts_at timestamptz,
   p_name text, p_email text, p_phone text,
-  p_participants integer, p_level text, p_notes text
+  p_participants integer, p_level text, p_notes text, p_zone_id text
 ) returns public.bookings
 language plpgsql as $$
 declare
   c public.gift_cards;
+  z public.travel_zones;
   o public.offers;
   s public.booking_settings;
   b public.bookings;
@@ -388,6 +437,10 @@ begin
   if p_starts_at < now() + make_interval(hours => s.min_notice_hours) then
     raise exception 'SLOT_TOO_SOON' using errcode = 'P0001';
   end if;
+  select * into z from public.travel_zones where id = p_zone_id and active;
+  if z.id is null then
+    raise exception 'ZONE_UNAVAILABLE' using errcode = 'P0001';
+  end if;
   v_duration := coalesce(c.duration_minutes, o.duration_minutes);
   if v_duration is null then
     raise exception 'OFFER_NOT_CONFIGURED' using errcode = 'P0001';
@@ -406,12 +459,13 @@ begin
     insert into public.bookings (
       offer_id, mode, deliverables, offer_label, starts_at, ends_at, blocks_until, status,
       customer_name, customer_email, customer_phone, participants, surf_level, notes,
-      price_cents, deposit_cents, balance_cents, paid_cents, gift_card_id, confirmed_at
+      price_cents, deposit_cents, balance_cents, paid_cents, gift_card_id, confirmed_at, zone_id, travel_cents
     ) values (
       c.offer_id, c.mode, c.deliverables, c.offer_label, p_starts_at, v_end,
       v_end + make_interval(mins => s.buffer_minutes), 'confirmed',
       p_name, lower(p_email), p_phone, p_participants, p_level, p_notes,
-      c.price_cents, 0, 0, c.price_cents, c.id, now()
+      -- the card covers the pack; a travel supplement is paid on the day
+      c.price_cents + z.supplement_cents, 0, z.supplement_cents, c.price_cents, c.id, now(), z.id, z.supplement_cents
     ) returning * into b;
   exception when exclusion_violation then
     raise exception 'SLOT_TAKEN' using errcode = 'P0001';
@@ -475,11 +529,11 @@ begin
 end $$;
 
 revoke all on function public.expire_stale_holds() from public, anon, authenticated;
-revoke all on function public.hold_booking(text, text, timestamptz, text, text, text, integer, text, text) from public, anon, authenticated;
+revoke all on function public.hold_booking(text, text, timestamptz, text, text, text, integer, text, text, text, text) from public, anon, authenticated;
 revoke all on function public.attach_checkout_session(uuid, text) from public, anon, authenticated;
 revoke all on function public.confirm_booking_payment(text, text, integer) from public, anon, authenticated;
 revoke all on function public.release_booking(text) from public, anon, authenticated;
 revoke all on function public.activate_gift_card(text, text) from public, anon, authenticated;
-revoke all on function public.redeem_gift_card(text, timestamptz, text, text, text, integer, text, text) from public, anon, authenticated;
+revoke all on function public.redeem_gift_card(text, timestamptz, text, text, text, integer, text, text, text) from public, anon, authenticated;
 revoke all on function public.reschedule_booking(uuid, timestamptz, text) from public, anon, authenticated;
 revoke all on function public.cancel_for_weather(uuid) from public, anon, authenticated;

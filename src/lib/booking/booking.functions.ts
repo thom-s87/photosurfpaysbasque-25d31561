@@ -19,9 +19,9 @@ const customer = {
 export const getBookingCatalog = createServerFn({ method: "GET" })
   .inputValidator((d: { apercu?: boolean } | undefined) => z.object({ apercu: z.boolean().optional() }).parse(d ?? {}))
   .handler(async ({ data }) => {
-    const { loadOffers, loadSettings, stripeMode } = await import("./booking.server");
+    const { loadOffers, loadSettings, loadZones, stripeMode } = await import("./booking.server");
     try {
-      const [offers, s] = await Promise.all([loadOffers(), loadSettings()]);
+      const [offers, s, zones] = await Promise.all([loadOffers(), loadSettings(), loadZones()]);
       const testMode = stripeMode() === "test";
       return {
         available: true,
@@ -30,10 +30,12 @@ export const getBookingCatalog = createServerFn({ method: "GET" })
         maxParticipants: s.maxParticipants,
         giftCardValidityMonths: s.giftCardValidityMonths,
         offers: offers.filter((o) => o.active),
+        zones,
+        club: s.club,
       };
     } catch (e) {
       console.error(e);
-      return { available: false, open: false, testMode: false, maxParticipants: 3, giftCardValidityMonths: 12, offers: [] };
+      return { available: false, open: false, testMode: false, maxParticipants: 3, giftCardValidityMonths: 12, offers: [], zones: [], club: { name: "Anglet Surf Club", discountPercent: 50, enabled: false } };
     }
   });
 
@@ -63,10 +65,10 @@ export const getAvailability = createServerFn({ method: "GET" })
     } catch (e) { return fail(e); }
   });
 
-const deliverables = z.enum(["photos", "video", "photos_video"]);
+const zoneId = z.string().min(1).max(60);
 
 export const startBooking = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ offerId: z.string().max(60), deliverables, apercu: z.boolean().optional(), ...customer }).parse(d))
+  .inputValidator((d: unknown) => z.object({ offerId: z.string().max(60), zoneId, clubCode: z.string().trim().max(40).optional(), apercu: z.boolean().optional(), ...customer }).parse(d))
   .handler(async ({ data }) => {
     try {
       const s = await assertOpen(data.apercu);
@@ -84,7 +86,7 @@ export const getBookingResult = createServerFn({ method: "GET" })
 
 export const startGiftCard = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({
-    offerId: z.string().max(60), deliverables, recipientFirstName: z.string().trim().min(1).max(40),
+    offerId: z.string().max(60), recipientFirstName: z.string().trim().min(1).max(40),
     buyerEmail: z.string().trim().email().max(160), origin: z.string().max(200).optional(), apercu: z.boolean().optional(),
   }).parse(d))
   .handler(async ({ data }) => {
@@ -116,7 +118,7 @@ export const checkGiftCode = createServerFn({ method: "POST" })
   });
 
 export const redeemGiftCode = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ code: z.string().max(40), apercu: z.boolean().optional(), ...customer }).parse(d))
+  .inputValidator((d: unknown) => z.object({ code: z.string().max(40), zoneId, apercu: z.boolean().optional(), ...customer }).parse(d))
   .handler(async ({ data }) => {
     try {
       const s = await assertOpen(data.apercu);

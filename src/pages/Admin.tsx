@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import {
   adminAddExtraSlot, adminAddRule, adminBlock, adminCancelWeather, adminDelete, adminGiftCard, adminOverview,
-  adminReschedule, adminSaveOffer, adminSaveSettings, adminSetSpot,
+  adminReschedule, adminSaveOffer, adminSaveSettings, adminSaveZone, adminSetSpot,
 } from "@/lib/booking/admin.functions";
 import { euros } from "@/lib/booking/pricing";
 import { formatSlotFr } from "@/lib/booking/time";
@@ -88,9 +88,14 @@ export default function Admin() {
         <SettingsForm s={s} onSave={(v) => run(adminSaveSettings({ data: { token, settings: v } }))} />
       </Section>
 
-      <Section title="Formules (prix, durée, acompte)">
-        <p className="mb-3 text-muted-foreground">Une formule ne s’affiche en ligne qu’une fois sa durée, son prix et son acompte renseignés et « Active » cochée. La carte cadeau à 180 € n’est pas en vente publique : crée-la ou envoie un lien de paiement plus bas.</p>
+      <Section title="Formules (pack complet photos + vidéo)">
+        <p className="mb-3 text-muted-foreground">Chaque séance est vendue en pack complet, sans option. Acompte égal au prix = payé en entier à la réservation (famille, groupes). Une formule ne s’affiche en ligne qu’une fois sa durée, son prix et son acompte renseignés et « Active » cochée. La carte cadeau à 180 € n’est pas en vente publique : crée-la ou envoie un lien de paiement plus bas.</p>
         <div className="grid gap-3">{(data.offers as Row[]).map((o) => <OfferRow key={o.id} o={o} onSave={(v) => run(adminSaveOffer({ data: { token, offer: v } }))} />)}</div>
+      </Section>
+
+      <Section title="Déplacement par secteur">
+        <p className="mb-3 text-muted-foreground">Seul supplément possible. Ajouté au prix à la réservation ; avec une carte cadeau, il se règle le jour de la séance. Mets 0 pour l’offrir.</p>
+        <div className="grid gap-2">{(data.zones as Row[]).map((z) => <ZoneRow key={z.id} z={z} onSave={(v) => run(adminSaveZone({ data: { token, zone: v } }))} />)}</div>
       </Section>
 
       <Section title="Disponibilités">
@@ -126,7 +131,7 @@ function BookingCard({ b, token, run }: { b: Row; token: string; run: (p: Promis
   return (
     <div className="rounded-lg border p-4">
       <p className="font-semibold">{formatSlotFr(new Date(b.starts_at))} · {b.offer_label} · {STATUS[b.status] ?? b.status}</p>
-      <p>{b.customer_name} · {b.customer_phone} · {b.customer_email} · {b.participants} pers. · {b.surf_level}{b.gift_card_id ? " · carte cadeau" : ` · acompte ${euros(b.paid_cents)} · solde ${euros(b.balance_cents)}`}</p>
+      <p>{b.customer_name} · {b.customer_phone} · {b.customer_email} · {b.participants} pers. · {b.surf_level}{b.gift_card_id ? " · carte cadeau" : ` · payé ${euros(b.paid_cents)}`}{b.balance_cents > 0 ? ` · à encaisser ${euros(b.balance_cents)}` : ""}{b.travel_cents > 0 ? ` · dont déplacement ${euros(b.travel_cents)}` : ""}{b.club_discount_cents > 0 ? ` · remise club −${euros(b.club_discount_cents)}` : ""}</p>
       {b.notes && <p className="text-muted-foreground">« {b.notes} »</p>}
       {b.status === "confirmed" && (
         <div className="mt-3 flex flex-wrap items-end gap-2">
@@ -142,40 +147,58 @@ function BookingCard({ b, token, run }: { b: Row; token: string; run: (p: Promis
   );
 }
 
-function SettingsForm({ s, onSave }: { s: Row; onSave: (v: { online_booking_enabled: boolean; min_notice_hours: number; horizon_days: number; buffer_minutes: number; max_participants: number; gift_card_validity_basis: "booking" | "session" }) => void }) {
-  const [v, setV] = useState({ online_booking_enabled: !!s.online_booking_enabled, min_notice_hours: s.min_notice_hours, horizon_days: s.horizon_days, buffer_minutes: s.buffer_minutes, max_participants: s.max_participants, gift_card_validity_basis: s.gift_card_validity_basis });
-  const num = (k: keyof typeof v) => (e: ChangeEvent<HTMLInputElement>) => setV({ ...v, [k]: Number(e.target.value) });
+type SettingsValue = { online_booking_enabled: boolean; min_notice_hours: number; horizon_days: number; buffer_minutes: number; max_participants: number; gift_card_validity_basis: "booking" | "session"; club_name: string; club_discount_percent: number; club_code: string | null };
+function SettingsForm({ s, onSave }: { s: Row; onSave: (v: SettingsValue) => void }) {
+  const [v, setV] = useState<SettingsValue>({ online_booking_enabled: !!s.online_booking_enabled, min_notice_hours: s.min_notice_hours, horizon_days: s.horizon_days, buffer_minutes: s.buffer_minutes, max_participants: s.max_participants, gift_card_validity_basis: s.gift_card_validity_basis, club_name: s.club_name ?? "Anglet Surf Club", club_discount_percent: s.club_discount_percent ?? 50, club_code: s.club_code ?? "" });
+  const num = (k: keyof SettingsValue) => (e: ChangeEvent<HTMLInputElement>) => setV({ ...v, [k]: Number(e.target.value) });
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <label className="flex items-center gap-2 sm:col-span-2"><input type="checkbox" checked={v.online_booking_enabled} onChange={(e) => setV({ ...v, online_booking_enabled: e.target.checked })} /> Réservation et cartes cadeaux en ligne ouvertes au public</label>
       <div><Label>Délai minimum avant une séance (heures)</Label><Input type="number" value={v.min_notice_hours} onChange={num("min_notice_hours")} /></div>
       <div><Label>Calendrier ouvert sur (jours)</Label><Input type="number" value={v.horizon_days} onChange={num("horizon_days")} /></div>
       <div><Label>Marge entre deux séances (minutes)</Label><Input type="number" value={v.buffer_minutes} onChange={num("buffer_minutes")} /></div>
-      <div><Label>Participants maximum en ligne</Label><Input type="number" value={v.max_participants} onChange={num("max_participants")} /></div>
+      <div><Label>Participants maximum en ligne (si la formule n’en fixe pas)</Label><Input type="number" value={v.max_participants} onChange={num("max_participants")} /></div>
       <div className="sm:col-span-2"><Label>Validité de 12 mois des cartes cadeaux</Label>
         <select className="mt-1 h-10 w-full rounded-md border px-2" value={v.gift_card_validity_basis} onChange={(e) => setV({ ...v, gift_card_validity_basis: e.target.value as "booking" | "session" })}>
           <option value="booking">Le code doit être utilisé (créneau réservé) avant l’expiration</option>
           <option value="session">La séance elle-même doit avoir lieu avant l’expiration</option>
         </select></div>
-      <Button className="sm:col-span-2 sm:w-fit" onClick={() => onSave(v)}>Enregistrer les réglages</Button>
+      <h3 className="mt-4 font-semibold sm:col-span-2">Club partenaire</h3>
+      <div><Label>Nom du club</Label><Input value={v.club_name} onChange={(e) => setV({ ...v, club_name: e.target.value })} /></div>
+      <div><Label>Remise adhérents (%)</Label><Input type="number" value={v.club_discount_percent} onChange={num("club_discount_percent")} /></div>
+      <div className="sm:col-span-2"><Label>Code adhérent (donné par le club ; vide = pas de remise en ligne)</Label><Input value={v.club_code ?? ""} onChange={(e) => setV({ ...v, club_code: e.target.value })} /></div>
+      <Button className="sm:col-span-2 sm:w-fit" onClick={() => onSave({ ...v, club_code: v.club_code?.trim() || null })}>Enregistrer les réglages</Button>
+    </div>
+  );
+}
+
+function ZoneRow({ z, onSave }: { z: Row; onSave: (v: { id: string; label: string; supplement_cents: number; active: boolean }) => void }) {
+  const [v, setV] = useState({ label: z.label as string, supplement: fromCents(z.supplement_cents), active: !!z.active });
+  return (
+    <div className="grid items-end gap-2 rounded-lg border p-3 sm:grid-cols-[3fr_1fr_auto]">
+      <div><Label>Secteur</Label><Input value={v.label} onChange={(e) => setV({ ...v, label: e.target.value })} /></div>
+      <div><Label>Supplément (€)</Label><Input inputMode="decimal" value={v.supplement} onChange={(e) => setV({ ...v, supplement: e.target.value })} /></div>
+      <div className="flex gap-3">
+        <label className="flex items-center gap-1"><input type="checkbox" checked={v.active} onChange={(e) => setV({ ...v, active: e.target.checked })} /> Proposé</label>
+        <Button size="sm" onClick={() => onSave({ id: z.id, label: v.label, supplement_cents: cents(v.supplement) ?? 0, active: v.active })}>OK</Button>
+      </div>
     </div>
   );
 }
 
 function OfferRow({ o, onSave }: { o: Row; onSave: (v: { id: string; label: string; duration_minutes: number | null; price_cents: number | null; deposit_cents: number | null; extra_participant_cents: number; bookable: boolean; giftable: boolean; active: boolean }) => void }) {
-  const [v, setV] = useState({ label: o.label, duration: o.duration_minutes ?? "", price: fromCents(o.price_cents), deposit: fromCents(o.deposit_cents), extra: fromCents(o.extra_participant_cents), bookable: o.bookable, giftable: o.giftable, active: o.active });
+  const [v, setV] = useState({ label: o.label, duration: o.duration_minutes ?? "", price: fromCents(o.price_cents), deposit: fromCents(o.deposit_cents), bookable: o.bookable, giftable: o.giftable, active: o.active });
   return (
-    <div className="grid items-end gap-2 rounded-lg border p-3 sm:grid-cols-[2fr_repeat(4,1fr)_auto]">
-      <div><Label>{o.id}</Label><Input value={v.label} onChange={(e) => setV({ ...v, label: e.target.value })} /></div>
+    <div className="grid items-end gap-2 rounded-lg border p-3 sm:grid-cols-[2fr_repeat(3,1fr)_auto]">
+      <div><Label>{o.id}{o.category ? ` · ${o.category}` : ""}</Label><Input value={v.label} onChange={(e) => setV({ ...v, label: e.target.value })} /></div>
       <div><Label>Durée (min)</Label><Input inputMode="numeric" value={v.duration} onChange={(e) => setV({ ...v, duration: e.target.value })} /></div>
       <div><Label>Prix (€)</Label><Input inputMode="decimal" value={v.price} onChange={(e) => setV({ ...v, price: e.target.value })} /></div>
       <div><Label>Acompte (€)</Label><Input inputMode="decimal" value={v.deposit} onChange={(e) => setV({ ...v, deposit: e.target.value })} /></div>
-      <div><Label>+ par pers. (€)</Label><Input inputMode="decimal" value={v.extra} onChange={(e) => setV({ ...v, extra: e.target.value })} /></div>
       <div className="flex flex-wrap gap-3">
         <label className="flex items-center gap-1"><input type="checkbox" checked={v.active} onChange={(e) => setV({ ...v, active: e.target.checked })} /> Active</label>
         <label className="flex items-center gap-1"><input type="checkbox" checked={v.bookable} onChange={(e) => setV({ ...v, bookable: e.target.checked })} /> Réservable</label>
         <label className="flex items-center gap-1"><input type="checkbox" checked={v.giftable} onChange={(e) => setV({ ...v, giftable: e.target.checked })} /> Offrable</label>
-        <Button size="sm" onClick={() => onSave({ id: o.id, label: v.label, duration_minutes: v.duration === "" ? null : Number(v.duration), price_cents: cents(v.price), deposit_cents: cents(v.deposit), extra_participant_cents: cents(v.extra) ?? 0, bookable: v.bookable, giftable: v.giftable, active: v.active })}>OK</Button>
+        <Button size="sm" onClick={() => onSave({ id: o.id, label: v.label, duration_minutes: v.duration === "" ? null : Number(v.duration), price_cents: cents(v.price), deposit_cents: cents(v.deposit), extra_participant_cents: 0, bookable: v.bookable, giftable: v.giftable, active: v.active })}>OK</Button>
       </div>
     </div>
   );

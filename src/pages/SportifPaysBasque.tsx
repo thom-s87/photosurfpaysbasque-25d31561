@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { setSeo, buildLocalBusiness, buildBreadcrumbs } from "@/lib/seo";
 import { UniverseHub } from "@/components/UniverseHub";
+import { ClubPartenaire } from "@/components/ClubPartenaire";
 import heroImg from "@/assets/gallery/surfeuse-biarritz.jpg";
 import surfImg from "@/assets/surf-anglet-hero.jpg";
 import bodyImg from "@/assets/gallery/body-surfer-yellow.jpg";
@@ -33,6 +34,7 @@ const SportifPaysBasque = () => {
       heroImage={heroImg}
       heroAlt='Surfeuse sur une vague au Pays Basque'
       whatsapp={WHATSAPP}
+      extra={<ClubPartenaire />}
       cards={[
         { title: 'SURF', desc: 'Ta session sur les spots d’Anglet et de la côte.', image: surfImg, alt: 'Surfeur à Anglet', to: '/photographe-surf-anglet', cta: 'Voir le surf' },
         { title: 'BODY SURF', desc: 'Tes vagues sans planche, au ras de l’eau.', image: bodyImg, alt: 'Body surfeur dans une vague', to: '/photographe-body-surf-pays-basque', cta: 'Voir le body surf' },

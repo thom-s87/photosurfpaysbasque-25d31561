@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BookingShell, Step, SummaryRow } from "@/components/booking/BookingShell";
 import { SlotPicker } from "@/components/booking/SlotPicker";
+import { ZoneSelect } from "@/components/booking/ZoneSelect";
+import { euros } from "@/lib/booking/pricing";
 import { CustomerFields, customerIsValid, emptyCustomer, type Customer } from "@/components/booking/CustomerFields";
 import { useCatalog } from "@/components/booking/useCatalog";
 import { useBookingPreview } from "@/lib/booking/launch";
@@ -21,10 +23,12 @@ export default function UtiliserCarteCadeau() {
   const [code, setCode] = useState("");
   const [card, setCard] = useState<Card | null>(null);
   const [startsAt, setStartsAt] = useState<string | null>(null);
+  const [zoneId, setZoneId] = useState<string | null>(null);
   const [customer, setCustomer] = useState<Customer>(emptyCustomer);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ startsAt: string; label: string } | null>(null);
+  const [done, setDone] = useState<{ startsAt: string; label: string; travelCents: number } | null>(null);
+  const zone = (catalog?.zones ?? []).find((z) => z.id === zoneId) ?? null;
   const [refreshKey, setRefreshKey] = useState(0);
 
   if (catalog && !catalog.open) {
@@ -42,13 +46,13 @@ export default function UtiliserCarteCadeau() {
     if (r.ok && "card" in r) setCard(r.card as Card); else setError(r.message);
   };
   const confirm = async () => {
-    if (!card || !startsAt) return;
+    if (!card || !startsAt || !zoneId) return;
     setBusy(true); setError(null);
-    const r = await redeemGiftCode({ data: { code: card.code, startsAt, name: customer.name, email: customer.email, phone: customer.phone,
+    const r = await redeemGiftCode({ data: { code: card.code, zoneId, startsAt, name: customer.name, email: customer.email, phone: customer.phone,
       participants: customer.participants, level: customer.level as "débutant", notes: customer.notes || undefined, origin: window.location.origin, apercu } })
       .catch(() => ({ ok: false as const, code: null, message: "Une erreur est survenue." }));
     setBusy(false);
-    if (r.ok && "startsAt" in r) { setDone({ startsAt: r.startsAt, label: r.label }); return; }
+    if (r.ok && "startsAt" in r) { setDone({ startsAt: r.startsAt, label: r.label, travelCents: zone?.supplementCents ?? 0 }); return; }
     setError(r.message);
     if (r.code === "SLOT_TAKEN" || r.code === "SLOT_BLOCKED" || r.code === "SLOT_NOT_OFFERED") { setStartsAt(null); setRefreshKey((k) => k + 1); }
   };
@@ -58,14 +62,14 @@ export default function UtiliserCarteCadeau() {
       <BookingShell kicker="Carte cadeau" title="C’est réservé !">
         <p className="mb-4 flex items-center gap-2 text-lg font-semibold"><CheckCircle2 className="text-green-600" /> {done.label}</p>
         <p className="text-lg">{formatSlotFr(new Date(done.startsAt))} (heure d’Anglet).</p>
-        <p className="mt-4 text-muted-foreground">Rien à payer : la séance est réglée par la carte cadeau. Un e-mail de confirmation arrive, et je te confirme le spot la veille selon les conditions.</p>
+        <p className="mt-4 text-muted-foreground">{done.travelCents > 0 ? `La séance est réglée par la carte cadeau ; seul le déplacement (${euros(done.travelCents)}) se règle le jour J.` : "Rien à payer : la séance est réglée par la carte cadeau."} Un e-mail de confirmation arrive, et je te confirme le spot la veille selon les conditions.</p>
       </BookingShell>
     );
   }
 
   return (
     <BookingShell kicker="Carte cadeau" title="Utiliser ma carte cadeau" testMode={catalog?.testMode}
-      intro={<p>Saisis ton code, puis choisis ton créneau dans le calendrier. La séance est déjà payée : aucun acompte à régler.</p>}>
+      intro={<p>Saisis ton code, puis choisis ton créneau dans le calendrier. Le pack photos + vidéo est déjà payé ; seul un déplacement hors Anglet, Biarritz et Bayonne se règle le jour J.</p>}>
       <Step n={1} title="Ton code">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex-1"><Label htmlFor="gc-code">Code de la carte (ex. PSPB-AB12-CD34)</Label>
@@ -81,22 +85,23 @@ export default function UtiliserCarteCadeau() {
             <SummaryRow label="Livrables" value={card.deliverables} />
             {card.duration && <SummaryRow label="Durée" value={card.duration} />}
             <SummaryRow label="Valable jusqu’au" value={card.expiresLabel} />
-            <SummaryRow label="À payer" value="0 € (déjà réglé)" strong />
+            <SummaryRow label="À payer" value={zone && zone.supplementCents > 0 ? `${euros(zone.supplementCents)} de déplacement, le jour J` : "0 € (déjà réglé)"} strong />
           </dl>
         )}
       </Step>
       {card && (
         <>
-          <Step n={2} title="Ton créneau">
+          <Step n={2} title="Secteur et créneau">
+            <div className="mb-6"><ZoneSelect zones={catalog?.zones ?? []} value={zoneId} onChange={setZoneId} /></div>
             {card.durationMinutes ? <SlotPicker mode={card.modeKey} durationMinutes={card.durationMinutes} apercu={apercu} value={startsAt} onChange={setStartsAt} refreshKey={refreshKey} />
               : <p className="text-muted-foreground">Cette carte se réserve avec moi directement : écris-moi sur WhatsApp.</p>}
           </Step>
           <Step n={3} title="Tes coordonnées">
-            <CustomerFields value={customer} onChange={setCustomer} maxParticipants={catalog?.maxParticipants ?? 3} />
+            <CustomerFields value={customer} onChange={setCustomer} maxParticipants={(catalog?.offers ?? []).find((o) => o.label === card.prestation)?.maxParticipants ?? catalog?.maxParticipants ?? 3} />
           </Step>
           <section className="border-t border-border pt-8">
             {error && <p role="alert" className="mb-4 rounded-lg bg-destructive/10 p-4 text-sm text-destructive">{error}</p>}
-            <Button size="lg" disabled={!startsAt || !customerIsValid(customer) || busy} onClick={confirm} className="h-auto min-h-12 w-full rounded-full bg-gradient-sunset px-8 py-3 text-base font-semibold text-foreground hover:opacity-90 sm:w-auto">
+            <Button size="lg" disabled={!startsAt || !zoneId || !customerIsValid(customer) || busy} onClick={confirm} className="h-auto min-h-12 w-full rounded-full bg-gradient-sunset px-8 py-3 text-base font-semibold text-foreground hover:opacity-90 sm:w-auto">
               {busy ? <Loader2 className="animate-spin" /> : null} Confirmer ma séance
             </Button>
             <p className="mt-3 text-sm text-muted-foreground">Le code est marqué comme utilisé à la confirmation. En cas de mauvaise météo, on décale et tu gardes ton droit à la séance.</p>

@@ -62,9 +62,18 @@ test("créneaux ajoutés à la main et vérification d’un créneau proposé", 
 test("prix total, acompte et solde", () => {
   const o = { id: "plage-photos", mode: "plage", deliverables: "photos", label: "x", durationMinutes: 60, priceCents: 12000,
     depositCents: 3600, extraParticipantCents: 3000, bookable: true, giftable: true, active: true };
-  assert.deepEqual(quote(o, 1), { priceCents: 12000, depositCents: 3600, balanceCents: 8400, durationMinutes: 60 });
-  assert.deepEqual(quote(o, 3), { priceCents: 18000, depositCents: 3600, balanceCents: 14400, durationMinutes: 60 });
-  assert.throws(() => quote({ ...o, priceCents: null }, 1));
+  const pick = (q) => [q.priceCents, q.depositCents, q.balanceCents];
+  // full pack, no per-person add-on
+  assert.deepEqual(pick(quote(o)), [12000, 3600, 8400]);
+  // travel supplement: 30 % deposit on the total (same as hold_booking)
+  assert.deepEqual(pick(quote(o, { travelCents: 3000 })), [15000, 4500, 10500]);
+  // club -50 % on the session only
+  const c = quote(o, { travelCents: 500, clubPercent: 50 });
+  assert.deepEqual([c.clubDiscountCents, ...pick(c)], [6000, 6500, 1950, 4550]);
+  // family / groups: paid in full
+  const fam = quote({ ...o, priceCents: 29000, depositCents: 29000 }, { travelCents: 1000 });
+  assert.deepEqual([fam.full, ...pick(fam)], [true, 30000, 30000, 0]);
+  assert.throws(() => quote({ ...o, priceCents: null }));
   const sp = (x) => x.replace(/\s/g, " ");
   assert.equal(sp(euros(3600)), "36 €");
   assert.equal(sp(euros(3650)), "36,50 €");

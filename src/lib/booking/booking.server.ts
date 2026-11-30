@@ -3,7 +3,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { generateSlots, isOfferedSlot, type AvailabilityRule, type Mode, type SlotQuery } from "./slots.ts";
-import { DELIVERABLES_LABEL, MODE_LABEL, deliverableChoices, durationLabel, euros, isConfigured, type Category, type Deliverables, type Offer, type OfferDeliverables } from "./pricing.ts";
+import { DELIVERABLES_LABEL, MODE_LABEL, PACK, deliverableChoices, durationLabel, euros, isConfigured, paysInFull, type Category, type Club, type Deliverables, type Offer, type OfferDeliverables, type TravelZone } from "./pricing.ts";
 import { formatSlotFr, localDate } from "./time.ts";
 import { generateGiftCode } from "./gift-code.ts";
 import { formatGiftCardExpiry } from "../gift-card-policy.ts";
@@ -29,6 +29,7 @@ export interface BookingSettings {
   giftCardValidityMonths: number;
   giftCardValidityBasis: "booking" | "session";
   weatherGraceDays: number;
+  club: Club;
 }
 
 export async function loadSettings(): Promise<BookingSettings> {
@@ -45,7 +46,15 @@ export async function loadSettings(): Promise<BookingSettings> {
     giftCardValidityMonths: data.gift_card_validity_months,
     giftCardValidityBasis: data.gift_card_validity_basis,
     weatherGraceDays: data.weather_grace_days,
+    // The club code itself never leaves the server.
+    club: { name: data.club_name, discountPercent: data.club_discount_percent, enabled: !!data.club_code && data.club_discount_percent > 0 },
   };
+}
+
+export async function loadZones(): Promise<TravelZone[]> {
+  const { data, error } = await db().from("travel_zones").select("id, label, supplement_cents").eq("active", true).order("sort");
+  if (error) throw error;
+  return (data ?? []).map((z) => ({ id: z.id, label: z.label, supplementCents: z.supplement_cents }));
 }
 
 type OfferRow = {
@@ -187,29 +196,35 @@ export function siteOrigin(clientOrigin?: string): string {
 // Bookings
 // ---------------------------------------------------------------------------
 export interface BookingInput {
-  offerId: string; deliverables: Deliverables; startsAt: string; name: string; email: string; phone: string;
+  offerId: string; startsAt: string; name: string; email: string; phone: string;
   participants: number; level: string; notes?: string | undefined; origin?: string | undefined;
+  zoneId: string; clubCode?: string | undefined;
 }
 
 export async function startDepositCheckout(input: BookingInput, s: BookingSettings) {
   assertPaymentsAllowed();
   const offer = await loadOffer(input.offerId);
   if (!offer || !isConfigured(offer) || !offer.bookable) throw new Error("OFFER_UNAVAILABLE");
-  if (!deliverableChoices(offer).includes(input.deliverables)) throw new Error("OFFER_UNAVAILABLE");
   await assertOfferedSlot(offer.mode, offer.durationMinutes, input.startsAt, s);
 
   const { data: booking, error } = await db().rpc("hold_booking", {
-    p_offer_id: offer.id, p_deliverables: input.deliverables, p_starts_at: input.startsAt, p_name: input.name, p_email: input.email,
+    p_offer_id: offer.id, p_deliverables: PACK, p_starts_at: input.startsAt, p_name: input.name, p_email: input.email,
     p_phone: input.phone, p_participants: input.participants, p_level: input.level, p_notes: input.notes ?? null,
+    p_zone_id: input.zoneId, p_club_code: input.clubCode?.trim() || null,
   });
   if (error) throw new Error(error.message);
+  const full = paysInFull(offer);
+  const extras = [
+    booking.travel_cents > 0 ? `déplacement ${euros(booking.travel_cents)} inclus` : "",
+    booking.club_discount_cents > 0 ? `remise ${s.club.name} −${euros(booking.club_discount_cents)}` : "",
+  ].filter(Boolean).join(", ");
 
   const origin = siteOrigin(input.origin);
   try {
     const when = formatSlotFr(new Date(booking.starts_at), s.timezone);
     const session = await createCheckoutSession({
-      name: `Acompte · ${offer.label} · ${DELIVERABLES_LABEL[input.deliverables]}`,
-      description: `${when} · ${durationLabel(offer.durationMinutes)} · total ${euros(booking.price_cents)}, solde ${euros(booking.balance_cents)} le jour de la séance`,
+      name: `${full ? "Séance" : "Acompte"} · ${offer.label} · ${DELIVERABLES_LABEL[PACK]}`,
+      description: `${when} · ${durationLabel(offer.durationMinutes)} · total ${euros(booking.price_cents)}${extras ? ` (${extras})` : ""}${full ? "" : `, solde ${euros(booking.balance_cents)} le jour de la séance`}`,
       amountCents: booking.deposit_cents,
       email: input.email,
       successUrl: `${origin}/reservation-confirmee?session_id={CHECKOUT_SESSION_ID}`,
@@ -240,7 +255,7 @@ export async function bookingBySession(sessionId: string) {
 // Gift cards
 // ---------------------------------------------------------------------------
 export interface GiftCardInput {
-  offerId: string; deliverables: Deliverables; recipientFirstName: string; buyerEmail: string; origin?: string | undefined;
+  offerId: string; recipientFirstName: string; buyerEmail: string; origin?: string | undefined;
 }
 
 export const COMMITTED_OFFER_ID = "cadeau-180-photos-video";
@@ -253,12 +268,12 @@ export async function startGiftCardCheckout(input: GiftCardInput, opts: { admin?
   const allowed = !!offer && offer.giftable && offer.priceCents != null &&
     (offer.active || (opts.admin === true && offer.id === COMMITTED_OFFER_ID));
   if (!offer || !allowed || offer.priceCents == null) throw new Error("OFFER_UNAVAILABLE");
-  if (!deliverableChoices(offer).includes(input.deliverables)) throw new Error("OFFER_UNAVAILABLE");
+  const deliverables: Deliverables = deliverableChoices(offer).includes(PACK) ? PACK : (deliverableChoices(offer)[0] as Deliverables);
   // Unique code; retry on the (very unlikely) collision.
   let card: { id: string; code: string } | null = null;
   for (let i = 0; i < 5 && !card; i++) {
     const { data, error } = await db().from("gift_cards").insert({
-      code: generateGiftCode(), offer_id: offer.id, mode: offer.mode, deliverables: input.deliverables,
+      code: generateGiftCode(), offer_id: offer.id, mode: offer.mode, deliverables,
       offer_label: offer.label, duration_minutes: offer.durationMinutes, price_cents: offer.priceCents,
       recipient_first_name: input.recipientFirstName, buyer_email: input.buyerEmail.toLowerCase(),
     }).select("id, code").single();
@@ -270,7 +285,7 @@ export async function startGiftCardCheckout(input: GiftCardInput, opts: { admin?
   const origin = siteOrigin(input.origin);
   const session = await createCheckoutSession({
     name: `Carte cadeau · ${offer.label}`,
-    description: `Pour ${input.recipientFirstName} · ${MODE_LABEL[offer.mode]} · ${DELIVERABLES_LABEL[input.deliverables]}${offer.durationMinutes ? ` · ${durationLabel(offer.durationMinutes)}` : ""}`,
+    description: `Pour ${input.recipientFirstName} · ${MODE_LABEL[offer.mode]} · ${DELIVERABLES_LABEL[deliverables]}${offer.durationMinutes ? ` · ${durationLabel(offer.durationMinutes)}` : ""}`,
     amountCents: offer.priceCents,
     email: input.buyerEmail,
     successUrl: `${origin}/carte-cadeau-confirmee?session_id={CHECKOUT_SESSION_ID}`,
@@ -352,12 +367,16 @@ const row = (k: string, v: string) => `<tr><td style="padding:6px 12px 6px 0;col
 export function bookingConfirmationEmail(b: {
   customer_name: string; offer_label: string; mode: Mode; deliverables: Deliverables; starts_at: string; ends_at: string;
   price_cents: number; deposit_cents: number; balance_cents: number; paid_cents: number; participants: number;
-  surf_level: string; gift_card_id: string | null;
+  surf_level: string; gift_card_id: string | null; travel_cents?: number; club_discount_cents?: number;
 }, timezone: string) {
   const minutes = Math.round((Date.parse(b.ends_at) - Date.parse(b.starts_at)) / 60_000);
+  const travel = b.travel_cents ?? 0;
   const payment = b.gift_card_id
-    ? row("Paiement", "Réglé par carte cadeau")
-    : row("Prix total", euros(b.price_cents)) + row("Acompte payé", euros(b.paid_cents || b.deposit_cents)) + row("Solde le jour de la séance", euros(b.balance_cents));
+    ? row("Paiement", "Réglé par carte cadeau") + (travel > 0 ? row("Déplacement, à régler le jour de la séance", euros(travel)) : "")
+    : row("Prix total", euros(b.price_cents) + (travel > 0 ? ` (dont déplacement ${euros(travel)})` : "") + ((b.club_discount_cents ?? 0) > 0 ? ` · remise club −${euros(b.club_discount_cents ?? 0)}` : ""))
+      + (b.balance_cents > 0
+        ? row("Acompte payé", euros(b.paid_cents || b.deposit_cents)) + row("Solde le jour de la séance", euros(b.balance_cents))
+        : row("Payé", euros(b.paid_cents || b.price_cents)));
   const waterNote = b.mode === "eau" ? "<p>Dans l’eau, la prise de vue dépend des conditions de mer. Si elles ne le permettent pas, je te propose une autre date ou une séance depuis la plage.</p>" : "";
   return shell(`Ta séance est réservée, ${esc(b.customer_name.split(" ")[0] ?? "")} !`, `
 <table style="border-collapse:collapse;font-size:15px">
@@ -497,7 +516,7 @@ export async function handleStripeEvent(event: { id: string; type: string; data:
 // ---------------------------------------------------------------------------
 // Gift card redemption
 // ---------------------------------------------------------------------------
-export async function redeemGiftCard(input: Omit<BookingInput, "offerId"> & { code: string }, s: BookingSettings) {
+export async function redeemGiftCard(input: Omit<BookingInput, "offerId" | "clubCode"> & { code: string }, s: BookingSettings) {
   const card = await giftCardByCode(input.code);
   if (!card || card.status === "pending_payment" || card.status === "cancelled") throw new Error("CODE_INVALID");
   if (card.status === "redeemed") throw new Error("CODE_ALREADY_USED");
@@ -507,7 +526,7 @@ export async function redeemGiftCard(input: Omit<BookingInput, "offerId"> & { co
   await assertOfferedSlot(card.mode, duration, input.startsAt, s);
   const { data: booking, error } = await db().rpc("redeem_gift_card", {
     p_code: input.code, p_starts_at: input.startsAt, p_name: input.name, p_email: input.email, p_phone: input.phone,
-    p_participants: input.participants, p_level: input.level, p_notes: input.notes ?? null,
+    p_participants: input.participants, p_level: input.level, p_notes: input.notes ?? null, p_zone_id: input.zoneId,
   });
   if (error) throw new Error(error.message);
   if (emailConfigured()) await sendBookingConfirmationOnce(booking.id, s.timezone).catch((e) => console.error(e));

@@ -27,7 +27,7 @@ export const adminOverview = createServerFn({ method: "POST" })
     const db = await requireAdmin(data.token);
     const { stripeMode, emailConfigured } = await import("./booking.server");
     const since = new Date(Date.now() - 7 * 86400_000).toISOString();
-    const [settings, offers, rules, blocked, extra, bookings, cards] = await Promise.all([
+    const [settings, offers, rules, blocked, extra, bookings, cards, zones] = await Promise.all([
       db.from("booking_settings").select("*").eq("id", 1).single(),
       db.from("offers").select("*").order("sort"),
       db.from("availability_rules").select("*").order("weekday").order("start_time"),
@@ -35,11 +35,12 @@ export const adminOverview = createServerFn({ method: "POST" })
       db.from("extra_slots").select("*").gt("starts_at", new Date().toISOString()).order("starts_at"),
       db.from("bookings").select("*").gt("starts_at", since).in("status", ["confirmed", "held", "paid_conflict", "cancelled_weather"]).order("starts_at"),
       db.from("gift_cards").select("*").neq("status", "pending_payment").order("created_at", { ascending: false }).limit(100),
+      db.from("travel_zones").select("*").order("sort"),
     ]);
     return {
       stripe: stripeMode(), email: emailConfigured(),
       settings: check(settings), offers: check(offers), rules: check(rules), blocked: check(blocked),
-      extra: check(extra), bookings: check(bookings), cards: check(cards),
+      extra: check(extra), bookings: check(bookings), cards: check(cards), zones: check(zones),
     };
   });
 
@@ -48,10 +49,12 @@ export const adminSaveSettings = createServerFn({ method: "POST" })
     online_booking_enabled: z.boolean(), min_notice_hours: z.number().int().min(0).max(240),
     horizon_days: z.number().int().min(7).max(365), buffer_minutes: z.number().int().min(0).max(240),
     max_participants: z.number().int().min(1).max(20), gift_card_validity_basis: z.enum(["booking", "session"]),
+    club_name: z.string().trim().min(2).max(60), club_discount_percent: z.number().int().min(0).max(90),
+    club_code: z.string().trim().max(40).nullable(),
   }) }).parse(d))
   .handler(async ({ data }) => {
     const db = await requireAdmin(data.token);
-    check(await db.from("booking_settings").update({ ...data.settings, updated_at: new Date().toISOString() }).eq("id", 1));
+    check(await db.from("booking_settings").update({ ...data.settings, club_code: data.settings.club_code || null, updated_at: new Date().toISOString() }).eq("id", 1));
     return { ok: true };
   });
 
@@ -140,11 +143,22 @@ export const adminCancelWeather = createServerFn({ method: "POST" })
     check(await db.rpc("cancel_for_weather", { p_booking_id: data.bookingId }));
     return { ok: true };
   });
+export const adminSaveZone = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({ token, zone: z.object({
+    id: z.string().max(60), label: z.string().trim().min(2).max(80),
+    supplement_cents: z.number().int().min(0).max(50000), active: z.boolean(),
+  }) }).parse(d))
+  .handler(async ({ data }) => {
+    const db = await requireAdmin(data.token);
+    const { id, ...rest } = data.zone;
+    check(await db.from("travel_zones").update(rest).eq("id", id));
+    return { ok: true };
+  });
 
 /** Gift card paid outside the site (or the 180 € commitment): issue it now, or create a payment link. */
 export const adminGiftCard = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ token, offerId: z.string().max(60), recipientFirstName: z.string().trim().min(1).max(40),
-    buyerEmail: z.string().trim().email(), deliverables: z.enum(["photos", "video", "photos_video"]).default("photos_video"), action: z.enum(["issue_paid", "payment_link"]), origin: z.string().max(200).optional() }).parse(d))
+    buyerEmail: z.string().trim().email(), action: z.enum(["issue_paid", "payment_link"]), origin: z.string().max(200).optional() }).parse(d))
   .handler(async ({ data }) => {
     const db = await requireAdmin(data.token);
     const s = await import("./booking.server");
@@ -158,7 +172,7 @@ export const adminGiftCard = createServerFn({ method: "POST" })
     const settings = await s.loadSettings();
     const now = new Date();
     const card = check(await db.from("gift_cards").insert({
-      code: generateGiftCode(), offer_id: offer.id, mode: offer.mode, deliverables: offer.deliverables === "au_choix" ? data.deliverables : offer.deliverables, offer_label: offer.label,
+      code: generateGiftCode(), offer_id: offer.id, mode: offer.mode, deliverables: offer.deliverables === "au_choix" ? "photos_video" : offer.deliverables, offer_label: offer.label,
       duration_minutes: offer.durationMinutes, price_cents: offer.priceCents, recipient_first_name: data.recipientFirstName,
       buyer_email: data.buyerEmail.toLowerCase(), status: "active", purchased_at: now.toISOString(),
       expires_at: giftCardExpiresAt(now, settings.giftCardValidityMonths).toISOString(), issued_manually: true,

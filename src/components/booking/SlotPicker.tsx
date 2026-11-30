@@ -12,8 +12,11 @@ const dayLabel = (date: string) =>
   new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
 
 /** Month calendar of real free slots, in Anglet time. */
-export function SlotPicker({ mode, durationMinutes, apercu, value, onChange, refreshKey = 0 }: {
-  mode: Mode; durationMinutes: number; apercu: boolean; value: string | null; onChange: (startsAt: string | null) => void; refreshKey?: number;
+export function SlotPicker({ mode, durationMinutes, apercu, value, onChange, refreshKey = 0, zoneId = null, groupedLabel }: {
+  mode: Mode; durationMinutes: number; apercu: boolean; value: string | null;
+  /** grouped: Thom is already in this sector that day (travel offered). */
+  onChange: (startsAt: string | null, grouped?: boolean) => void; refreshKey?: number;
+  zoneId?: string | null; groupedLabel?: string;
 }) {
   const [days, setDays] = useState<DaySlots[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +26,7 @@ export function SlotPicker({ mode, durationMinutes, apercu, value, onChange, ref
   useEffect(() => {
     let cancelled = false;
     setDays(null); setError(null);
-    getAvailability({ data: { mode, durationMinutes, from: null, days: 62, apercu } })
+    getAvailability({ data: { mode, durationMinutes, from: null, days: 62, zoneId, apercu } })
       .then((r) => {
         if (cancelled) return;
         if (!r.ok) { setError(r.message); return; }
@@ -37,7 +40,7 @@ export function SlotPicker({ mode, durationMinutes, apercu, value, onChange, ref
       })
       .catch(() => !cancelled && setError("Impossible de charger le calendrier. Réessaie dans un instant."));
     return () => { cancelled = true; };
-  }, [mode, durationMinutes, apercu, refreshKey]);
+  }, [mode, durationMinutes, apercu, refreshKey, zoneId]);
 
   const byDate = useMemo(() => new Map((days ?? []).map((d) => [d.date, d.slots])), [days]);
 
@@ -73,18 +76,21 @@ export function SlotPicker({ mode, durationMinutes, apercu, value, onChange, ref
           {cells.map((date, i) => {
             if (!date) return <span key={`e${i}`} />;
             const free = (byDate.get(date)?.length ?? 0) > 0;
+            const grouped = !!groupedLabel && (byDate.get(date) ?? []).some((s) => s.grouped);
             const sel = date === selectedDate;
             return (
               <button key={date} type="button" disabled={!free} onClick={() => { setSelectedDate(date); onChange(null); }}
                 aria-pressed={sel} aria-label={`${dayLabel(date)}${free ? ", créneaux disponibles" : ", complet ou fermé"}`}
-                className={cn("aspect-square rounded-lg text-sm font-medium transition-colors",
+                className={cn("relative aspect-square rounded-lg text-sm font-medium transition-colors",
                   sel ? "bg-primary text-primary-foreground" : free ? "bg-primary/10 text-foreground hover:bg-primary/25" : "text-muted-foreground/40")}>
                 {Number(date.slice(8))}
+                {grouped && <span aria-hidden="true" className="absolute bottom-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-golden ring-1 ring-foreground" />}
               </button>
             );
           })}
         </div>
         <p className="mt-3 text-xs text-muted-foreground">Horaires à l’heure d’Anglet (France).</p>
+        {groupedLabel && days.some((d) => d.slots.some((s) => s.grouped)) && <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><span className="inline-block size-2 rounded-full bg-golden ring-1 ring-foreground" /> Je suis déjà dans ton secteur ce jour-là : {groupedLabel.toLowerCase()}.</p>}
       </div>
       <div>
         {!anySlot && <p className="text-muted-foreground">Aucun créneau libre pour le moment. Écris-moi sur WhatsApp, je te trouve une date.</p>}
@@ -93,10 +99,11 @@ export function SlotPicker({ mode, durationMinutes, apercu, value, onChange, ref
             <p className="mb-3 font-semibold capitalize">{dayLabel(selectedDate)}</p>
             <div className="flex flex-wrap gap-2" role="group" aria-label="Heures disponibles">
               {slots.map((s) => (
-                <button key={s.startsAt} type="button" onClick={() => onChange(s.startsAt)} aria-pressed={value === s.startsAt}
+                <button key={s.startsAt} type="button" onClick={() => onChange(s.startsAt, !!s.grouped)} aria-pressed={value === s.startsAt}
                   className={cn("min-h-11 rounded-full border-2 px-5 text-base font-semibold transition-colors",
                     value === s.startsAt ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary")}>
                   {s.time.replace(":", " h ")}
+                  {groupedLabel && s.grouped && <span className="block text-[11px] font-medium leading-tight">{groupedLabel}</span>}
                 </button>
               ))}
             </div>

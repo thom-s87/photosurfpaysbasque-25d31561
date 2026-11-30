@@ -80,3 +80,17 @@ Supabase Auth : autoriser `…/admin` comme URL de redirection pour le lien de c
 - Pas besoin d’adresse @photosurfpaysbasque.fr : `ADMIN_EMAILS` et `OWNER_EMAIL` acceptent l’adresse perso de Thom (la connexion à /admin passe par l’envoi de lien de Lovable Cloud, pas par Resend).
 - Sans Resend, aucun e-mail client ne part : la page de confirmation le dit (« Garde cette page ») et récapitule tout. Resend pourra être ajouté plus tard (domaine à vérifier par DNS, aucune boîte mail à créer).
 - Google Agenda : bouton « Ajouter à Google Agenda » sur la page de confirmation, après l’utilisation d’une carte cadeau, dans l’e-mail de confirmation et sur chaque réservation dans /admin (avec nom, téléphone et montant à encaisser). Aucune configuration Google.
+
+## Regroupement par secteur (30/11)
+
+- Réglage `zone_lock` dans /admin : `day` (par défaut) = dès qu’une séance est réservée dans un secteur, le reste de la journée n’est proposé que dans ce secteur ; `half_day` = idem par matin / après-midi (coupure `half_day_split`, 13:00 par défaut) ; `off` = pas de regroupement.
+- `group_travel_free` (oui par défaut) : le déplacement est offert aux séances suivantes du même secteur dans la même période (règle du document de départ).
+- Calendrier : les autres secteurs ne voient plus ces jours ; le secteur concerné voit un point jaune et « Déplacement offert ».
+- Base de données : `check_zone_period()` verrouille la période (verrou transactionnel) avant d’accepter une séance ; testé avec 8 réservations simultanées dans deux secteurs → un seul secteur obtient la journée. Les paiements abandonnés ne bloquent plus la journée.
+
+## Notifications, agenda et e-mails par le compte Google de Thom
+
+- Script `docs/google-agenda-script.gs` à coller sur script.google.com et à déployer en « Application Web » (exécuter en tant que : moi ; accès : tout le monde). Secrets Lovable : `GOOGLE_SCRIPT_URL` (URL /exec) et `GOOGLE_SCRIPT_TOKEN` (même mot de passe que dans le script).
+- À chaque réservation confirmée (paiement ou carte cadeau) : événement dans Google Agenda (jaune, rappels la veille et 1 h 30 avant, client, téléphone, secteur, montant à encaisser, lien WhatsApp) + e-mail à Thom « 📸 Léa a réservé le … · Anglet ». Une seule fois par réservation (`owner_notified_at`).
+- Vente de carte cadeau : e-mail « 🎁 Carte cadeau vendue ».
+- Sans Resend, les e-mails clients (confirmation, carte cadeau) partent du Gmail de Thom via le même script (quota Google : 100 e-mails par jour).

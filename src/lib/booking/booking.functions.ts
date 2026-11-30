@@ -32,10 +32,11 @@ export const getBookingCatalog = createServerFn({ method: "GET" })
         offers: offers.filter((o) => o.active),
         zones,
         club: s.club,
+        groupTravelFree: s.groupTravelFree,
       };
     } catch (e) {
       console.error(e);
-      return { available: false, open: false, testMode: false, maxParticipants: 3, giftCardValidityMonths: 12, offers: [], zones: [], club: { name: "Anglet Surf Club", discountPercent: 50, enabled: false } };
+      return { available: false, open: false, testMode: false, maxParticipants: 3, giftCardValidityMonths: 12, offers: [], zones: [], club: { name: "Anglet Surf Club", discountPercent: 50, enabled: false }, groupTravelFree: true };
     }
   });
 
@@ -55,13 +56,13 @@ const fail = async (e: unknown) => {
 export const getAvailability = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) => z.object({
     mode, durationMinutes: z.number().int().min(15).max(480), from: isoDate.nullable(), days: z.number().int().min(1).max(62),
-    apercu: z.boolean().optional(),
+    zoneId: z.string().max(60).nullable().optional(), apercu: z.boolean().optional(),
   }).parse(d))
   .handler(async ({ data }) => {
     try {
       const s = await assertOpen(data.apercu);
       const { availability } = await import("./booking.server");
-      return { ok: true as const, days: await availability(data.mode, data.durationMinutes, data.from, data.days, s), timezone: s.timezone };
+      return { ok: true as const, days: await availability(data.mode, data.durationMinutes, data.from, data.days, s, data.zoneId ?? null), timezone: s.timezone };
     } catch (e) { return fail(e); }
   });
 

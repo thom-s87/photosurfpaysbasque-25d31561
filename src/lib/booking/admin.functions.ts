@@ -51,6 +51,8 @@ export const adminSaveSettings = createServerFn({ method: "POST" })
     max_participants: z.number().int().min(1).max(20), gift_card_validity_basis: z.enum(["booking", "session"]),
     club_name: z.string().trim().min(2).max(60), club_discount_percent: z.number().int().min(0).max(90),
     club_code: z.string().trim().max(40).nullable(),
+    zone_lock: z.enum(["off", "half_day", "day"]), half_day_split: z.string().regex(/^\d{2}:\d{2}$/),
+    group_travel_free: z.boolean(),
   }) }).parse(d))
   .handler(async ({ data }) => {
     const db = await requireAdmin(data.token);

@@ -2,7 +2,7 @@
 // Never import this file from client code; use booking.functions.ts.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { generateSlots, isOfferedSlot, type AvailabilityRule, type Mode, type SlotQuery } from "./slots.ts";
+import { generateSlots, isOfferedSlot, type AvailabilityRule, type Mode, type SlotQuery, type ZoneLock } from "./slots.ts";
 import { DELIVERABLES_LABEL, MODE_LABEL, PACK, deliverableChoices, durationLabel, euros, isConfigured, paysInFull, type Category, type Club, type Deliverables, type Offer, type OfferDeliverables, type TravelZone } from "./pricing.ts";
 import { formatSlotFr, localDate } from "./time.ts";
 import { generateGiftCode } from "./gift-code.ts";
@@ -31,6 +31,9 @@ export interface BookingSettings {
   giftCardValidityBasis: "booking" | "session";
   weatherGraceDays: number;
   club: Club;
+  zoneLock: ZoneLock;
+  halfDaySplit: string;
+  groupTravelFree: boolean;
 }
 
 export async function loadSettings(): Promise<BookingSettings> {
@@ -48,6 +51,9 @@ export async function loadSettings(): Promise<BookingSettings> {
     giftCardValidityBasis: data.gift_card_validity_basis,
     weatherGraceDays: data.weather_grace_days,
     // The club code itself never leaves the server.
+    zoneLock: data.zone_lock ?? "day",
+    halfDaySplit: String(data.half_day_split ?? "13:00").slice(0, 5),
+    groupTravelFree: data.group_travel_free ?? true,
     club: { name: data.club_name, discountPercent: data.club_discount_percent, enabled: !!data.club_code && data.club_discount_percent > 0 },
   };
 }
@@ -81,19 +87,20 @@ export async function loadOffer(id: string): Promise<Offer | null> {
   return data ? toOffer(data as OfferRow) : null;
 }
 
-export async function buildSlotQuery(mode: Mode, durationMinutes: number, from: string, days: number, s: BookingSettings): Promise<SlotQuery> {
+export async function buildSlotQuery(mode: Mode, durationMinutes: number, from: string, days: number, s: BookingSettings, zoneId: string | null = null): Promise<SlotQuery> {
   const now = new Date();
   const client = db();
   const [rules, blocked, extra, busy] = await Promise.all([
     client.from("availability_rules").select("*").eq("active", true),
     client.from("blocked_periods").select("*").gt("ends_at", now.toISOString()),
     client.from("extra_slots").select("*").gt("starts_at", now.toISOString()),
-    client.from("bookings").select("starts_at, blocks_until, status, hold_expires_at")
+    client.from("bookings").select("starts_at, blocks_until, status, hold_expires_at, zone_id")
       .in("status", ["held", "confirmed"]).gt("blocks_until", now.toISOString()),
   ]);
   for (const r of [rules, blocked, extra, busy]) if (r.error) throw r.error;
   return {
     mode, durationMinutes, from, days, now,
+    zoneId, zoneLock: s.zoneLock, halfDaySplit: s.halfDaySplit,
     bufferMinutes: s.bufferMinutes,
     minNoticeHours: s.minNoticeHours,
     timezone: s.timezone,
@@ -106,22 +113,22 @@ export async function buildSlotQuery(mode: Mode, durationMinutes: number, from: 
     // an abandoned hold whose timer ran out no longer blocks the calendar
     busy: (busy.data ?? [])
       .filter((b) => b.status === "confirmed" || !b.hold_expires_at || Date.parse(b.hold_expires_at) > now.getTime())
-      .map((b) => ({ startsAt: b.starts_at, blocksUntil: b.blocks_until })),
+      .map((b) => ({ startsAt: b.starts_at, blocksUntil: b.blocks_until, zoneId: b.zone_id ?? null })),
   };
 }
 
-export async function availability(mode: Mode, durationMinutes: number, from: string | null, days: number, s: BookingSettings) {
+export async function availability(mode: Mode, durationMinutes: number, from: string | null, days: number, s: BookingSettings, zoneId: string | null = null) {
   const today = localDate(new Date(), s.timezone);
   const start = from && from > today ? from : today;
   const maxDays = Math.max(1, Math.min(days, s.horizonDays));
-  return generateSlots(await buildSlotQuery(mode, durationMinutes, start, maxDays, s));
+  return generateSlots(await buildSlotQuery(mode, durationMinutes, start, maxDays, s, zoneId));
 }
 
-export async function assertOfferedSlot(mode: Mode, durationMinutes: number, startsAt: string, s: BookingSettings) {
+export async function assertOfferedSlot(mode: Mode, durationMinutes: number, startsAt: string, s: BookingSettings, zoneId: string | null = null) {
   const day = localDate(new Date(startsAt), s.timezone);
   const horizonEnd = localDate(new Date(Date.now() + s.horizonDays * 86400_000), s.timezone);
   if (day > horizonEnd) throw new Error("SLOT_NOT_OFFERED");
-  const q = await buildSlotQuery(mode, durationMinutes, day, 1, s);
+  const q = await buildSlotQuery(mode, durationMinutes, day, 1, s, zoneId);
   if (!isOfferedSlot(q, startsAt)) throw new Error("SLOT_NOT_OFFERED");
 }
 
@@ -206,7 +213,7 @@ export async function startDepositCheckout(input: BookingInput, s: BookingSettin
   assertPaymentsAllowed();
   const offer = await loadOffer(input.offerId);
   if (!offer || !isConfigured(offer) || !offer.bookable) throw new Error("OFFER_UNAVAILABLE");
-  await assertOfferedSlot(offer.mode, offer.durationMinutes, input.startsAt, s);
+  await assertOfferedSlot(offer.mode, offer.durationMinutes, input.startsAt, s, input.zoneId);
 
   const { data: booking, error } = await db().rpc("hold_booking", {
     p_offer_id: offer.id, p_deliverables: PACK, p_starts_at: input.startsAt, p_name: input.name, p_email: input.email,
@@ -337,14 +344,40 @@ export async function giftCardByCode(code: string) {
 }
 
 // ---------------------------------------------------------------------------
-// E-mails (Resend REST API)
+// Thom's Google account (Apps Script web app, see docs/google-agenda-script.gs):
+// sends e-mails from his Gmail, notifies him and fills his Google Agenda.
+// No business mailbox and no Google Cloud project needed.
 // ---------------------------------------------------------------------------
+export function googleScriptConfigured() {
+  return !!env("GOOGLE_SCRIPT_URL") && !!env("GOOGLE_SCRIPT_TOKEN");
+}
+
+async function callGoogleScript(payload: Record<string, unknown>) {
+  const res = await fetch(env("GOOGLE_SCRIPT_URL"), {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ token: env("GOOGLE_SCRIPT_TOKEN"), ...payload }),
+    redirect: "follow",
+  });
+  const text = (await res.text()).trim();
+  if (!res.ok || !text.startsWith("ok")) throw new Error(`GOOGLE_SCRIPT_ERROR: ${res.status} ${text.slice(0, 120)}`);
+}
+
+// ---------------------------------------------------------------------------
+// E-mails: Resend when configured, otherwise Thom's Gmail through the script.
+// ---------------------------------------------------------------------------
+const resendConfigured = () => !!env("RESEND_API_KEY") && !!env("EMAIL_FROM");
 export function emailConfigured() {
-  return !!env("RESEND_API_KEY") && !!env("EMAIL_FROM");
+  return resendConfigured() || googleScriptConfigured();
 }
 
 export async function sendEmail(p: { to: string; subject: string; html: string; replyTo?: string; bcc?: string }) {
-  if (!emailConfigured()) throw new Error("EMAIL_NOT_CONFIGURED");
+  if (!resendConfigured()) {
+    if (!googleScriptConfigured()) throw new Error("EMAIL_NOT_CONFIGURED");
+    // Sent from Thom's own Gmail: no copy to himself needed.
+    await callGoogleScript({ action: "mail", to: p.to, subject: p.subject, html: p.html });
+    return;
+  }
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${env("RESEND_API_KEY")}`, "Content-Type": "application/json" },
@@ -467,6 +500,73 @@ export async function sendGiftCardOnce(cardId: string, origin: string) {
   }
 }
 
+const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
+
+/** "📸 Léa Martin · jeu. 26 nov. à 17 h · Anglet, Biarritz, Bayonne" + Google Agenda event. Once per booking. */
+export async function notifyOwnerOnce(bookingId: string, timezone: string) {
+  if (!googleScriptConfigured()) return false;
+  const client = db();
+  const { data: b, error } = await client.from("bookings")
+    .update({ owner_notified_at: new Date().toISOString() })
+    .eq("id", bookingId).eq("status", "confirmed").is("owner_notified_at", null)
+    .select("*, zone:travel_zones(label)").maybeSingle();
+  if (error) throw error;
+  if (!b) return false;
+  const zone = (b as { zone?: { label?: string } | null }).zone?.label ?? "";
+  const when = formatSlotFr(new Date(b.starts_at), timezone);
+  const money = b.gift_card_id
+    ? `Carte cadeau${b.balance_cents > 0 ? ` · déplacement à encaisser : ${euros(b.balance_cents)}` : ""}`
+    : `Payé ${euros(b.paid_cents)}${b.balance_cents > 0 ? ` · à encaisser le jour J : ${euros(b.balance_cents)}` : " · rien à encaisser"}`;
+  const lines = [
+    `${b.customer_name} · ${b.customer_phone} · ${b.customer_email}`,
+    `${b.offer_label} · ${b.participants} pers. · niveau ${b.surf_level}`,
+    zone ? `Secteur : ${zone}` : "",
+    money,
+    b.club_discount_cents > 0 ? `Remise club : −${euros(b.club_discount_cents)} (vérifier la carte du club)` : "",
+    b.notes ? `Note du client : « ${b.notes} »` : "",
+    `WhatsApp : https://wa.me/${String(b.customer_phone).replace(/[^0-9]/g, "").replace(/^0/, "33")}`,
+  ].filter(Boolean);
+  try {
+    await callGoogleScript({
+      action: "booking",
+      id: b.id,
+      title: `📸 ${b.customer_name} · ${b.offer_label}`,
+      start: b.starts_at, end: b.ends_at,
+      location: zone,
+      description: lines.join("\n"),
+      subject: `📸 ${firstName(b.customer_name)} a réservé le ${when}${zone ? ` · ${zone.split(",")[0]}` : ""}`,
+      body: lines.join("\n"),
+    });
+    return true;
+  } catch (e) {
+    await client.from("bookings").update({ owner_notified_at: null }).eq("id", bookingId);
+    throw e;
+  }
+}
+
+/** "🎁 Carte cadeau vendue" notification. Once per card. */
+export async function notifyGiftSaleOnce(cardId: string) {
+  if (!googleScriptConfigured()) return false;
+  const client = db();
+  const { data: c, error } = await client.from("gift_cards")
+    .update({ owner_notified_at: new Date().toISOString() })
+    .eq("id", cardId).eq("status", "active").is("owner_notified_at", null)
+    .select("*").maybeSingle();
+  if (error) throw error;
+  if (!c) return false;
+  try {
+    await callGoogleScript({
+      action: "notify",
+      subject: `🎁 Carte cadeau vendue : ${euros(c.price_cents)} pour ${c.recipient_first_name}`,
+      body: [`${c.offer_label} · code ${c.code}`, `Acheteur : ${c.buyer_email}`, c.expires_at ? `Valable jusqu’au ${formatGiftCardExpiry(new Date(c.expires_at))}` : ""].filter(Boolean).join("\n"),
+    });
+    return true;
+  } catch (e) {
+    await client.from("gift_cards").update({ owner_notified_at: null }).eq("id", cardId);
+    throw e;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Stripe webhook processing (idempotent)
 // ---------------------------------------------------------------------------
@@ -494,8 +594,14 @@ export async function handleStripeEvent(event: { id: string; type: string; data:
       });
       if (error) throw new Error(error.message);
       const res = (Array.isArray(data) ? data[0] : data) as { booking: { id: string; status: string } };
-      if (res.booking.status === "confirmed") await sendBookingConfirmationOnce(res.booking.id, s.timezone);
-      if (res.booking.status === "paid_conflict" && env("OWNER_EMAIL")) {
+      if (res.booking.status === "confirmed") {
+        if (emailConfigured()) await sendBookingConfirmationOnce(res.booking.id, s.timezone);
+        await notifyOwnerOnce(res.booking.id, s.timezone);
+      }
+      if (res.booking.status === "paid_conflict" && googleScriptConfigured()) {
+        await callGoogleScript({ action: "notify", subject: "⚠️ Acompte payé sur un créneau déjà pris",
+          body: `Le paiement ${session.id} est arrivé après l’expiration de la réservation et le créneau a été repris. Propose une autre date ou rembourse depuis Stripe.` }).catch(() => {});
+      } else if (res.booking.status === "paid_conflict" && env("OWNER_EMAIL")) {
         await sendEmail({ to: env("OWNER_EMAIL"), subject: "⚠️ Acompte payé sur un créneau déjà pris",
           html: shell("Acompte payé après expiration", `<p>Le paiement ${esc(session.id)} est arrivé après l’expiration de la réservation et le créneau a été repris. Propose une autre date ou rembourse l’acompte depuis Stripe.</p>`) }).catch(() => {});
       }
@@ -508,7 +614,10 @@ export async function handleStripeEvent(event: { id: string; type: string; data:
       const { data, error } = await client.rpc("activate_gift_card", { p_session_id: session.id, p_payment_intent: session.payment_intent });
       if (error) throw new Error(error.message);
       const res = (Array.isArray(data) ? data[0] : data) as { card: { id: string; status: string } };
-      if (res.card.status === "active") await sendGiftCardOnce(res.card.id, origin);
+      if (res.card.status === "active") {
+        if (emailConfigured()) await sendGiftCardOnce(res.card.id, origin);
+        await notifyGiftSaleOnce(res.card.id);
+      }
     } else if (failed) {
       await client.from("gift_cards").update({ status: "cancelled" }).eq("stripe_session_id", session.id).eq("status", "pending_payment");
     }
@@ -527,13 +636,14 @@ export async function redeemGiftCard(input: Omit<BookingInput, "offerId" | "club
   const offer = await loadOffer(card.offer_id);
   const duration = card.duration_minutes ?? offer?.durationMinutes;
   if (!duration) throw new Error("OFFER_NOT_CONFIGURED");
-  await assertOfferedSlot(card.mode, duration, input.startsAt, s);
+  await assertOfferedSlot(card.mode, duration, input.startsAt, s, input.zoneId);
   const { data: booking, error } = await db().rpc("redeem_gift_card", {
     p_code: input.code, p_starts_at: input.startsAt, p_name: input.name, p_email: input.email, p_phone: input.phone,
     p_participants: input.participants, p_level: input.level, p_notes: input.notes ?? null, p_zone_id: input.zoneId,
   });
   if (error) throw new Error(error.message);
   if (emailConfigured()) await sendBookingConfirmationOnce(booking.id, s.timezone).catch((e) => console.error(e));
+  await notifyOwnerOnce(booking.id, s.timezone).catch((e) => console.error(e));
   return { startsAt: booking.starts_at as string, endsAt: booking.ends_at as string, label: booking.offer_label as string };
 }
 

@@ -167,6 +167,44 @@ do $$ declare b bookings; begin
   b := redeem_gift_card('PSPB-ZONE-0001', (select v from t where k='x') + interval '26 days', 'Z', 'z@ex.fr', '1', 1, 'x', null, 'saint-jean-hossegor');
   assert b.paid_cents = 12000 and b.balance_cents = 2000 and b.travel_cents = 2000, 'gift travel ' || b.balance_cents;
 end $$;
+-- sector grouping (day): Hossegor in the morning keeps the day for Hossegor, travel offered after the first one
+do $$ declare b bookings; d timestamptz := (select v from t where k='x') + interval '30 days'; begin
+  b := hold_booking('surf-1h-plage', 'photos_video', d, 'H1', 'h1@ex.fr', '1', 1, 'x', null, 'saint-jean-hossegor', null);
+  assert b.travel_cents = 2000 and b.price_cents = 14000, 'first in sector pays travel';
+  b := hold_booking('surf-1h-plage', 'photos_video', d + interval '5 hours', 'H2', 'h2@ex.fr', '1', 1, 'x', null, 'saint-jean-hossegor', null);
+  assert b.travel_cents = 0 and b.price_cents = 12000 and b.deposit_cents = 3600, 'grouped: travel offered';
+end $$;
+select expect_error(format($$select hold_booking('surf-1h-plage', 'photos_video', %L, 'X', 'x@ex.fr', '1', 1, 'x', null, 'hendaye-seignosse', null)$$, (select v from t where k='x') + interval '30 days 3 hours'), 'ZONE_PERIOD_TAKEN');
+-- an expired hold no longer locks the day
+do $$ declare b bookings; d timestamptz := (select v from t where k='x') + interval '32 days'; begin
+  b := hold_booking('surf-1h-plage', 'photos_video', d, 'E1', 'e1@ex.fr', '1', 1, 'x', null, 'hendaye-seignosse', null);
+  update bookings set hold_expires_at = now() - interval '1 minute' where id = b.id;
+  b := hold_booking('surf-1h-plage', 'photos_video', d + interval '3 hours', 'E2', 'e2@ex.fr', '1', 1, 'x', null, 'bidart-labenne', null);
+  assert b.zone_id = 'bidart-labenne';
+end $$;
+-- half-day: morning Hossegor, afternoon Hendaye is fine; Hendaye in the morning is not
+update booking_settings set zone_lock = 'half_day';
+do $$ declare b bookings; d timestamptz := (select v from t where k='x') + interval '31 days'; begin
+  b := hold_booking('surf-1h-plage', 'photos_video', d, 'M', 'm@ex.fr', '1', 1, 'x', null, 'saint-jean-hossegor', null);
+  b := hold_booking('surf-1h-plage', 'photos_video', d + interval '6 hours', 'A', 'a@ex.fr', '1', 1, 'x', null, 'hendaye-seignosse', null);
+  assert b.travel_cents = 3000, 'other half-day, full travel';
+end $$;
+select expect_error(format($$select hold_booking('surf-1h-plage', 'photos_video', %L, 'Y', 'y@ex.fr', '1', 1, 'x', null, 'hendaye-seignosse', null)$$, (select v from t where k='x') + interval '31 days 2 hours'), 'ZONE_PERIOD_TAKEN');
+-- gift card in a grouped period: no travel to pay on the day
+do $$ declare b bookings; begin
+  insert into gift_cards (code, offer_id, mode, deliverables, offer_label, duration_minutes, price_cents, recipient_first_name, buyer_email, status, purchased_at, expires_at)
+  values ('PSPB-GRP0-0001', 'surf-1h-plage', 'plage', 'photos_video', 'Surf 1 h', 60, 12000, 'G', 'g@ex.fr', 'active', now(), now() + interval '1 year');
+  b := redeem_gift_card('PSPB-GRP0-0001', (select v from t where k='x') + interval '31 days 1 hour 30 minutes', 'G', 'g@ex.fr', '1', 1, 'x', null, 'saint-jean-hossegor');
+  assert b.balance_cents = 0 and b.travel_cents = 0, 'gift grouped';
+end $$;
+-- off: no grouping
+update booking_settings set zone_lock = 'off';
+do $$ declare b bookings; begin
+  b := hold_booking('surf-1h-plage', 'photos_video', (select v from t where k='x') + interval '30 days 7 hours', 'O', 'o@ex.fr', '1', 1, 'x', null, 'hendaye-seignosse', null);
+  assert b.travel_cents = 3000;
+end $$;
+update booking_settings set zone_lock = 'day';
+
 -- deliverables must be one of the three choices
 select expect_error(format($$select hold_booking('surf-1h-plage', 'drone', %L, 'G', 'g@ex.fr', '1', 1, 'x', null, 'anglet-biarritz-bayonne', null)$$, (select v from t where k='x') + interval '20 days'), 'OFFER_UNAVAILABLE');
 do $$ begin assert (select deliverables from bookings where stripe_session_id='cs_3') = 'photos_video'; end $$;

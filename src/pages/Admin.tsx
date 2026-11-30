@@ -158,9 +158,9 @@ function BookingCard({ b, zone, token, run }: { b: Row; zone?: string; token: st
   );
 }
 
-type SettingsValue = { online_booking_enabled: boolean; min_notice_hours: number; horizon_days: number; buffer_minutes: number; max_participants: number; gift_card_validity_basis: "booking" | "session"; club_name: string; club_discount_percent: number; club_code: string | null };
+type SettingsValue = { online_booking_enabled: boolean; min_notice_hours: number; horizon_days: number; buffer_minutes: number; max_participants: number; gift_card_validity_basis: "booking" | "session"; club_name: string; club_discount_percent: number; club_code: string | null; zone_lock: "off" | "half_day" | "day"; half_day_split: string; group_travel_free: boolean };
 function SettingsForm({ s, onSave }: { s: Row; onSave: (v: SettingsValue) => void }) {
-  const [v, setV] = useState<SettingsValue>({ online_booking_enabled: !!s.online_booking_enabled, min_notice_hours: s.min_notice_hours, horizon_days: s.horizon_days, buffer_minutes: s.buffer_minutes, max_participants: s.max_participants, gift_card_validity_basis: s.gift_card_validity_basis, club_name: s.club_name ?? "Anglet Surf Club", club_discount_percent: s.club_discount_percent ?? 50, club_code: s.club_code ?? "" });
+  const [v, setV] = useState<SettingsValue>({ online_booking_enabled: !!s.online_booking_enabled, min_notice_hours: s.min_notice_hours, horizon_days: s.horizon_days, buffer_minutes: s.buffer_minutes, max_participants: s.max_participants, gift_card_validity_basis: s.gift_card_validity_basis, club_name: s.club_name ?? "Anglet Surf Club", club_discount_percent: s.club_discount_percent ?? 50, club_code: s.club_code ?? "", zone_lock: s.zone_lock ?? "day", half_day_split: String(s.half_day_split ?? "13:00").slice(0, 5), group_travel_free: s.group_travel_free ?? true });
   const num = (k: keyof SettingsValue) => (e: ChangeEvent<HTMLInputElement>) => setV({ ...v, [k]: Number(e.target.value) });
   return (
     <div className="grid gap-3 sm:grid-cols-2">
@@ -174,6 +174,15 @@ function SettingsForm({ s, onSave }: { s: Row; onSave: (v: SettingsValue) => voi
           <option value="booking">Le code doit être utilisé (créneau réservé) avant l’expiration</option>
           <option value="session">La séance elle-même doit avoir lieu avant l’expiration</option>
         </select></div>
+      <h3 className="mt-4 font-semibold sm:col-span-2">Regroupement par secteur</h3>
+      <div className="sm:col-span-2"><Label>Dès qu’une séance est réservée dans un secteur…</Label>
+        <select className="mt-1 h-10 w-full rounded-md border px-2" value={v.zone_lock} onChange={(e) => setV({ ...v, zone_lock: e.target.value as SettingsValue["zone_lock"] })}>
+          <option value="day">… la journée entière n’est proposée que dans ce secteur</option>
+          <option value="half_day">… la demi-journée (matin ou après-midi) n’est proposée que dans ce secteur</option>
+          <option value="off">… pas de regroupement</option>
+        </select></div>
+      <div><Label>Fin de matinée (demi-journée)</Label><Input type="time" value={v.half_day_split} onChange={(e) => setV({ ...v, half_day_split: e.target.value })} /></div>
+      <label className="flex items-center gap-2 self-end"><input type="checkbox" checked={v.group_travel_free} onChange={(e) => setV({ ...v, group_travel_free: e.target.checked })} /> Déplacement offert quand je suis déjà dans le secteur</label>
       <h3 className="mt-4 font-semibold sm:col-span-2">Club partenaire</h3>
       <div><Label>Nom du club</Label><Input value={v.club_name} onChange={(e) => setV({ ...v, club_name: e.target.value })} /></div>
       <div><Label>Remise adhérents (%)</Label><Input type="number" value={v.club_discount_percent} onChange={num("club_discount_percent")} /></div>

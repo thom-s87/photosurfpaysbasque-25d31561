@@ -27,6 +27,13 @@ create table public.booking_settings (
   club_name text not null default 'Anglet Surf Club',
   club_discount_percent integer not null default 50 check (club_discount_percent between 0 and 90),
   club_code text,
+  -- Geographic grouping: once a sector is booked for a day ('day') or a
+  -- half-day ('half_day', split at half_day_split), only that sector is
+  -- offered for the rest of the period. 'off' disables it.
+  zone_lock text not null default 'day' check (zone_lock in ('off', 'half_day', 'day')),
+  half_day_split time not null default '13:00',
+  -- Travel supplement waived when Thom is already in the sector that period.
+  group_travel_free boolean not null default true,
   updated_at timestamptz not null default now()
 );
 insert into public.booking_settings (id) values (1);
@@ -163,6 +170,7 @@ create table public.gift_cards (
   redeemed_at timestamptz,
   issued_manually boolean not null default false,
   card_sent_at timestamptz,                    -- e-mail with the printable card
+  owner_notified_at timestamptz,               -- Thom notified of the sale
   created_at timestamptz not null default now()
 );
 
@@ -202,6 +210,7 @@ create table public.bookings (
   weather_reschedule_count integer not null default 0,
   manage_token uuid not null default gen_random_uuid(),
   confirmation_sent_at timestamptz,            -- confirmation e-mail claimed/sent
+  owner_notified_at timestamptz,               -- Thom notified + Google Agenda event created
   created_at timestamptz not null default now(),
   confirmed_at timestamptz,
   check (ends_at > starts_at),
@@ -256,6 +265,47 @@ language sql as $$
   ) select count(*)::integer from x;
 $$;
 
+-- Day or half-day of a session (Anglet time). Same as zonePeriod() in slots.ts.
+create or replace function public.zone_period(p_starts_at timestamptz, s public.booking_settings) returns text
+language sql stable as $$
+  select to_char(p_starts_at at time zone s.timezone, 'YYYY-MM-DD')
+    || case when s.zone_lock = 'half_day'
+         then case when (p_starts_at at time zone s.timezone)::time < s.half_day_split then ' am' else ' pm' end
+         else '' end;
+$$;
+
+-- Applies the sector grouping for a new session. Serialises bookings of the
+-- same period so two customers in different sectors cannot both get the day.
+-- Returns true when Thom is already in that sector during the period.
+create or replace function public.check_zone_period(p_starts_at timestamptz, p_zone_id text, s public.booking_settings) returns boolean
+language plpgsql as $$
+declare
+  v_period text;
+begin
+  if s.zone_lock = 'off' then
+    return false;
+  end if;
+  v_period := public.zone_period(p_starts_at, s);
+  perform pg_advisory_xact_lock(hashtext('zone-period:' || v_period));
+  if exists (
+    select 1 from public.bookings b
+    where b.status in ('held', 'confirmed') and (b.status = 'confirmed' or b.hold_expires_at > now())
+      and b.zone_id is not null and b.zone_id <> p_zone_id
+      and public.zone_period(b.starts_at, s) = v_period
+  ) and not exists (
+    select 1 from public.bookings b
+    where b.status in ('held', 'confirmed') and (b.status = 'confirmed' or b.hold_expires_at > now())
+      and b.zone_id = p_zone_id and public.zone_period(b.starts_at, s) = v_period
+  ) then
+    raise exception 'ZONE_PERIOD_TAKEN' using errcode = 'P0001';
+  end if;
+  return exists (
+    select 1 from public.bookings b
+    where b.status in ('held', 'confirmed') and (b.status = 'confirmed' or b.hold_expires_at > now())
+      and b.zone_id = p_zone_id and public.zone_period(b.starts_at, s) = v_period
+  );
+end $$;
+
 -- Places a temporary hold on a slot for a deposit payment.
 create or replace function public.hold_booking(
   p_offer_id text, p_deliverables text, p_starts_at timestamptz,
@@ -271,6 +321,7 @@ declare
   b public.bookings;
   v_end timestamptz;
   v_discount integer := 0;
+  v_travel integer;
   v_price integer;
   v_deposit integer;
 begin
@@ -309,8 +360,12 @@ begin
     end if;
     v_discount := round(o.price_cents * s.club_discount_percent / 100.0);
   end if;
+  v_travel := z.supplement_cents;
+  if public.check_zone_period(p_starts_at, z.id, s) and s.group_travel_free then
+    v_travel := 0;
+  end if;
   -- Same formula as quote() in src/lib/booking/pricing.ts.
-  v_price := o.price_cents - v_discount + z.supplement_cents;
+  v_price := o.price_cents - v_discount + v_travel;
   v_deposit := case when o.deposit_cents >= o.price_cents then v_price
                     else least(v_price, round(v_price * o.deposit_cents::numeric / o.price_cents)::integer) end;
   begin
@@ -323,7 +378,7 @@ begin
       v_end + make_interval(mins => s.buffer_minutes), 'held',
       now() + make_interval(mins => s.hold_minutes),
       p_name, lower(p_email), p_phone, p_participants, p_level, p_notes,
-      v_price, v_deposit, v_price - v_deposit, z.id, z.supplement_cents, v_discount
+      v_price, v_deposit, v_price - v_deposit, z.id, v_travel, v_discount
     ) returning * into b;
   exception when exclusion_violation then
     raise exception 'SLOT_TAKEN' using errcode = 'P0001';
@@ -410,6 +465,7 @@ language plpgsql as $$
 declare
   c public.gift_cards;
   z public.travel_zones;
+  v_travel integer;
   o public.offers;
   s public.booking_settings;
   b public.bookings;
@@ -455,6 +511,10 @@ begin
   end if;
 
   perform public.expire_stale_holds();
+  v_travel := z.supplement_cents;
+  if public.check_zone_period(p_starts_at, z.id, s) and s.group_travel_free then
+    v_travel := 0;
+  end if;
   begin
     insert into public.bookings (
       offer_id, mode, deliverables, offer_label, starts_at, ends_at, blocks_until, status,
@@ -465,7 +525,7 @@ begin
       v_end + make_interval(mins => s.buffer_minutes), 'confirmed',
       p_name, lower(p_email), p_phone, p_participants, p_level, p_notes,
       -- the card covers the pack; a travel supplement is paid on the day
-      c.price_cents + z.supplement_cents, 0, z.supplement_cents, c.price_cents, c.id, now(), z.id, z.supplement_cents
+      c.price_cents + v_travel, 0, v_travel, c.price_cents, c.id, now(), z.id, v_travel
     ) returning * into b;
   exception when exclusion_violation then
     raise exception 'SLOT_TAKEN' using errcode = 'P0001';
@@ -529,6 +589,8 @@ begin
 end $$;
 
 revoke all on function public.expire_stale_holds() from public, anon, authenticated;
+revoke all on function public.zone_period(timestamptz, public.booking_settings) from public, anon, authenticated;
+revoke all on function public.check_zone_period(timestamptz, text, public.booking_settings) from public, anon, authenticated;
 revoke all on function public.hold_booking(text, text, timestamptz, text, text, text, integer, text, text, text, text) from public, anon, authenticated;
 revoke all on function public.attach_checkout_session(uuid, text) from public, anon, authenticated;
 revoke all on function public.confirm_booking_payment(text, text, integer) from public, anon, authenticated;

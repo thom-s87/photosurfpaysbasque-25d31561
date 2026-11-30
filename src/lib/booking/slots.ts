@@ -13,7 +13,14 @@ export interface AvailabilityRule {
   active?: boolean;
 }
 export interface Period { startsAt: string; endsAt: string; mode?: Mode | null }
-export interface Busy { startsAt: string; blocksUntil: string }
+export interface Busy { startsAt: string; blocksUntil: string; zoneId?: string | null }
+
+/**
+ * Geographic grouping: once a session is booked in a sector, the rest of the
+ * day (or half-day) is only offered in that same sector, so Thom never has to
+ * cross the coast between two sessions.
+ */
+export type ZoneLock = "off" | "half_day" | "day";
 export interface ExtraSlot { startsAt: string; mode: Mode | null }
 
 export interface SlotQuery {
@@ -29,12 +36,26 @@ export interface SlotQuery {
   busy: Busy[];
   extraSlots?: ExtraSlot[];
   timezone?: string;
+  /** Sector chosen by the customer; with zoneLock, other sectors' days are hidden. */
+  zoneId?: string | null;
+  zoneLock?: ZoneLock;
+  /** Local time splitting morning and afternoon for "half_day", e.g. "13:00". */
+  halfDaySplit?: string;
 }
 
-export interface Slot { startsAt: string; time: string }
+/** grouped: Thom is already in this sector during that day / half-day. */
+export interface Slot { startsAt: string; time: string; grouped?: boolean }
 export interface DaySlots { date: string; slots: Slot[] }
 
 const overlaps = (a0: number, a1: number, b0: number, b1: number) => a0 < b1 && b0 < a1;
+
+/** Day or half-day a session belongs to (by its start, Anglet time). Same as zone_period() in the database. */
+export function zonePeriod(startsAt: string | number | Date, lock: ZoneLock, split = "13:00", tz: string = BOOKING_TIMEZONE): string {
+  const d = new Date(startsAt);
+  const date = localDate(d, tz);
+  if (lock !== "half_day") return date;
+  return `${date} ${minutesOf(localTime(d, tz)) < minutesOf(split) ? "am" : "pm"}`;
+}
 
 /**
  * Free slots per local day. Mirrors the database rules: a slot is free when
@@ -50,12 +71,31 @@ export function generateSlots(q: SlotQuery): DaySlots[] {
     .filter((b) => !b.mode || b.mode === q.mode)
     .map((b) => [Date.parse(b.startsAt), Date.parse(b.endsAt)] as const);
   const busy = q.busy.map((b) => [Date.parse(b.startsAt), Date.parse(b.blocksUntil)] as const);
+  const lock: ZoneLock = q.zoneId ? q.zoneLock ?? "off" : "off";
+  const split = q.halfDaySplit ?? "13:00";
+  // sectors already booked per period
+  const zonesByPeriod = new Map<string, Set<string>>();
+  if (lock !== "off") {
+    for (const b of q.busy) {
+      if (!b.zoneId) continue;
+      const k = zonePeriod(b.startsAt, lock, split, tz);
+      if (!zonesByPeriod.has(k)) zonesByPeriod.set(k, new Set());
+      zonesByPeriod.get(k)!.add(b.zoneId);
+    }
+  }
+  const zoneState = (start: number): "free" | "grouped" | "other" => {
+    if (lock === "off") return "free";
+    const zones = zonesByPeriod.get(zonePeriod(start, lock, split, tz));
+    if (!zones || zones.size === 0) return "free";
+    return zones.has(q.zoneId as string) ? "grouped" : "other";
+  };
 
   const isFree = (start: number) => {
     const end = start + durMs;
     if (start < earliest) return false;
     if (blocked.some(([b0, b1]) => overlaps(start, end, b0, b1))) return false;
     if (busy.some(([b0, b1]) => overlaps(start, end + bufMs, b0, b1))) return false;
+    if (zoneState(start) === "other") return false;
     return true;
   };
 
@@ -80,7 +120,7 @@ export function generateSlots(q: SlotQuery): DaySlots[] {
       if (localDate(new Date(t), tz) === date) starts.add(t);
     }
     const slots = [...starts].sort((a, b) => a - b).filter(isFree)
-      .map((t) => ({ startsAt: new Date(t).toISOString(), time: localTime(new Date(t), tz) }));
+      .map((t) => ({ startsAt: new Date(t).toISOString(), time: localTime(new Date(t), tz), ...(zoneState(t) === "grouped" ? { grouped: true } : {}) }));
     out.push({ date, slots });
   }
   return out;

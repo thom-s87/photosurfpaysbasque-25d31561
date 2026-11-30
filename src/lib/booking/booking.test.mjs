@@ -115,3 +115,22 @@ test("lien Google Agenda pré-rempli", () => {
   assert.equal(u.searchParams.get("text"), "Séance surf");
   assert.equal(u.searchParams.get("location"), "Anglet");
 });
+
+import { zonePeriod } from "./slots.ts";
+test("regroupement par secteur : la journée ou la demi-journée suit le premier secteur réservé", () => {
+  // Hossegor réservé à 8 h le samedi 4 juillet (06:00Z)
+  const busy = [{ startsAt: "2026-07-04T06:00:00Z", blocksUntil: "2026-07-04T07:30:00Z", zoneId: "hossegor" }];
+  const day = { ...base, mode: "eau", from: "2026-07-04", days: 1, busy, zoneLock: "day" };
+  const hossegor = generateSlots({ ...day, zoneId: "hossegor" })[0].slots;
+  const anglet = generateSlots({ ...day, zoneId: "anglet" })[0].slots;
+  assert.ok(hossegor.length > 0 && hossegor.every((s) => s.grouped), "Hossegor : journée proposée, déplacement groupé");
+  assert.equal(anglet.length, 0, "Anglet : journée prise par Hossegor");
+  // demi-journée : l'après-midi reste libre pour Anglet
+  const half = generateSlots({ ...day, zoneLock: "half_day", zoneId: "anglet" })[0].slots;
+  assert.ok(half.length > 0 && half.every((s) => s.time >= "13:00" && !s.grouped));
+  // sans regroupement, ou sans secteur choisi : comme avant
+  assert.ok(generateSlots({ ...day, zoneLock: "off", zoneId: "anglet" })[0].slots.some((s) => s.time === "09:00" || s.time === "10:00"));
+  assert.equal(zonePeriod("2026-07-04T06:00:00Z", "half_day"), "2026-07-04 am");
+  assert.equal(zonePeriod("2026-07-04T15:00:00Z", "half_day"), "2026-07-04 pm");
+  assert.equal(zonePeriod("2026-07-04T15:00:00Z", "day"), "2026-07-04");
+});

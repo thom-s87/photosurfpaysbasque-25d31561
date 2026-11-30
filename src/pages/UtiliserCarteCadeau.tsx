@@ -25,11 +25,13 @@ export default function UtiliserCarteCadeau() {
   const [card, setCard] = useState<Card | null>(null);
   const [startsAt, setStartsAt] = useState<string | null>(null);
   const [zoneId, setZoneId] = useState<string | null>(null);
+  const [grouped, setGrouped] = useState(false);
   const [customer, setCustomer] = useState<Customer>(emptyCustomer);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ startsAt: string; endsAt: string; label: string; travelCents: number } | null>(null);
   const zone = (catalog?.zones ?? []).find((z) => z.id === zoneId) ?? null;
+  const travelDue = zone && !(grouped && (catalog?.groupTravelFree ?? true)) ? zone.supplementCents : 0;
   const [refreshKey, setRefreshKey] = useState(0);
 
   if (catalog && !catalog.open) {
@@ -53,9 +55,9 @@ export default function UtiliserCarteCadeau() {
       participants: customer.participants, level: customer.level as "débutant", notes: customer.notes || undefined, origin: window.location.origin, apercu } })
       .catch(() => ({ ok: false as const, code: null, message: "Une erreur est survenue." }));
     setBusy(false);
-    if (r.ok && "startsAt" in r) { setDone({ startsAt: r.startsAt, endsAt: r.endsAt, label: r.label, travelCents: zone?.supplementCents ?? 0 }); return; }
+    if (r.ok && "startsAt" in r) { setDone({ startsAt: r.startsAt, endsAt: r.endsAt, label: r.label, travelCents: travelDue }); return; }
     setError(r.message);
-    if (r.code === "SLOT_TAKEN" || r.code === "SLOT_BLOCKED" || r.code === "SLOT_NOT_OFFERED") { setStartsAt(null); setRefreshKey((k) => k + 1); }
+    if (r.code === "SLOT_TAKEN" || r.code === "SLOT_BLOCKED" || r.code === "SLOT_NOT_OFFERED" || r.code === "ZONE_PERIOD_TAKEN") { setStartsAt(null); setRefreshKey((k) => k + 1); }
   };
 
   if (done) {
@@ -87,15 +89,16 @@ export default function UtiliserCarteCadeau() {
             <SummaryRow label="Livrables" value={card.deliverables} />
             {card.duration && <SummaryRow label="Durée" value={card.duration} />}
             <SummaryRow label="Valable jusqu’au" value={card.expiresLabel} />
-            <SummaryRow label="À payer" value={zone && zone.supplementCents > 0 ? `${euros(zone.supplementCents)} de déplacement, le jour J` : "0 € (déjà réglé)"} strong />
+            <SummaryRow label="À payer" value={travelDue > 0 ? `${euros(travelDue)} de déplacement, le jour J` : "0 € (déjà réglé)"} strong />
           </dl>
         )}
       </Step>
       {card && (
         <>
           <Step n={2} title="Secteur et créneau">
-            <div className="mb-6"><ZoneSelect zones={catalog?.zones ?? []} value={zoneId} onChange={setZoneId} /></div>
-            {card.durationMinutes ? <SlotPicker mode={card.modeKey} durationMinutes={card.durationMinutes} apercu={apercu} value={startsAt} onChange={setStartsAt} refreshKey={refreshKey} />
+            <div className="mb-6"><ZoneSelect zones={catalog?.zones ?? []} value={zoneId} onChange={(z) => { setZoneId(z); setStartsAt(null); setGrouped(false); }} /></div>
+            {!zoneId ? <p className="text-muted-foreground">Choisis d’abord le secteur.</p> : card.durationMinutes ? <SlotPicker mode={card.modeKey} durationMinutes={card.durationMinutes} apercu={apercu} value={startsAt} onChange={(v, g) => { setStartsAt(v); setGrouped(!!g); }} refreshKey={refreshKey} zoneId={zoneId}
+              groupedLabel={(catalog?.groupTravelFree ?? true) && (zone?.supplementCents ?? 0) > 0 ? "Déplacement offert" : undefined} />
               : <p className="text-muted-foreground">Cette carte se réserve avec moi directement : écris-moi sur WhatsApp.</p>}
           </Step>
           <Step n={3} title="Tes coordonnées">

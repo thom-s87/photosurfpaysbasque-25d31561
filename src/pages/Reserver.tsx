@@ -26,6 +26,7 @@ export default function Reserver() {
   const [zoneId, setZoneId] = useState<string | null>(null);
   const [clubCode, setClubCode] = useState("");
   const [startsAt, setStartsAt] = useState<string | null>(null);
+  const [grouped, setGrouped] = useState(false);
   const [customer, setCustomer] = useState<Customer>(emptyCustomer);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +46,8 @@ export default function Reserver() {
   const zone = (catalog?.zones ?? []).find((z) => z.id === zoneId) ?? null;
   const club = catalog?.club;
   const withClub = !!club?.enabled && clubCode.trim().length > 0;
-  const q = offer && zone ? quote(offer, { travelCents: zone.supplementCents, clubPercent: withClub ? club?.discountPercent : 0 }) : null;
+  const travelFree = grouped && (catalog?.groupTravelFree ?? true);
+  const q = offer && zone ? quote(offer, { travelCents: travelFree ? 0 : zone.supplementCents, clubPercent: withClub ? club?.discountPercent : 0 }) : null;
 
   if (!catalog) return <BookingShell kicker="Réservation" title="Réserver une session"><p className="flex items-center gap-2 text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Chargement…</p></BookingShell>;
   if (!catalog.open || offers.length === 0) {
@@ -67,7 +69,7 @@ export default function Reserver() {
     if (r.ok) { window.location.assign(r.url); return; }
     setBusy(false); setError(r.message);
     if (r.code === "CLUB_CODE_INVALID") setClubCode("");
-    if (r.code === "SLOT_TAKEN" || r.code === "SLOT_BLOCKED" || r.code === "SLOT_NOT_OFFERED") { setStartsAt(null); setRefreshKey((k) => k + 1); }
+    if (r.code === "SLOT_TAKEN" || r.code === "SLOT_BLOCKED" || r.code === "SLOT_NOT_OFFERED" || r.code === "ZONE_PERIOD_TAKEN") { setStartsAt(null); setRefreshKey((k) => k + 1); }
   };
 
   return (
@@ -110,7 +112,7 @@ export default function Reserver() {
                 return { value: m, title: `${MODE_LABEL[m]}${o?.priceCents != null ? ` · ${euros(o.priceCents)}` : ""}`, hint: m === "plage" ? "Au téléobjectif depuis le sable." : "Au caisson, à côté de toi. Selon les conditions de mer.", disabled: !o };
               })} />
             <p className="rounded-xl bg-muted px-4 py-3 text-sm"><b>{PACK_LABEL}</b> · galerie privée sous 48 à 72 h.</p>
-            <ZoneSelect zones={catalog.zones} value={zoneId} onChange={setZoneId} />
+            <ZoneSelect zones={catalog.zones} value={zoneId} onChange={(z) => { setZoneId(z); setStartsAt(null); setGrouped(false); }} />
             {club?.enabled && (
               <div>
                 <Label htmlFor="club-code">Adhérent {club.name} ? Code adhérent (−{club.discountPercent} % sur la séance)</Label>
@@ -127,7 +129,7 @@ export default function Reserver() {
             <SummaryRow label="Durée" value={durationLabel(q.durationMinutes)} />
             <SummaryRow label="Pack complet photos + vidéo" value={euros(q.sessionCents)} />
             {q.clubDiscountCents > 0 && <SummaryRow label={`Remise ${club?.name ?? "club"}`} value={`−${euros(q.clubDiscountCents)}`} />}
-            <SummaryRow label="Déplacement" value={q.travelCents > 0 ? euros(q.travelCents) : "inclus"} />
+            <SummaryRow label="Déplacement" value={q.travelCents > 0 ? euros(q.travelCents) : travelFree && (zone?.supplementCents ?? 0) > 0 ? "offert (déjà dans ton secteur ce jour-là)" : "inclus"} />
             <SummaryRow label="Prix total" value={euros(q.priceCents)} />
             {q.full ? <SummaryRow label="À payer maintenant (en entier)" value={euros(q.depositCents)} strong /> : (
               <>
@@ -141,7 +143,8 @@ export default function Reserver() {
 
       <Step n={3} title="Créneau">
         {offer && mode && zoneId ? (
-          <SlotPicker mode={mode} durationMinutes={offer.durationMinutes ?? 60} apercu={apercu} value={startsAt} onChange={setStartsAt} refreshKey={refreshKey} />
+          <SlotPicker mode={mode} durationMinutes={offer.durationMinutes ?? 60} apercu={apercu} value={startsAt} onChange={(v, g) => { setStartsAt(v); setGrouped(!!g); }} refreshKey={refreshKey} zoneId={zoneId}
+            groupedLabel={catalog.groupTravelFree && (zone?.supplementCents ?? 0) > 0 ? "Déplacement offert" : undefined} />
         ) : <p className="text-muted-foreground">Choisis d’abord ta séance, la prise de vue et le secteur.</p>}
       </Step>
 

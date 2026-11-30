@@ -11,6 +11,7 @@ const MESSAGES: Record<string, string> = {
   CODE_ALREADY_USED: "Ce code a déjà été utilisé pour une séance.",
   CODE_EXPIRED: "Ce code a expiré.",
   SESSION_AFTER_EXPIRY: "La séance doit avoir lieu avant la date d’expiration de la carte. Choisis une date plus proche.",
+  ZONE_PERIOD_TAKEN: "Ce jour-là, je suis déjà en séance dans un autre secteur. Choisis une autre date.",
   ZONE_UNAVAILABLE: "Choisis le secteur de ta séance dans la liste.",
   CLUB_CODE_INVALID: "Ce code adhérent n’est pas reconnu. Vérifie-le auprès du club ou laisse le champ vide.",
   BOOKING_DISABLED: "La réservation en ligne n’est pas encore ouverte. Écris-moi sur WhatsApp.",

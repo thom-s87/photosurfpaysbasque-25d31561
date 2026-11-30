@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@700;800;900&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=DM+Mono:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bebas+Neue&family=Barlow+Condensed:wght@700;800;900&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=DM+Mono:wght@400;500&display=swap");
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
@@ -70,7 +70,7 @@
 
   /* Fonts */
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bebas Neue", "Impact", sans-serif;
+  --font-display: "Alfa Slab One", "Rockwell", Georgia, serif;
   --font-mono: "DM Mono", ui-monospace, monospace;
 }
 
@@ -528,3 +528,24 @@ a[role="button"]:active,
   .gift-card-print, .gift-card-print * { visibility: visible; }
   .gift-card-print { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; }
 }
+
+
+/*
+ * New art direction, lettering only: titles use the slab typeface of the
+ * reworked logo, with a black outline and a short offset extrusion.
+ * Alfa Slab One is much wider than the previous condensed font, so title
+ * sizes are scaled down inside .font-display.
+ */
+.font-display {
+  --text-xl: 1.05rem; --text-2xl: 1.3rem; --text-3xl: 1.55rem; --text-4xl: 1.85rem;
+  --text-5xl: 2.25rem; --text-6xl: 2.7rem; --text-7xl: 3.2rem; --text-8xl: 4rem; --text-9xl: 5rem;
+  letter-spacing: 0.01em !important;
+  line-height: 1.08;
+}
+.font-display:not([class*="text-gradient"]):not(.da-plain) {
+  -webkit-text-stroke: 0.05em #111010;
+  paint-order: stroke fill;
+  text-shadow: 0.055em 0.055em 0 #111010;
+}
+/* Titles on light backgrounds take the logo pink. */
+.font-display.text-foreground { color: #e0106f; }

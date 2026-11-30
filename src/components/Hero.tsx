@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import logoImg from "@/assets/logo-photosurfpaysbasque.png";
 import { BookingButtons } from "@/components/booking/BookingButtons";
 import { useOnlineBooking } from "@/lib/booking/launch";
 import { DELIVERY_DELAY } from "@/lib/booking/terms";
@@ -51,11 +52,10 @@ export const Hero = () => {
           {/* Retro top accent — thin sunset stripe */}
           <div className="w-16 min-[375px]:w-20 h-[3px] bg-gradient-sunset mb-6 min-[375px]:mb-8" />
           
-          <h1 aria-label="PHOTO SURF PAYS BASQUE — Photographe Océan à Anglet" className="font-display text-[3.2rem] min-[375px]:text-6xl md:text-9xl lg:text-[10rem] leading-[0.85] mb-4 min-[375px]:mb-6 tracking-wider">
+          <h1 className="mb-5 min-[375px]:mb-7">
             <span className="sr-only">PHOTO SURF PAYS BASQUE — Photographe Océan à Anglet</span>
-            <span aria-hidden="true" className="text-primary-foreground block animate-title-line animate-title-line-1">PHOTO</span>
-            <span aria-hidden="true" className="text-primary-foreground block animate-title-line animate-title-line-2">SURF</span>
-            <span aria-hidden="true" className="text-gradient-sunset block animate-title-line animate-title-line-3">PAYS BASQUE</span>
+            <img src={logoImg} alt="" aria-hidden="true" width={1200} height={275} className="w-full max-w-[560px] md:max-w-[760px] h-auto animate-title-line animate-title-line-1" />
+            <span aria-hidden="true" className="mt-4 inline-block rounded-sm border-2 border-night bg-golden px-4 py-1.5 font-mono text-xs font-medium uppercase tracking-widest text-night min-[375px]:text-sm">De la plage à la vague · côte basque &amp; sud Landes</span>
           </h1>
 
 

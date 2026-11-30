@@ -4,7 +4,7 @@ import { POLES } from "@/lib/poles";
 import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";
 import { useOnlineBooking } from "@/lib/booking/launch";
-import logoImg from "@/assets/logo-photosurf.png";
+import logoImg from "@/assets/logo-photosurfpaysbasque.png";
 import { PHONE_TEL, PHONE_DISPLAY } from "@/lib/contact";
 
 const WHATSAPP_URL = "https://wa.me/33695349187?text=Bonjour%20Thom%20%F0%9F%8C%8A%20Je%20souhaite%20r%C3%A9server%20une%20session%20photo%20surf%20au%20Pays%20Basque.%20Voici%20mes%20disponibilit%C3%A9s%20%3A%20...";
@@ -24,7 +24,7 @@ export const Header = () => {
       <div className="container mx-auto px-4 py-1.5 md:py-2">
         <div className="flex justify-between items-center">
           <a href="/" className="flex items-center">
-            <img src={logoImg} alt="PhotoSurf Pays Basque" className="h-10 min-[375px]:h-11 md:h-16 w-auto" />
+            <img src={logoImg} alt="PhotoSurf Pays Basque" className="h-9 min-[375px]:h-10 md:h-12 w-auto" />
           </a>
           
           <nav className="hidden md:flex items-center gap-5 lg:gap-7">

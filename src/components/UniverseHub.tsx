@@ -6,6 +6,7 @@ import { MobileFixedCTA } from "@/components/MobileFixedCTA";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { PlaceholderCard } from "@/components/PlaceholderCard";
 import { Button } from "@/components/ui/button";
+import type * as React from "react";
 
 export interface HubCard {
   title: string;
@@ -13,6 +14,8 @@ export interface HubCard {
   image?: string;
   alt?: string;
   to: string;
+  /** External link (e.g. WhatsApp) for an offer without its own page. */
+  href?: string;
   cta: string;
   placeholder?: boolean;
 }
@@ -26,6 +29,11 @@ interface UniverseHubProps {
   cards: HubCard[];
   whatsapp: string;
   backLabel?: string;
+}
+
+function CardLink({ c, className, children, ...rest }: { c: HubCard; className: string; children: React.ReactNode; "aria-label"?: string }) {
+  if (c.href) return <a href={c.href} target="_blank" rel="noopener noreferrer" className={className} {...rest}>{children}</a>;
+  return <Link to={c.to} className={className} {...rest}>{children}</Link>;
 }
 
 export const UniverseHub = ({
@@ -82,7 +90,7 @@ export const UniverseHub = ({
                       <PlaceholderCard whatsapp={whatsapp} />
                     </div>
                   ) : (
-                    <Link to={c.to} className="absolute inset-0 z-[1]" aria-label={c.title}>
+                    <CardLink c={c} className="absolute inset-0 z-[1]" aria-label={c.title}>
                       <img
                         src={c.image}
                         alt={c.alt}
@@ -91,7 +99,7 @@ export const UniverseHub = ({
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-night/90 via-night/30 to-transparent" />
                       <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-sunset opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                    </Link>
+                    </CardLink>
                   )}
                   <div className="absolute bottom-0 left-0 right-0 p-6 z-[2] pointer-events-none">
                     <h2 className="font-display text-2xl min-[375px]:text-3xl text-primary-foreground mb-2 tracking-wider">
@@ -100,13 +108,13 @@ export const UniverseHub = ({
                     <p className="text-primary-foreground/70 text-sm leading-relaxed mb-4">
                       {c.desc}
                     </p>
-                    <Link
-                      to={c.to}
+                    <CardLink
+                      c={c}
                       className="pointer-events-auto inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-sunset text-foreground text-xs font-semibold tracking-widest uppercase shadow-lg hover:opacity-90 transition-opacity whitespace-normal"
                     >
                       <Camera className="w-4 h-4" />
                       {c.cta}
-                    </Link>
+                    </CardLink>
                   </div>
                 </div>
               ))}

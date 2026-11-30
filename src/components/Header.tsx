@@ -1,4 +1,6 @@
-import { Instagram, Phone } from "lucide-react";
+import { useState } from "react";
+import { Instagram, Menu, Phone, X } from "lucide-react";
+import { POLES } from "@/lib/poles";
 import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";
 import { useOnlineBooking } from "@/lib/booking/launch";
@@ -16,6 +18,7 @@ const WhatsAppIcon = ({ className }: { className?: string }) => (
 
 export const Header = () => {
   const online = useOnlineBooking();
+  const [open, setOpen] = useState(false);
   return (
     <header className="fixed top-[30px] w-full bg-night/85 backdrop-blur-md z-50 border-b border-primary-foreground/10">
       <div className="container mx-auto px-4 py-1.5 md:py-2">
@@ -25,11 +28,11 @@ export const Header = () => {
           </a>
           
           <nav className="hidden md:flex items-center gap-5 lg:gap-7">
-            <a href="/#univers" className="text-primary-foreground/70 hover:text-primary-foreground transition-colors text-[11px] lg:text-xs leading-none tracking-[0.18em] uppercase font-medium">Univers</a>
-            <a href="/#galerie" className="text-primary-foreground/70 hover:text-primary-foreground transition-colors text-[11px] lg:text-xs leading-none tracking-[0.18em] uppercase font-medium">Galerie</a>
-            <a href="/#session-libre" className="text-primary-foreground/70 hover:text-primary-foreground transition-colors text-[11px] lg:text-xs leading-none tracking-[0.18em] uppercase font-medium">Session libre</a>
+            {POLES.map((p) => (
+              <Link key={p.key} to={p.to} className="text-primary-foreground/70 hover:text-primary-foreground transition-colors text-[11px] lg:text-xs leading-none tracking-[0.18em] uppercase font-medium">{p.title.charAt(0) + p.title.slice(1).toLowerCase()}</Link>
+            ))}
             <a href="/#tarifs" className="text-primary-foreground/70 hover:text-primary-foreground transition-colors text-[11px] lg:text-xs leading-none tracking-[0.18em] uppercase font-medium">Tarifs</a>
-            <a href="/#anglet" className="text-primary-foreground/70 hover:text-primary-foreground transition-colors text-[11px] lg:text-xs leading-none tracking-[0.18em] uppercase font-medium">Anglet</a>
+            <a href="/#session-libre" className="text-primary-foreground/70 hover:text-primary-foreground transition-colors text-[11px] lg:text-xs leading-none tracking-[0.18em] uppercase font-medium">Session libre</a>
             
             
             <div className="flex items-center gap-3 ml-3">
@@ -59,17 +62,48 @@ export const Header = () => {
             <a href={PHONE_TEL} aria-label={`Appeler Thom au ${PHONE_DISPLAY}`} className="flex items-center justify-center w-9 h-9 rounded-full bg-primary-foreground/10 text-primary-foreground">
               <Phone className="w-4 h-4" />
             </a>
-            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram PhotoSurfPaysBasque" className="text-primary-foreground/50 hover:text-primary-foreground transition-colors">
-              <Instagram className="w-5 h-5" />
-            </a>
-            <Button size="sm" className="bg-gradient-sunset text-foreground rounded-full hover:opacity-90 animate-pulse-wave-yellow booking-hover" asChild>
-              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" aria-label="Réserver sur WhatsApp">
+            <Button size="sm" className="bg-gradient-sunset text-foreground rounded-full hover:opacity-90 booking-hover" asChild>
+              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" aria-label="Écrire sur WhatsApp">
                 <WhatsAppIcon className="w-4 h-4" />
               </a>
             </Button>
+            <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="menu-mobile" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
+              className="flex items-center justify-center w-10 h-10 rounded-full bg-primary-foreground/10 text-primary-foreground">
+              {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
           </div>
         </div>
       </div>
+      {open && (
+        <nav id="menu-mobile" aria-label="Menu" className="md:hidden max-h-[calc(100vh-90px)] overflow-y-auto border-t border-primary-foreground/10 bg-night px-5 pb-6 pt-4 text-primary-foreground">
+          {POLES.map((p) => (
+            <div key={p.key} className="border-b border-primary-foreground/10 py-3">
+              <Link to={p.to} onClick={() => setOpen(false)} className="flex items-baseline justify-between font-display text-2xl tracking-wider">
+                {p.title}<span className="font-sans text-xs font-normal tracking-normal text-primary-foreground/60">{p.tagline}</span>
+              </Link>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {p.items.map((it) => it.to ? (
+                  <Link key={it.label} to={it.to} onClick={() => setOpen(false)} className="rounded-full border border-primary-foreground/25 px-3 py-1.5 text-sm">{it.label}</Link>
+                ) : (
+                  <a key={it.label} href={it.href} target="_blank" rel="noopener noreferrer" className="rounded-full border border-primary-foreground/25 px-3 py-1.5 text-sm">{it.label}</a>
+                ))}
+              </div>
+            </div>
+          ))}
+          <div className="grid gap-1 py-3 text-base">
+            <a href="/#prises-de-vue" onClick={() => setOpen(false)} className="py-2">Depuis la plage ou dans l’eau</a>
+            <a href="/#tarifs" onClick={() => setOpen(false)} className="py-2">Tarifs</a>
+            <Link to="/carte-cadeau-surf-pays-basque" onClick={() => setOpen(false)} className="py-2">Carte cadeau</Link>
+            <a href="/#session-libre" onClick={() => setOpen(false)} className="py-2">Session libre · retrouver mes photos</a>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 py-2"><Instagram className="w-4 h-4" /> Instagram</a>
+          </div>
+          {online.visible ? (
+            <Link to="/reserver" onClick={() => setOpen(false)} className="mt-2 flex min-h-12 items-center justify-center rounded-full bg-gradient-sunset font-semibold text-foreground">Réserver une session</Link>
+          ) : (
+            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="mt-2 flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-sunset font-semibold text-foreground"><WhatsAppIcon className="w-4 h-4" /> Réserver sur WhatsApp</a>
+          )}
+        </nav>
+      )}
     </header>
   );
 };

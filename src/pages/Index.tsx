@@ -3,7 +3,8 @@ import { TopBanner } from "@/components/TopBanner";
 import { TrustStrip } from "@/components/TrustStrip";
 import { Hero } from "@/components/Hero";
 import { Story } from "@/components/Story";
-import { Univers } from "@/components/Univers";
+import { ModesPriseDeVue } from "@/components/ModesPriseDeVue";
+import { Poles } from "@/components/Poles";
 import { UrgencyBanner } from "@/components/UrgencyBanner";
 import { SessionLibre } from "@/components/SessionLibre";
 import { Tarifs } from "@/components/Tarifs";
@@ -39,11 +40,13 @@ const Index = () => {
       <TopBanner />
       <Header />
       <main>
+        {/* 1. PhotoSurfPaysBasque  2. Les deux prises de vue  3. Les trois pôles */}
         <Hero />
+        <ModesPriseDeVue />
+        <Poles />
         <TrustStrip />
         <Story />
         <SectionCTA />
-        <Univers />
         <SurfEnClub />
         <UrgencyBanner />
         <SessionLibre />

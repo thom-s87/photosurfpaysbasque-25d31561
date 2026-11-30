@@ -4,6 +4,7 @@ import { BookingButtons } from "@/components/booking/BookingButtons";
 import { useOnlineBooking } from "@/lib/booking/launch";
 import { DELIVERY_DELAY } from "@/lib/booking/terms";
 import { useEffect, useState } from "react";
+import type * as React from "react";
 import { ChevronDown, MapPin } from "lucide-react";
 
 const WHATSAPP_URL = "https://wa.me/33695349187?text=Bonjour%20Thom%20%F0%9F%8C%8A%20Je%20souhaite%20r%C3%A9server%20une%20session%20photo%20surf%20au%20Pays%20Basque.%20Voici%20mes%20disponibilit%C3%A9s%20%3A%20...";
@@ -46,16 +47,22 @@ export const Hero = () => {
       <div className="absolute inset-0 bg-night/25" />
       <div className="absolute inset-0 vhs-lines" />
       
-      <div className="container mx-auto relative z-10 px-4 pb-40 pt-32 min-[375px]:pt-36 md:pb-32 md:pt-44">
-        <div className="max-w-4xl" style={{ opacity: Math.max(0.9, 1 - Math.max(0, scrollY - 600) / 2000), transform: `translateY(${scrollY * 0.02}px)` }}>
+      <div className="container mx-auto relative z-10 px-4 pb-40 pt-32 min-[375px]:pt-36 md:pb-52 md:pt-40">
+        <div className="mx-auto flex max-w-4xl flex-col items-center text-center" style={{ opacity: Math.max(0.9, 1 - Math.max(0, scrollY - 600) / 2000), transform: `translateY(${scrollY * 0.02}px)` }}>
           
-          {/* Retro top accent — thin sunset stripe */}
-          <div className="w-16 min-[375px]:w-20 h-[3px] bg-gradient-sunset mb-6 min-[375px]:mb-8" />
-          
-          <h1 className="mb-5 min-[375px]:mb-7">
+                    
+          <h1 className="mb-5 flex flex-col items-center min-[375px]:mb-7">
             <span className="sr-only">PHOTO SURF PAYS BASQUE — Photographe Océan à Anglet</span>
-            <img src={logoImg} alt="" aria-hidden="true" width={1200} height={275} className="w-full max-w-[560px] md:max-w-[760px] h-auto animate-title-line animate-title-line-1" />
-            <span aria-hidden="true" className="mt-4 inline-block rounded-sm border-2 border-night bg-golden px-4 py-1.5 font-mono text-xs font-medium uppercase tracking-widest text-night min-[375px]:text-sm">De la plage à la vague · côte basque &amp; sud Landes</span>
+            <span aria-hidden="true" className="logo-splash relative block w-full max-w-[560px] md:max-w-[760px]">
+              <span className="splash-ring" />
+              <span className="splash-ring splash-ring-2" />
+              <span className="splash-foam" />
+              {Array.from({ length: 20 }, (_, i) => (
+                <span key={i} className="splash-drop" style={{ "--a": `${i * 18 + (i % 2 ? 7 : -5)}deg`, "--d": `clamp(90px, ${18 + (i % 4) * 6}vw, ${170 + (i % 4) * 60}px)`, "--s": `${12 + (i % 4) * 6}px`, "--t": `${(i % 5) * 35}ms` } as React.CSSProperties} />
+              ))}
+              <img src={logoImg} alt="" width={1200} height={275} className="logo-splash-img relative z-10 h-auto w-full" />
+            </span>
+            <span aria-hidden="true" className="splash-ribbon mt-4 inline-block rounded-sm border-2 border-night bg-golden px-4 py-1.5 font-mono text-xs font-medium uppercase tracking-widest text-night min-[375px]:text-sm">De la plage à la vague · côte basque &amp; sud Landes</span>
           </h1>
 
 
@@ -67,14 +74,14 @@ export const Hero = () => {
             Capture tes meilleures vagues avec un photographe local spécialisé surf
           </p>
 
-          <div className="flex items-center gap-2 text-primary-foreground/50 text-sm mb-6 min-[375px]:mb-8 max-w-xl">
+          <div className="flex items-center justify-center gap-2 text-primary-foreground/50 text-sm mb-6 min-[375px]:mb-8 max-w-xl text-left md:text-center">
             <MapPin className="w-4 h-4 flex-shrink-0" />
             <span>Je shoote sur toute la côte d'Anglet, de la Petite Chambre d'Amour (VVF) jusqu'à La Barre, en passant par les Sables d'Or, Marinella, les Corsaires, la Madrague, les Dunes et les Cavaliers.</span>
           </div>
 
           <div className="max-w-xl">
             {online.visible ? (
-              <BookingButtons tone="dark" showRedeem={false} />
+              <BookingButtons tone="dark" showRedeem={false} className="items-center" />
             ) : (
             <Button
               size="lg"

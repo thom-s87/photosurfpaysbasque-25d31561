@@ -14,7 +14,7 @@ const onlineAnswers: Record<string, string> = {
   "Combien coûte une session photo surf à Anglet ?":
     "Chaque séance est un pack complet photos + vidéo, sans option. Le prix dépend de la séance et du mode de prise de vue (depuis la plage ou dans l’eau). Seul ajout possible : le déplacement, inclus à Anglet, Biarritz et Bayonne, de 5 € à 30 € ailleurs. Les adhérents de l’Anglet Surf Club ont −50 %. Tu vois le prix total avant de payer.",
   "Comment réserver une session ?":
-    "En ligne : choisis ta séance, plage ou eau, ton secteur et un créneau libre dans le calendrier. Tu paies un acompte de 30 % et le solde le jour de la séance ; les séances de groupe se règlent en entier à la réservation. Tu reçois la confirmation par e-mail dès que le paiement est validé. Pour une question ou une demande sur mesure, écris-moi sur WhatsApp au 06 95 34 91 87.",
+    "En ligne : choisis ta séance, plage ou eau, ton secteur et un créneau libre dans le calendrier. Sport : tu paies un acompte de 30 % ; famille et groupes : tu règles en entier. Tu reçois la confirmation par e-mail dès que le paiement est validé. Pour une question ou une demande sur mesure, écris-moi sur WhatsApp au 06 95 34 91 87.",
   "Sous combien de temps je reçois mes photos ?":
     `Ta galerie privée arrive sous ${DELIVERY_DELAY} après la séance. Pour les urgences (cadeau, départ, concours…), un traitement express est possible sur demande.`,
   "Et si les conditions ne sont pas bonnes ?":

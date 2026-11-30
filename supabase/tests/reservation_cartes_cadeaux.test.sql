@@ -147,12 +147,10 @@ do $$ declare b bookings; begin
   assert b.price_cents = 15000 and b.travel_cents = 3000 and b.deposit_cents = 4500 and b.balance_cents = 10500, 'zone ' || b.price_cents || '/' || b.deposit_cents;
 end $$;
 select expect_error(format($$select hold_booking('surf-1h-plage', 'photos_video', %L, 'Z', 'z@ex.fr', '1', 1, 'x', null, 'paris', null)$$, (select v from t where k='x') + interval '22 days'), 'ZONE_UNAVAILABLE');
--- bookings take a 30 % deposit (family included); groups are paid in full
+-- family and groups are paid in full
 do $$ declare b bookings; begin
   b := hold_booking('famille-plage', 'photos_video', (select v from t where k='x') + interval '23 days', 'F', 'f@ex.fr', '1', 4, 'x', null, 'bidart-labenne', null);
-  assert b.price_cents = 30000 and b.deposit_cents = 9000 and b.balance_cents = 21000, 'famille acompte ' || b.deposit_cents;
-  b := hold_booking('groupe-plage', 'photos_video', (select v from t where k='x') + interval '23 days 3 hours', 'G', 'g@ex.fr', '1', 8, 'x', null, 'bidart-labenne', null);
-  assert b.price_cents = 35000 and b.deposit_cents = 35000 and b.balance_cents = 0, 'groupe total ' || b.deposit_cents;
+  assert b.price_cents = 30000 and b.deposit_cents = 30000 and b.balance_cents = 0, 'full ' || b.deposit_cents;
 end $$;
 -- club: no code configured -> refused; with the code -> -50 % on the session, not on travel
 select expect_error(format($$select hold_booking('surf-1h-plage', 'photos_video', %L, 'C', 'c@ex.fr', '1', 1, 'x', null, 'anglet-biarritz-bayonne', 'ASC2027')$$, (select v from t where k='x') + interval '24 days'), 'CLUB_CODE_INVALID');

@@ -1,5 +1,3 @@
-import { useEffect } from "react";
-import { setSeo, buildLocalBusiness, buildBreadcrumbs } from "@/lib/seo";
 import { UniverseHub } from "@/components/UniverseHub";
 import { ClubPartenaire } from "@/components/ClubPartenaire";
 import heroImg from "@/assets/gallery/surfeuse-biarritz.jpg";
@@ -14,18 +12,6 @@ const WHATSAPP = "https://wa.me/33695349187?text=" + encodeURIComponent('Bonjour
 const wa = (t: string) => "https://wa.me/33695349187?text=" + encodeURIComponent(t);
 
 const SportifPaysBasque = () => {
-  useEffect(() => {
-    setSeo({
-      title: 'Photographe surf et sports d’eau au Pays Basque',
-      description: 'Photos et vidéos de surf, body surf, paddle, natation, longe-côte et apnée à Anglet, Biarritz et dans le sud des Landes, depuis la plage ou dans l’eau.',
-      path: "/sportif-pays-basque",
-      image: heroImg,
-      jsonLd: [
-        buildLocalBusiness({ name: 'PhotoSurfPaysBasque — Sportif', description: 'Photos et vidéos de surf, body surf, paddle, natation, longe-côte et apnée à Anglet, Biarritz et dans le sud des Landes, depuis la plage ou dans l’eau.', path: "/sportif-pays-basque", image: heroImg }),
-        buildBreadcrumbs([{ name: "Accueil", path: "/" }, { name: 'Sportif', path: "/sportif-pays-basque" }]),
-      ],
-    });
-  }, []);
   return (
     <UniverseHub
       eyebrow='Sportif · Surf et sports d’eau'

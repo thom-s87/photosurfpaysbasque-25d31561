@@ -18,7 +18,7 @@ export const Footer = () => {
       <div className="container mx-auto px-5 md:px-4">
         <div className="flex flex-col md:flex-row justify-between items-center gap-6 md:gap-8 mb-8 md:mb-12">
           <div>
-            <img src={logoImg} alt="PhotoSurf Pays Basque" className="h-12 w-auto" />
+            <img src={logoImg} alt="PhotoSurfPaysBasque" className="h-12 w-auto" />
             <p className="text-primary-foreground/50 text-sm mt-1 uppercase tracking-widest">Photographe & vidéaste spécialisé océan 🌊</p>
             <p className="text-primary-foreground/70 text-xs mt-1">Surf, sport et moments de vie à Anglet 📸</p>
           </div>

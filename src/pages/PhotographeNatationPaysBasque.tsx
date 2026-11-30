@@ -1,5 +1,3 @@
-import { useEffect } from "react";
-import { setSeo } from "@/lib/seo";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -50,36 +48,6 @@ const faqItems = [
 ];
 
 const PhotographeNatationPaysBasque = () => {
-  useEffect(() => {
-    setSeo({ title: 'Photographe natation Pays Basque | Piscine & océan', description: "Shooting photo natation pour nageurs, triathlètes et clubs au Pays Basque. Photos en piscine, en eau libre ou dans l'océan.", keywords: "photographe natation pays basque, photo sports aquatiques anglet, photographe open water basque, triathlon photo pays basque", path: '/photographe-natation-pays-basque' });
-  }, []);
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": ["LocalBusiness", "Photographer"],
-    name: "PhotoSurfPaysBasque – Photographe natation Pays Basque",
-    description: "Photographe spécialisé en natation et sports aquatiques au Pays Basque. Shootings en piscine privée ou en océan pour nageurs et triathlètes.",
-    url: "https://photosurfpaysbasque.fr/photographe-natation-pays-basque",
-    telephone: "+33695349187",
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Anglet",
-      postalCode: "64600",
-      addressRegion: "Nouvelle-Aquitaine",
-      addressCountry: "FR",
-    },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: 43.505,
-      longitude: -1.541,
-    },
-    areaServed: [
-      { "@type": "City", name: "Anglet" },
-      { "@type": "City", name: "Biarritz" },
-      { "@type": "City", name: "Bayonne" },
-    ],
-    priceRange: "€€",
-  };
 
   const faqJsonLd = {
     "@context": "https://schema.org",
@@ -96,7 +64,6 @@ const PhotographeNatationPaysBasque = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-accent via-background to-secondary pb-16 md:pb-0 overflow-x-hidden">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
 
       <Header />
@@ -109,7 +76,7 @@ const PhotographeNatationPaysBasque = () => {
               Photographe natation · Pays Basque
             </p>
             <h1 className="text-3xl min-[375px]:text-4xl md:text-6xl font-bold mb-6 md:mb-8 bg-gradient-to-r from-primary via-primary to-ring bg-clip-text text-transparent leading-tight font-bebas-neue tracking-wide">
-              Photographe natation Pays Basque — Open water, triathlon & entraînements 🏊‍♂️
+              Photographe natation Pays Basque — Open water, triathlon & entraînements
             </h1>
              <p className="text-base min-[375px]:text-lg md:text-2xl text-foreground/80 leading-relaxed max-w-3xl mx-auto mb-4 md:mb-6">
                Photographe natation à Anglet, je réalise des shootings en eau libre et en conditions réelles pour les nageurs et sportifs 🌊

@@ -23,18 +23,8 @@ import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { SectionCTA } from "@/components/SectionCTA";
 import { SurfEnClub } from "@/components/SurfEnClub";
 import { SessionLibrePopup } from "@/components/SessionLibrePopup";
-import { useEffect } from "react";
-import { setSeo } from "@/lib/seo";
 
 const Index = () => {
-  useEffect(() => {
-    setSeo({
-      title: "Photo Surf Pays Basque | Photographe océan à Anglet",
-      description: "Photos et vidéos dans l'océan à Anglet, Biarritz et sur la côte basque : surf, famille, grossesse, EVJF et sports aquatiques. Réservation rapide via WhatsApp.",
-      keywords: "photographe surf pays basque, photographe surf anglet, photo surf biarritz, photographe eau anglet, photographe plage pays basque",
-      path: "/",
-    });
-  }, []);
   return (
     <div className="min-h-screen bg-background pb-16 md:pb-0">
       <TopBanner />

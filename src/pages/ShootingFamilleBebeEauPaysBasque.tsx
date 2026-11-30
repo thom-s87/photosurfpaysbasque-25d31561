@@ -1,5 +1,3 @@
-import { useEffect } from "react";
-import { setSeo } from "@/lib/seo";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -49,27 +47,6 @@ const faqItems = [
 ];
 
 const ShootingFamilleBebeEauPaysBasque = () => {
-  useEffect(() => {
-    setSeo({ title: "Shooting Famille & Bébé à l'eau | Pays Basque", description: "Photos de famille et bébé à l'eau au Pays Basque. Souvenirs inoubliables sur la plage d'Anglet ou Biarritz. Shooting dès 90€. Réserve par WhatsApp.", keywords: "shooting famille plage pays basque, photographe bébé eau anglet, photo famille biarritz, shooting enfants plage basque", path: '/shooting-famille-bebe-eau-pays-basque' });
-  }, []);
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": ["LocalBusiness", "Photographer"],
-    name: "PhotoSurfPaysBasque – Shooting famille & bébé à l'eau",
-    description: "Photographe spécialisé en shooting famille et bébé dans l'eau au Pays Basque. Séances naturelles à Anglet, Biarritz et sur la côte basque.",
-    url: "https://photosurfpaysbasque.fr/shooting-famille-bebe-eau-pays-basque",
-    telephone: "+33695349187",
-    address: { "@type": "PostalAddress", addressLocality: "Anglet", postalCode: "64600", addressRegion: "Nouvelle-Aquitaine", addressCountry: "FR" },
-    geo: { "@type": "GeoCoordinates", latitude: 43.505, longitude: -1.541 },
-    areaServed: [
-      { "@type": "City", name: "Anglet" },
-      { "@type": "City", name: "Biarritz" },
-      { "@type": "City", name: "Bidart" },
-      { "@type": "City", name: "Guéthary" },
-    ],
-    priceRange: "€€",
-  };
 
   const faqJsonLd = {
     "@context": "https://schema.org",
@@ -83,7 +60,6 @@ const ShootingFamilleBebeEauPaysBasque = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-accent via-background to-secondary pb-16 md:pb-0 overflow-x-hidden">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
 
       <Header />
@@ -97,7 +73,7 @@ const ShootingFamilleBebeEauPaysBasque = () => {
                 Shooting famille & bébé · Pays Basque
               </p>
               <h1 className="text-3xl min-[375px]:text-4xl md:text-6xl font-bold mb-6 md:mb-8 bg-gradient-to-r from-primary via-hot-pink to-primary bg-clip-text text-transparent leading-tight font-bebas-neue tracking-wide">
-                Shooting Famille & Bébé à l'eau au Pays Basque 👶🌊
+                Shooting Famille & Bébé à l'eau au Pays Basque
               </h1>
               <p className="text-base min-[375px]:text-lg md:text-xl text-foreground/80 leading-relaxed mb-4 md:mb-6">
                 Photographe famille à Anglet, je propose des séances photo naturelles à la plage, idéales pour capturer des moments simples et authentiques en bord d'océan 🌊

@@ -1,5 +1,3 @@
-import { useEffect } from "react";
-import { setSeo } from "@/lib/seo";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -66,44 +64,6 @@ const faqItems = [
 ];
 
 const PhotographeSurfAnglet = () => {
-  useEffect(() => {
-    setSeo({ title: "Photographe Surf Anglet | Shooting photo dans l'eau", description: "Shooting photo surf à Anglet, dans l'eau ou depuis la plage. Sessions au VVF, Cavaliers, La Barre, Sables d'Or et Biarritz selon les conditions.", keywords: "photographe surf anglet, photo surf anglet, photographe anglet, chambre d'amour surf photo, session surf anglet", path: '/photographe-surf-anglet' });
-  }, []);
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": ["LocalBusiness", "Photographer"],
-    name: "PhotoSurfPaysBasque – Thom, photographe surf",
-    description: "Photographe surf professionnel à Anglet. Photos et vidéos dans l'eau sur les spots de la Petite Chambre d'Amour, Les Cavaliers et La Barre au Pays Basque.",
-    url: "https://photosurfpaysbasque.fr/photographe-surf-anglet",
-    telephone: "+33695349187",
-    image: "https://photosurfpaysbasque.fr/og-image.jpg",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "Plage de la Petite Chambre d'Amour",
-      addressLocality: "Anglet",
-      postalCode: "64600",
-      addressRegion: "Nouvelle-Aquitaine",
-      addressCountry: "FR",
-    },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: 43.505,
-      longitude: -1.541,
-    },
-    areaServed: [
-      { "@type": "City", name: "Anglet" },
-      { "@type": "City", name: "Biarritz" },
-      { "@type": "City", name: "Bayonne" },
-    ],
-    priceRange: "€€",
-    openingHoursSpecification: {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-      opens: "07:00",
-      closes: "21:00",
-    },
-  };
 
   const faqJsonLd = {
     "@context": "https://schema.org",
@@ -120,7 +80,6 @@ const PhotographeSurfAnglet = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-accent via-background to-secondary pb-16 md:pb-0 overflow-x-hidden">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
 
       <Header />
@@ -133,7 +92,7 @@ const PhotographeSurfAnglet = () => {
               Photographe surf · Anglet, Pays Basque
             </p>
             <h1 className="text-3xl min-[375px]:text-4xl md:text-6xl font-bold mb-6 md:mb-8 bg-gradient-to-r from-primary via-primary to-ring bg-clip-text text-transparent leading-tight font-bebas-neue tracking-wide">
-              Photographe surf Anglet — Sessions photo à l'eau 🌊
+              Photographe surf Anglet — Sessions photo à l'eau
             </h1>
              <p className="text-base min-[375px]:text-lg md:text-2xl text-foreground/80 leading-relaxed max-w-3xl mx-auto mb-4 md:mb-6">
                Photographe surf à Anglet, je réalise des shootings directement dans les vagues sur toute la côte, de la Petite Chambre d'Amour (VVF) jusqu'à La Barre 🌊

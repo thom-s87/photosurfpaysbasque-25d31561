@@ -4,8 +4,8 @@ import CarteCadeauConfirmee from "@/pages/CarteCadeauConfirmee";
 export const Route = createFileRoute("/carte-cadeau-confirmee")({
   head: () => ({
     meta: [
-      { title: "Ta carte cadeau | PhotoSurf Pays Basque" },
-      { name: "description", content: "Ta carte cadeau PhotoSurf Pays Basque." },
+      { title: "Ta carte cadeau | PhotoSurfPaysBasque" },
+      { name: "description", content: "Ta carte cadeau PhotoSurfPaysBasque." },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

@@ -357,9 +357,9 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const WHATSAPP = "https://wa.me/33695349187";
 const shell = (title: string, body: string) => `<!doctype html><html lang="fr"><body style="margin:0;background:#f6efe0;font-family:Arial,Helvetica,sans-serif;color:#111">
 <div style="max-width:600px;margin:0 auto;padding:24px">
-<p style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#e0106f;font-weight:bold;margin:0 0 8px">PhotoSurf Pays Basque</p>
+<p style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#e0106f;font-weight:bold;margin:0 0 8px">PhotoSurfPaysBasque</p>
 <h1 style="font-size:26px;margin:0 0 18px">${title}</h1>${body}
-<p style="font-size:14px;margin-top:28px">Une question ? Écris-moi sur <a href="${WHATSAPP}" style="color:#e0106f">WhatsApp</a> ou au 06 95 34 91 87.<br>Thom · PhotoSurf Pays Basque, Anglet</p>
+<p style="font-size:14px;margin-top:28px">Une question ? Écris-moi sur <a href="${WHATSAPP}" style="color:#e0106f">WhatsApp</a> ou au 06 95 34 91 87.<br>Thom · PhotoSurfPaysBasque, Anglet</p>
 </div></body></html>`;
 
 const row = (k: string, v: string) => `<tr><td style="padding:6px 12px 6px 0;color:#555;vertical-align:top">${k}</td><td style="padding:6px 0;font-weight:bold">${v}</td></tr>`;
@@ -393,7 +393,7 @@ ${payment}
 
 export function giftCardHtml(v: ReturnType<typeof giftCardView>) {
   return `<div style="border:4px solid #111;border-radius:14px;background:#fff;padding:22px;margin:8px 0 18px">
-<p style="margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#e0106f;font-weight:bold">Carte cadeau · PhotoSurf Pays Basque</p>
+<p style="margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#e0106f;font-weight:bold">Carte cadeau · PhotoSurfPaysBasque</p>
 <p style="font-size:24px;font-weight:bold;margin:10px 0 4px">Pour ${esc(v.recipient)}</p>
 <p style="margin:0 0 14px;font-size:16px">${esc(v.prestation)}</p>
 <table style="border-collapse:collapse;font-size:15px">
@@ -452,7 +452,7 @@ export async function sendGiftCardOnce(cardId: string, origin: string) {
     const printUrl = s?.stripe_session_id ? `${origin}/carte-cadeau-confirmee?session_id=${encodeURIComponent(s.stripe_session_id)}` : origin;
     await sendEmail({
       to: claimed.buyer_email,
-      subject: `Carte cadeau pour ${claimed.recipient_first_name} · PhotoSurf Pays Basque`,
+      subject: `Carte cadeau pour ${claimed.recipient_first_name} · PhotoSurfPaysBasque`,
       html: giftCardEmail(v, printUrl),
       ...(env("OWNER_EMAIL") ? { bcc: env("OWNER_EMAIL"), replyTo: env("OWNER_EMAIL") } : {}),
     });

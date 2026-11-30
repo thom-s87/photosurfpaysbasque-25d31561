@@ -1,6 +1,4 @@
-import { useEffect } from "react";
 import { ONLINE_BOOKING_LIVE } from "@/lib/booking/launch";
-import { setSeo } from "@/lib/seo";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -52,32 +50,6 @@ const faqItems = [
 ];
 
 const PhotographeBodySurfPaysBasque = () => {
-  useEffect(() => {
-    setSeo({ title: "Photographe Body Surf Pays Basque | Photos à l'eau", description: ONLINE_BOOKING_LIVE ? "Spécialiste de la photo body surf au Pays Basque. Immortalise tes rides sans planche dans l'océan basque, à Anglet et Biarritz. Réservation en ligne." : "Spécialiste de la photo body surf au Pays Basque. Immortalise tes rides sans planche dans l'océan basque. Sessions dès 45€ à Anglet et Biarritz.", keywords: "photographe body surf pays basque, photo bodysurf anglet, body surf biarritz, bodysurf photography basque country", path: '/photographe-body-surf-pays-basque' });
-  }, []);
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": ["LocalBusiness", "Photographer"],
-    name: "PhotoSurfPaysBasque – Photographe body surf Pays Basque",
-    description: "Photographe spécialisé en body surf au Pays Basque. Photos immersives dans l'eau à Anglet, La Barre, Les Cavaliers et Biarritz.",
-    url: "https://photosurfpaysbasque.fr/photographe-body-surf-pays-basque",
-    telephone: "+33695349187",
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Anglet",
-      postalCode: "64600",
-      addressRegion: "Nouvelle-Aquitaine",
-      addressCountry: "FR",
-    },
-    geo: { "@type": "GeoCoordinates", latitude: 43.505, longitude: -1.541 },
-    areaServed: [
-      { "@type": "City", name: "Anglet" },
-      { "@type": "City", name: "Biarritz" },
-      { "@type": "City", name: "Bidart" },
-    ],
-    priceRange: "€€",
-  };
 
   const faqJsonLd = {
     "@context": "https://schema.org",
@@ -91,7 +63,6 @@ const PhotographeBodySurfPaysBasque = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-accent via-background to-secondary pb-16 md:pb-0 overflow-x-hidden">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
 
       <Header />
@@ -105,7 +76,7 @@ const PhotographeBodySurfPaysBasque = () => {
                 Photographe body surf · Anglet, Pays Basque
               </p>
               <h1 className="text-3xl min-[375px]:text-4xl md:text-6xl font-bold mb-6 md:mb-8 bg-gradient-to-r from-primary via-primary to-ring bg-clip-text text-transparent leading-tight font-bebas-neue tracking-wide">
-                Photographe body surf Pays Basque — Photos à l'eau 🌊
+                Photographe body surf Pays Basque — Photos à l'eau
               </h1>
               <p className="text-base min-[375px]:text-lg md:text-xl text-foreground/80 leading-relaxed mb-8 md:mb-10">
                 Le body surf, c'est le plaisir brut de la glisse, au plus près de l'eau et des sensations. Je shoote sur toute la côte d'Anglet, de la Petite Chambre d'Amour (VVF) jusqu'à La Barre, en passant par les Sables d'Or, Marinella, les Corsaires, la Madrague, les Dunes et les Cavaliers.

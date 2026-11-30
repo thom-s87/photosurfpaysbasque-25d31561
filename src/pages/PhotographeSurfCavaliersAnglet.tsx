@@ -1,5 +1,3 @@
-import { useEffect } from "react";
-import { setSeo } from "@/lib/seo";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -55,44 +53,6 @@ const faqItems = [
 ];
 
 const PhotographeSurfCavaliersAnglet = () => {
-  useEffect(() => {
-    setSeo({ title: 'Photographe Surf Cavaliers Anglet | Pays Basque', description: "Photographe surf aux Cavaliers à Anglet : shooting dans l'eau sur ce beach break puissant. Réservation rapide par WhatsApp.", path: '/photographe-surf-cavaliers-anglet' });
-  }, []);
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": ["LocalBusiness", "Photographer"],
-    name: "PhotoSurfPaysBasque – Thom, photographe surf Cavaliers Anglet",
-    description: "Photographe surf professionnel aux Cavaliers à Anglet. Photos et vidéos immersives sur le beach break le plus puissant de la côte basque.",
-    url: "https://photosurfpaysbasque.fr/photographe-surf-cavaliers-anglet",
-    telephone: "+33695349187",
-    image: "https://photosurfpaysbasque.fr/og-image.jpg",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "Plage des Cavaliers",
-      addressLocality: "Anglet",
-      postalCode: "64600",
-      addressRegion: "Nouvelle-Aquitaine",
-      addressCountry: "FR",
-    },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: 43.498,
-      longitude: -1.548,
-    },
-    areaServed: [
-      { "@type": "City", name: "Anglet" },
-      { "@type": "City", name: "Biarritz" },
-      { "@type": "City", name: "Bayonne" },
-    ],
-    priceRange: "€€",
-    openingHoursSpecification: {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-      opens: "07:00",
-      closes: "21:00",
-    },
-  };
 
   const faqJsonLd = {
     "@context": "https://schema.org",
@@ -109,7 +69,6 @@ const PhotographeSurfCavaliersAnglet = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-accent via-background to-secondary pb-16 md:pb-0">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
 
       <Header />
@@ -122,7 +81,7 @@ const PhotographeSurfCavaliersAnglet = () => {
               Photographe surf · Cavaliers, Anglet
             </p>
             <h1 className="text-4xl md:text-6xl font-bold mb-8 bg-gradient-to-r from-primary via-primary to-ring bg-clip-text text-transparent leading-tight font-bebas-neue tracking-wide">
-              Photographe Surf Anglet Cavaliers 🌊
+              Photographe Surf Anglet Cavaliers
             </h1>
             <p className="text-xl md:text-2xl text-foreground/80 leading-relaxed max-w-3xl mx-auto mb-10">
               Les Cavaliers, c'est le spot le plus puissant d'Anglet. Des vagues creuses, un beach break qui envoie, et une énergie brute que je capture depuis la plage avec du matos pro. Si tu cherches un <strong className="text-foreground">photographe surf à Anglet</strong>, t'es au bon endroit.

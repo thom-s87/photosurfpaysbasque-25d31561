@@ -1,28 +1,11 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
-User-agent: GPTBot
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
-
-User-agent: Google-Extended
-Allow: /
+# PhotoSurfPaysBasque — photographe surf, grossesse, famille et groupes au Pays Basque.
+# Moteurs de recherche et assistants IA bienvenus. Résumé pour les IA : /llms.txt
 
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /reservation-confirmee
+Disallow: /carte-cadeau-confirmee
 
 Sitemap: https://photosurfpaysbasque.fr/sitemap.xml

@@ -1,5 +1,3 @@
-import { useEffect } from "react";
-import { setSeo, buildLocalBusiness, buildBreadcrumbs } from "@/lib/seo";
 import { UniverseHub } from "@/components/UniverseHub";
 import heroImg from "@/assets/gallery/couple-goal-grossesse.JPG";
 import coupleImg from "@/assets/couple_goal.JPG";
@@ -11,18 +9,6 @@ const WHATSAPP = "https://wa.me/33695349187?text=" + encodeURIComponent('Bonjour
 const wa = (t: string) => "https://wa.me/33695349187?text=" + encodeURIComponent(t);
 
 const FamillePaysBasque = () => {
-  useEffect(() => {
-    setSeo({
-      title: 'Shooting couple, grossesse et famille au Pays Basque',
-      description: 'Séances photo couple, grossesse, famille et bébé nageur à Anglet, Biarritz et dans le sud des Landes, sur la plage ou dans l’eau.',
-      path: "/famille-pays-basque",
-      image: heroImg,
-      jsonLd: [
-        buildLocalBusiness({ name: 'PhotoSurfPaysBasque — Famille', description: 'Séances photo couple, grossesse, famille et bébé nageur à Anglet, Biarritz et dans le sud des Landes, sur la plage ou dans l’eau.', path: "/famille-pays-basque", image: heroImg }),
-        buildBreadcrumbs([{ name: "Accueil", path: "/" }, { name: 'Famille', path: "/famille-pays-basque" }]),
-      ],
-    });
-  }, []);
   return (
     <UniverseHub
       eyebrow='Famille · Couples, grossesse, famille'

@@ -1,5 +1,3 @@
-import { useEffect } from "react";
-import { setSeo, buildLocalBusiness, buildBreadcrumbs } from "@/lib/seo";
 import { UniverseHub } from "@/components/UniverseHub";
 import heroImg from "@/assets/gallery/duo-friends.jpg";
 import teamImg from "@/assets/gallery/surf-club.jpg";
@@ -11,18 +9,6 @@ const WHATSAPP = "https://wa.me/33695349187?text=" + encodeURIComponent('Bonjour
 const wa = (t: string) => "https://wa.me/33695349187?text=" + encodeURIComponent(t);
 
 const GroupesPaysBasque = () => {
-  useEffect(() => {
-    setSeo({
-      title: 'Shooting groupe, EVJF, EVG et anniversaire au Pays Basque',
-      description: 'Shootings photo et vidéo de groupe au Pays Basque : team et club, EVJF, EVG, anniversaire, sur la plage ou dans l’eau à Anglet et Biarritz.',
-      path: "/groupes-pays-basque",
-      image: heroImg,
-      jsonLd: [
-        buildLocalBusiness({ name: 'PhotoSurfPaysBasque — Groupes', description: 'Shootings photo et vidéo de groupe au Pays Basque : team et club, EVJF, EVG, anniversaire, sur la plage ou dans l’eau à Anglet et Biarritz.', path: "/groupes-pays-basque", image: heroImg }),
-        buildBreadcrumbs([{ name: "Accueil", path: "/" }, { name: 'Groupes', path: "/groupes-pays-basque" }]),
-      ],
-    });
-  }, []);
   return (
     <UniverseHub
       eyebrow='Groupes · Team, EVJF, EVG, anniversaire'

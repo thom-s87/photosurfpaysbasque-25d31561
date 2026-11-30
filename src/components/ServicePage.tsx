@@ -1,4 +1,5 @@
-import { useEffect, ReactNode } from "react";
+import { ReactNode } from "react";
+import { faqJsonLd } from "@/lib/site-pages";
 import { Link } from "@/lib/router-compat";
 import { Camera, Clock, MapPin, Heart, HelpCircle } from "lucide-react";
 import { Header } from "@/components/Header";
@@ -14,7 +15,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { setSeo, buildLocalBusiness, buildFaqPage, buildBreadcrumbs } from "@/lib/seo";
 
 const WhatsAppIcon = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor">
@@ -57,19 +57,6 @@ export const ServicePage = ({
   faqItems,
   breadcrumb,
 }: ServicePageProps) => {
-  useEffect(() => {
-    const schemas: object[] = [
-      buildLocalBusiness({
-        name: `PhotoSurfPaysBasque — ${(seo.title.split("|")[0] ?? seo.title).trim()}`,
-        description: seo.description,
-        path: seo.path,
-        image: heroImage,
-      }),
-    ];
-    if (faqItems && faqItems.length > 0) schemas.push(buildFaqPage(faqItems));
-    if (breadcrumb && breadcrumb.length > 0) schemas.push(buildBreadcrumbs(breadcrumb));
-    setSeo({ ...seo, image: heroImage, type: "article", jsonLd: schemas });
-  }, [seo, heroImage, faqItems, breadcrumb]);
 
 
   return (
@@ -192,6 +179,7 @@ export const ServicePage = ({
         {/* FAQ */}
         {faqItems && faqItems.length > 0 && (
           <section className="px-5 md:px-4 py-12 md:py-16">
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faqItems)) }} />
             <div className="container mx-auto max-w-3xl">
               <div className="text-center mb-8">
                 <HelpCircle className="w-10 h-10 text-hot-pink mx-auto mb-4" />

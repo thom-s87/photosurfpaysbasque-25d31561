@@ -1,5 +1,3 @@
-import { useEffect } from "react";
-import { setSeo, buildLocalBusiness, buildBreadcrumbs } from "@/lib/seo";
 import { UniverseHub } from "@/components/UniverseHub";
 import heroImg from "@/assets/natation-hero.jpg";
 import natationImg from "@/assets/natation-preparation.jpg";
@@ -8,27 +6,6 @@ import apneeImg from "@/assets/natation-hero.jpg";
 const WHATSAPP = "https://wa.me/33695349187?text=Bonjour%20Thom%20%F0%9F%8C%8A%20Je%20souhaite%20r%C3%A9server%20une%20s%C3%A9ance%20photo%20sports%20aquatiques%20au%20Pays%20Basque.";
 
 const SportsAquatiquesPaysBasque = () => {
-  useEffect(() => {
-    setSeo({
-      title: "Photographe sports aquatiques Pays Basque",
-      description: "Photos et vidéos pour clubs, athlètes et passionnés de sports aquatiques : natation, apnée, longe-côte, paddle et suivi sportif.",
-      keywords: "photographe natation pays basque, photographe longe-côte, photographe apnée anglet, sports aquatiques",
-      path: "/sports-aquatiques-pays-basque",
-      image: heroImg,
-      jsonLd: [
-        buildLocalBusiness({
-          name: "PhotoSurfPaysBasque — Sports aquatiques",
-          description: "Photographe natation, longe-côte et apnée au Pays Basque.",
-          path: "/sports-aquatiques-pays-basque",
-          image: heroImg,
-        }),
-        buildBreadcrumbs([
-          { name: "Accueil", path: "/" },
-          { name: "Sports aquatiques", path: "/sports-aquatiques-pays-basque" },
-        ]),
-      ],
-    });
-  }, []);
 
 
   return (

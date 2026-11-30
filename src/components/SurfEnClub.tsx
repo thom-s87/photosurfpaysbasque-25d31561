@@ -35,7 +35,7 @@ export const SurfEnClub = () => {
             <h2
               className="mb-6 uppercase"
               style={{
-                fontFamily: "'Barlow Condensed', 'Bebas Neue', sans-serif",
+                fontFamily: "var(--font-display)",
                 fontWeight: 900,
                 color: "#0a3550",
                 fontSize: "clamp(2.25rem, 6vw, 4rem)",
@@ -57,7 +57,7 @@ export const SurfEnClub = () => {
                 lineHeight: 1.65,
               }}
             >
-              Tu surfs en club ? Chaque session est une étape, chaque vague une progression. Je capture ces moments en eau, sur le sable, avant et après la session.
+              Tu surfs en club ? Chaque session est une étape, chaque vague une progression. Je capture ces moments en eau, sur le sable, avant et après la session.{" "}Adhérent de l’Anglet Surf Club ? Tu as <strong>−50 %</strong> sur toutes les séances photo.
             </p>
             <a
               href="https://www.angletsurfclub.fr/reservation-en-ligne.html"
@@ -96,7 +96,7 @@ export const SurfEnClub = () => {
                 <span
                   className="uppercase"
                   style={{
-                    fontFamily: "'Barlow Condensed', 'Bebas Neue', sans-serif",
+                    fontFamily: "var(--font-display)",
                     fontWeight: 900,
                     color: "#0a5c7a",
                     fontSize: "20px",

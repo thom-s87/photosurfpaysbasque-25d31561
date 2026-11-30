@@ -16,86 +16,80 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 import NotFound from "@/pages/NotFound";
 import appCss from "../styles.css?url";
+import logoUrl from "@/assets/logo-photosurfpaysbasque.png";
+import heroUrl from "@/assets/surf-anglet-hero.jpg";
+import { AREA_SERVED, BUSINESS_ID, SITE_NAME, SITE_URL, WEBSITE_ID } from "@/lib/site-pages";
 
+// Business identity shared by every page (pages link to it by @id).
 const LOCAL_BUSINESS_JSONLD = JSON.stringify({
   "@context": "https://schema.org",
-  "@type": ["LocalBusiness", "Photographer"],
-  name: "PhotoSurfPaysBasque",
-  description:
-    "Photographe de l'océan au Pays Basque — surf, famille, grossesse, sports aquatiques, lifestyle plage.",
-  alternateName: "Photographe surf Anglet",
-  url: "https://photosurfpaysbasque.fr",
-  telephone: "+33695349187",
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Anglet",
-    addressRegion: "Nouvelle-Aquitaine",
-    postalCode: "64600",
-    addressCountry: "FR",
-  },
-  geo: { "@type": "GeoCoordinates", latitude: 43.483, longitude: -1.522 },
-  areaServed: ["Anglet", "Biarritz", "Bidart", "Guéthary", "Hendaye"].map(
-    (name) => ({ "@type": "City", name }),
-  ),
-  ...(ONLINE_BOOKING_LIVE ? {} : { priceRange: "45€ - 150€" }),
-  currenciesAccepted: "EUR",
-  openingHours: "Mo-Su 07:00-20:00",
-  sameAs: ["https://www.instagram.com/photosurfpaysbasque"],
-  contactPoint: [
+  "@graph": [
     {
-      "@type": "ContactPoint",
-      contactType: "Réservation WhatsApp",
-      telephone: "+33695349187",
-      url: "https://wa.me/33695349187",
-      availableLanguage: ["fr", "en"],
+      "@type": "WebSite",
+      "@id": WEBSITE_ID,
+      url: `${SITE_URL}/`,
+      name: SITE_NAME,
+      alternateName: ["Photo Surf Pays Basque", "PhotoSurf Pays Basque"],
+      inLanguage: "fr-FR",
+      publisher: { "@id": BUSINESS_ID },
     },
     {
-      "@type": "ContactPoint",
-      contactType: "Téléphone / SMS",
+      "@type": ["LocalBusiness", "Photographer"],
+      "@id": BUSINESS_ID,
+      name: SITE_NAME,
+      alternateName: ["Photographe surf Anglet", "Thom, photographe surf Pays Basque"],
+      description:
+        "Photographe et vidéaste de l'océan à Anglet : shootings surf, grossesse, famille, groupes et événements, depuis la plage au téléobjectif ou dans l'eau au caisson, sur la côte basque et dans le sud des Landes.",
+      url: `${SITE_URL}/`,
+      logo: `${SITE_URL}${logoUrl}`,
+      image: `${SITE_URL}${heroUrl}`,
       telephone: "+33695349187",
-      availableLanguage: ["fr", "en"],
-    },
-  ],
-  potentialAction: {
-    "@type": "ReserveAction",
-    target: {
-      "@type": "EntryPoint",
-      urlTemplate: ONLINE_BOOKING_LIVE ? "https://photosurfpaysbasque.fr/reserver" : "https://wa.me/33695349187",
-      inLanguage: "fr",
-      actionPlatform: [
-        "http://schema.org/DesktopWebPlatform",
-        "http://schema.org/MobileWebPlatform",
+      founder: { "@type": "Person", name: "Thom", jobTitle: "Photographe et vidéaste surf" },
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Anglet",
+        addressRegion: "Nouvelle-Aquitaine",
+        postalCode: "64600",
+        addressCountry: "FR",
+      },
+      geo: { "@type": "GeoCoordinates", latitude: 43.505, longitude: -1.541 },
+      areaServed: AREA_SERVED.map((name) => ({ "@type": "City", name })),
+      ...(ONLINE_BOOKING_LIVE ? { priceRange: "€€" } : { priceRange: "45€ - 150€" }),
+      currenciesAccepted: "EUR",
+      openingHours: "Mo-Su 07:00-20:00",
+      sameAs: ["https://www.instagram.com/photosurfpaysbasque"],
+      contactPoint: [{
+        "@type": "ContactPoint",
+        contactType: "Réservation",
+        telephone: "+33695349187",
+        url: "https://wa.me/33695349187",
+        availableLanguage: ["fr", "en"],
+      }],
+      potentialAction: {
+        "@type": "ReserveAction",
+        target: {
+          "@type": "EntryPoint",
+          urlTemplate: ONLINE_BOOKING_LIVE ? `${SITE_URL}/reserver` : "https://wa.me/33695349187",
+          inLanguage: "fr",
+          actionPlatform: ["http://schema.org/DesktopWebPlatform", "http://schema.org/MobileWebPlatform"],
+        },
+      },
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "Shootings photo et vidéo",
+        itemListElement: [
+          { "@type": "Offer", itemOffered: { "@id": `${SITE_URL}/sportif-pays-basque#service` } },
+          { "@type": "Offer", itemOffered: { "@id": `${SITE_URL}/famille-pays-basque#service` } },
+          { "@type": "Offer", itemOffered: { "@id": `${SITE_URL}/groupes-pays-basque#service` } },
+          { "@type": "Offer", itemOffered: { "@id": `${SITE_URL}/carte-cadeau-surf-pays-basque#service` } },
+        ],
+      },
+      knowsAbout: [
+        "Photographie de surf", "Vidéo de surf", "Photographie dans l'eau", "Shooting grossesse",
+        "Shooting famille à la plage", "Bébé nageur", "EVJF et EVG", "Photographie d'événements sportifs",
+        "Body surf", "Paddle", "Natation en eau libre", "Apnée", "Longe-côte",
       ],
     },
-  },
-  makesOffer: [
-    {
-      "@type": "Offer",
-      name: "Session photo dans l'eau",
-      description: ONLINE_BOOKING_LIVE
-        ? "Shooting photo et vidéo surf depuis la plage ou dans l'eau au Pays Basque, réservation et acompte en ligne."
-        : "Shooting photo surf / sports aquatiques dans l'eau au Pays Basque, à partir de 45 € l'heure.",
-      ...(ONLINE_BOOKING_LIVE ? {} : { price: "45" }),
-      priceCurrency: "EUR",
-      availability: "https://schema.org/InStock",
-      areaServed: ["Anglet", "Biarritz", "Bidart"],
-      url: "https://photosurfpaysbasque.fr/#tarifs",
-    },
-  ],
-  ...(ONLINE_BOOKING_LIVE ? {} : {
-    offers: {
-      "@type": "AggregateOffer",
-      lowPrice: "45",
-      priceCurrency: "EUR",
-      offerCount: 1,
-    },
-  }),
-  knowsAbout: [
-    "Photographie de surf",
-    "Vidéo de surf",
-    "Sport nautique",
-    "Photographie sportive",
-    "Shooting maternité aquatique",
   ],
 });
 
@@ -117,7 +111,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "photographe surf anglet, photographe pays basque, photographe plage anglet, surf photography basque country, photo surf biarritz",
       },
-      { name: "author", content: "Thom - PhotoSurfPaysBasque" },
+      { name: "author", content: "Thom · PhotoSurfPaysBasque" },
       { name: "robots", content: "index, follow" },
       {
         name: "google-site-verification",

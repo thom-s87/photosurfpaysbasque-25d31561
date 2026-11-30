@@ -1,5 +1,3 @@
-import { useEffect } from "react";
-import { setSeo, buildLocalBusiness, buildBreadcrumbs } from "@/lib/seo";
 import { UniverseHub } from "@/components/UniverseHub";
 import heroImg from "@/assets/gallery/surf-de-nuit-feminin.jpg";
 import surfImg from "@/assets/gallery/surfeur-pro-competition.jpg";
@@ -9,27 +7,6 @@ import paddleImg from "@/assets/gallery/paddle-sup-ocean.jpg";
 const WHATSAPP = "https://wa.me/33695349187?text=Bonjour%20Thom%20%F0%9F%8C%8A%20Je%20souhaite%20r%C3%A9server%20une%20session%20photo%20surf%2C%20body%20surf%20ou%20paddle%20au%20Pays%20Basque.";
 
 const SurfGlissePaysBasque = () => {
-  useEffect(() => {
-    setSeo({
-      title: "Photos surf, body surf & paddle au Pays Basque",
-      description: "Sessions photo et vidéo pour surf, body surf, bodyboard et paddle à Anglet, Biarritz et sur la côte basque.",
-      keywords: "photographe surf pays basque, photographe body surf, paddle anglet, sessions photo glisse",
-      path: "/surf-glisse-pays-basque",
-      image: heroImg,
-      jsonLd: [
-        buildLocalBusiness({
-          name: "PhotoSurfPaysBasque — Surf, body surf & paddle",
-          description: "Photographe surf, body surf et paddle à Anglet et au Pays Basque.",
-          path: "/surf-glisse-pays-basque",
-          image: heroImg,
-        }),
-        buildBreadcrumbs([
-          { name: "Accueil", path: "/" },
-          { name: "Surf & glisse", path: "/surf-glisse-pays-basque" },
-        ]),
-      ],
-    });
-  }, []);
 
 
   return (

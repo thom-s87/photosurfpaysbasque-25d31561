@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { setSeo } from "@/lib/seo";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -112,36 +111,9 @@ const HorizontalGallery = ({ images, id }: { images: typeof galleryImages; id: s
 };
 
 const SpotPhotoPetiteChambreAmour = () => {
-  useEffect(() => {
-    setSeo({ title: "Photographe Petite Chambre d'Amour Anglet | VVF", description: "Shooting photo à la Petite Chambre d'Amour à Anglet, secteur VVF : surf, famille, grossesse et souvenirs au bord de l'océan.", path: '/spot-photo-petite-chambre-amour-anglet' });
-  }, []);
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": ["LocalBusiness", "Photographer"],
-    name: "PhotoSurfPaysBasque – Photographe Anglet Petite Chambre d'Amour",
-    description: "Photographe spécialisé en shootings grossesse et famille à la Petite Chambre d'Amour (VVF) à Anglet. Séances naturelles au coucher de soleil sur la côte basque.",
-    url: "https://photosurfpaysbasque.fr/spot-photo-petite-chambre-amour-anglet",
-    telephone: "+33695349187",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "Plage de la Petite Chambre d'Amour",
-      addressLocality: "Anglet",
-      postalCode: "64600",
-      addressRegion: "Nouvelle-Aquitaine",
-      addressCountry: "FR",
-    },
-    geo: { "@type": "GeoCoordinates", latitude: 43.505, longitude: -1.541 },
-    areaServed: [
-      { "@type": "City", name: "Anglet" },
-      { "@type": "City", name: "Biarritz" },
-    ],
-    priceRange: "€€",
-  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-accent via-background to-secondary pb-16 md:pb-0 overflow-x-hidden">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <Header />
       <main className="pt-24">
@@ -160,7 +132,7 @@ const SpotPhotoPetiteChambreAmour = () => {
               Mon spot coup de cœur · Anglet
             </p>
             <h1 className="text-2xl min-[375px]:text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold bg-gradient-to-r from-primary via-hot-pink to-primary bg-clip-text text-transparent leading-tight font-bebas-neue tracking-wide mb-5 md:mb-6">
-              Plage VVF Anglet — La Petite Chambre d'Amour 🌊
+              Plage VVF Anglet — La Petite Chambre d'Amour
             </h1>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button

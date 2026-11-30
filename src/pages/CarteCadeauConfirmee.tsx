@@ -29,7 +29,7 @@ export default function CarteCadeauConfirmee() {
   return (
     <BookingShell kicker="Carte cadeau" title="Ta carte cadeau est prête" intro={<p className="print:hidden">Elle t’a aussi été envoyée par e-mail. Imprime-la ou transfère l’e-mail à {c.recipient}.</p>}>
       <article className="gift-card-print rounded-2xl border-4 border-foreground bg-white p-6 text-foreground shadow-xl md:p-10">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Carte cadeau · PhotoSurf Pays Basque</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Carte cadeau · PhotoSurfPaysBasque</p>
         <p className="mt-4 font-display text-4xl md:text-5xl">Pour {c.recipient}</p>
         <p className="mt-2 text-lg">{c.prestation}</p>
         <dl className="mt-6 grid gap-3 sm:grid-cols-2">

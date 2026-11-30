@@ -52,7 +52,7 @@ export const Hero = () => {
           
                     
           <h1 className="mb-5 flex flex-col items-center min-[375px]:mb-7">
-            <span className="sr-only">PHOTO SURF PAYS BASQUE — Photographe Océan à Anglet</span>
+            <span className="sr-only">Photo surf Pays Basque — photographe surf et océan à Anglet, Biarritz et dans le sud des Landes</span>
             <span aria-hidden="true" className="logo-splash relative block w-full max-w-[560px] md:max-w-[760px]">
               {Array.from({ length: 22 }, (_, i) => (
                 <span key={i} className="splash-drop" style={{ "--a": `${i * (360 / 22) + (i % 2 ? 8 : -5)}deg`, "--d": `clamp(110px, ${20 + (i % 4) * 7}vw, ${200 + (i % 4) * 70}px)`, "--s": `${6 + (i % 5) * 4}px`, "--t": `${(i % 6) * 45}ms` } as React.CSSProperties} />

@@ -1,5 +1,3 @@
-import { useEffect } from "react";
-import { setSeo } from "@/lib/seo";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -49,37 +47,6 @@ const faqItems = [
 ];
 
 const PhotographeGrossessePaysBasque = () => {
-  useEffect(() => {
-    setSeo({ title: 'Photographe grossesse Pays Basque | Plage & océan', description: "Séance photo grossesse au Pays Basque, à la plage ou dans l'eau, à Anglet et Biarritz. Images naturelles, douces et authentiques.", path: '/photographe-grossesse-pays-basque' });
-  }, []);
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": ["LocalBusiness", "Photographer"],
-    name: "PhotoSurfPaysBasque – Shooting grossesse Pays Basque",
-    description: "Photographe spécialisé en shooting grossesse et maternité au Pays Basque. Séances en extérieur à Anglet, Biarritz, Bidart et Guéthary.",
-    url: "https://photosurfpaysbasque.fr/photographe-grossesse-pays-basque",
-    telephone: "+33695349187",
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Anglet",
-      postalCode: "64600",
-      addressRegion: "Nouvelle-Aquitaine",
-      addressCountry: "FR",
-    },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: 43.505,
-      longitude: -1.541,
-    },
-    areaServed: [
-      { "@type": "City", name: "Anglet" },
-      { "@type": "City", name: "Biarritz" },
-      { "@type": "City", name: "Bidart" },
-      { "@type": "City", name: "Guéthary" },
-    ],
-    priceRange: "€€",
-  };
 
   const faqJsonLd = {
     "@context": "https://schema.org",
@@ -96,7 +63,6 @@ const PhotographeGrossessePaysBasque = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-accent via-background to-secondary pb-16 md:pb-0">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
 
       <Header />
@@ -110,7 +76,7 @@ const PhotographeGrossessePaysBasque = () => {
                 Photographe grossesse · Pays Basque
               </p>
               <h1 className="text-4xl md:text-6xl font-bold mb-8 bg-gradient-to-r from-primary via-hot-pink to-primary bg-clip-text text-transparent leading-tight font-bebas-neue tracking-wide">
-                Photographe Grossesse Pays Basque 🤍
+                Photographe Grossesse Pays Basque
               </h1>
               <p className="text-xl md:text-2xl text-foreground/80 leading-relaxed mb-10">
                 Immortalisez ce moment unique avec un shooting grossesse naturel, en extérieur, entre océan et lumière du Pays Basque. Chaque séance est pensée pour capturer la douceur, la connexion et l'émotion de cette période si particulière.

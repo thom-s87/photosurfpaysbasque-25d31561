@@ -4,7 +4,7 @@ import Admin from "@/pages/Admin";
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "Espace Thom | PhotoSurf Pays Basque" },
+      { title: "Espace Thom | PhotoSurfPaysBasque" },
       { name: "description", content: "Gestion des réservations." },
       { name: "robots", content: "noindex, nofollow" },
     ],

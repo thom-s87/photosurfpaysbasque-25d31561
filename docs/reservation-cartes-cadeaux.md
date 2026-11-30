@@ -67,3 +67,10 @@ Supabase Auth : autoriser `…/admin` comme URL de redirection pour le lien de c
 - Base des 12 mois : utilisation du code avant l’expiration (par défaut) ou séance avant l’expiration.
 - Délai de livraison affiché (48 à 72 h), délai minimum avant une séance (24 h), marge entre deux séances (30 min), participants maximum en ligne (3).
 - Moyens de paiement du solde le jour de la séance.
+
+## Référencement (30/11)
+
+- Une seule source pour les titres, descriptions, fils d’Ariane et données structurées : `src/lib/site-pages.ts`. Chaque route publique appelle `pageHead("/chemin")` (rendu serveur). Les pages ne modifient plus leur titre côté navigateur.
+- Identité unique `#business` (LocalBusiness + Photographer) dans `__root.tsx` ; chaque page de séance publie un `Service` relié à cette identité, plus `WebPage` et `BreadcrumbList`.
+- `public/sitemap.xml` = pages indexables du registre (vérifié par `src/lib/seo-consistency.test.mjs`). `public/llms.txt` = résumé pour les assistants IA.
+- À l’ouverture de la réservation (`ONLINE_BOOKING_LIVE = true`) : `/reserver`, `/offrir` et `/utiliser-ma-carte-cadeau` passent automatiquement en « index » ; ajouter ces trois adresses au sitemap, ajouter la grille et le lien de réservation dans `llms.txt`, puis demander une nouvelle exploration dans Google Search Console.

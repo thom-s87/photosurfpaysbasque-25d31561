@@ -4,7 +4,7 @@ import ReservationConfirmee from "@/pages/ReservationConfirmee";
 export const Route = createFileRoute("/reservation-confirmee")({
   head: () => ({
     meta: [
-      { title: "Réservation confirmée | PhotoSurf Pays Basque" },
+      { title: "Réservation confirmée | PhotoSurfPaysBasque" },
       { name: "description", content: "Confirmation de ta réservation." },
       { name: "robots", content: "noindex, nofollow" },
     ],

@@ -74,7 +74,7 @@ export default function Reserver() {
 
   return (
     <BookingShell kicker="Réservation directe" title="Réserver une session" testMode={catalog.testMode}
-      intro={<p>Chaque séance est un pack complet : photos + vidéo, sans option à ajouter. Sport : acompte de 30 % en ligne, solde le jour J. Famille et groupes : réglé en entier à la réservation.</p>}>
+      intro={<p>Chaque séance est un pack complet : photos + vidéo, sans option à ajouter. Acompte de 30 % en ligne, solde le jour de la séance. Séances de groupe : réglées en entier à la réservation.</p>}>
       {cancelled && <p className="mb-6 rounded-lg bg-muted p-4 text-sm">Paiement annulé : ton créneau a été libéré. Tu peux en choisir un autre.</p>}
 
       <Step n={1} title="Ta séance">

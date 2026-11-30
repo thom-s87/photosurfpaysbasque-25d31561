@@ -12,7 +12,7 @@ export function TarifsReservation() {
   const offers = (catalog?.offers ?? []).filter((o) => isConfigured(o) && o.bookable);
   const steps = [
     { icon: CalendarCheck, title: "Tu réserves en ligne", text: "Ta séance, plage ou eau, ton secteur et un créneau libre dans le calendrier, à l’heure d’Anglet." },
-    { icon: CreditCard, title: "Paiement en ligne", text: "Sport : acompte de 30 %, solde le jour J. Famille, groupes et cartes cadeaux : réglés en entier." },
+    { icon: CreditCard, title: "Paiement en ligne", text: "Acompte de 30 % à la réservation, solde le jour J. Groupes et cartes cadeaux : réglés en entier." },
     { icon: RefreshCw, title: "Météo : on décale", text: "Je confirme le spot la veille. Si la mer ne le permet pas, on reporte sans frais." },
     { icon: Images, title: "Ta galerie", text: `Pack complet : photos et vidéo retouchées, livrées sous ${DELIVERY_DELAY} dans ta galerie privée.` },
   ];

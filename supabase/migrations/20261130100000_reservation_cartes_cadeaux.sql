@@ -41,8 +41,8 @@ insert into public.booking_settings (id) values (1);
 -- ---------------------------------------------------------------------------
 -- Offers: one row per session type x shooting mode (grid of the redesign).
 -- Every session is sold as the full pack (photos + video); no add-ons.
--- Sport sessions take a deposit; family and group sessions are paid in full
--- (deposit_cents = price_cents).
+-- Bookings take a 30 % deposit; group sessions (and gift cards) are paid in
+-- full (deposit_cents = price_cents).
 -- An offer cannot be sold while its price, duration or deposit is missing.
 -- ---------------------------------------------------------------------------
 create table public.offers (
@@ -69,7 +69,7 @@ create table public.offers (
 );
 
 -- Grid announced for the redesign (16/11/2026), full pack photos + video.
--- Sport: 30 % deposit. Family and groups: paid in full when booking.
+-- 30 % deposit, except groups: paid in full when booking.
 -- "Dans l'eau" = +30 EUR, except pregnancy in the water (450 EUR).
 insert into public.offers (id, category, session, mode, label, duration_minutes, price_cents, deposit_cents, max_participants, active, sort) values
   ('surf-1h-plage',        'sportif', 'Surf · 1 h',          'plage', 'Surf 1 h · depuis la plage',          60, 12000, 3600, 4,  true, 10),
@@ -78,13 +78,13 @@ insert into public.offers (id, category, session, mode, label, duration_minutes,
   ('surf-1h30-eau',        'sportif', 'Surf · 1 h 30',       'eau',   'Surf 1 h 30 · dans l''eau',           90, 20000, 6000, 4,  true, 13),
   ('sports-eau-plage',     'sportif', 'Sports d''eau · 1 h', 'plage', 'Body, paddle, natation, longe-côte, apnée · depuis la plage', 60, 12000, 3600, 4, true, 14),
   ('sports-eau-eau',       'sportif', 'Sports d''eau · 1 h', 'eau',   'Body, paddle, natation, longe-côte, apnée · dans l''eau',     60, 15000, 4500, 4, true, 15),
-  ('couple-plage',         'famille', 'Couple · 1 h',        'plage', 'Couple 1 h · depuis la plage',        60, 18000, 18000, 2,  true, 20),
-  ('couple-eau',           'famille', 'Couple · 1 h',        'eau',   'Couple 1 h · dans l''eau',            60, 21000, 21000, 2,  true, 21),
-  ('grossesse-plage',      'famille', 'Grossesse',           'plage', 'Grossesse 1 h · depuis la plage',     60, 26000, 26000, 3,  true, 22),
-  ('grossesse-eau',        'famille', 'Grossesse',           'eau',   'Grossesse 1 h 30 · dans l''eau',      90, 45000, 45000, 3,  true, 23),
-  ('famille-plage',        'famille', 'Famille · 1 h',       'plage', 'Famille 1 h · depuis la plage',       60, 29000, 29000, 5,  true, 24),
-  ('famille-eau',          'famille', 'Famille · 1 h',       'eau',   'Famille 1 h · dans l''eau',           60, 32000, 32000, 5,  true, 25),
-  ('bebe-nageur-eau',      'famille', 'Bébé nageur · 1 h',   'eau',   'Bébé nageur 1 h · dans l''eau',       60, 29000, 29000, 4,  true, 26),
+  ('couple-plage',         'famille', 'Couple · 1 h',        'plage', 'Couple 1 h · depuis la plage',        60, 18000, 5400, 2,  true, 20),
+  ('couple-eau',           'famille', 'Couple · 1 h',        'eau',   'Couple 1 h · dans l''eau',            60, 21000, 6300, 2,  true, 21),
+  ('grossesse-plage',      'famille', 'Grossesse',           'plage', 'Grossesse 1 h · depuis la plage',     60, 26000, 7800, 3,  true, 22),
+  ('grossesse-eau',        'famille', 'Grossesse',           'eau',   'Grossesse 1 h 30 · dans l''eau',      90, 45000, 13500, 3,  true, 23),
+  ('famille-plage',        'famille', 'Famille · 1 h',       'plage', 'Famille 1 h · depuis la plage',       60, 29000, 8700, 5,  true, 24),
+  ('famille-eau',          'famille', 'Famille · 1 h',       'eau',   'Famille 1 h · dans l''eau',           60, 32000, 9600, 5,  true, 25),
+  ('bebe-nageur-eau',      'famille', 'Bébé nageur · 1 h',   'eau',   'Bébé nageur 1 h · dans l''eau',       60, 29000, 8700, 4,  true, 26),
   ('groupe-plage',         'groupes', 'Team, EVJF, EVG, anniversaire · 1 h 30', 'plage', 'Groupe 1 h 30 · depuis la plage (jusqu''à 10)', 90, 35000, 35000, 10, true, 30),
   ('groupe-eau',           'groupes', 'Team, EVJF, EVG, anniversaire · 1 h 30', 'eau',   'Groupe 1 h 30 · dans l''eau (jusqu''à 10)',     90, 38000, 38000, 10, true, 31);
 

@@ -90,7 +90,7 @@ export default function Admin() {
       </Section>
 
       <Section title="Formules (pack complet photos + vidéo)">
-        <p className="mb-3 text-muted-foreground">Chaque séance est vendue en pack complet, sans option. Acompte égal au prix = payé en entier à la réservation (famille, groupes). Une formule ne s’affiche en ligne qu’une fois sa durée, son prix et son acompte renseignés et « Active » cochée. La carte cadeau à 180 € n’est pas en vente publique : crée-la ou envoie un lien de paiement plus bas.</p>
+        <p className="mb-3 text-muted-foreground">Chaque séance est vendue en pack complet, sans option. Acompte égal au prix = payé en entier à la réservation (groupes). Une formule ne s’affiche en ligne qu’une fois sa durée, son prix et son acompte renseignés et « Active » cochée. La carte cadeau à 180 € n’est pas en vente publique : crée-la ou envoie un lien de paiement plus bas.</p>
         <div className="grid gap-3">{(data.offers as Row[]).map((o) => <OfferRow key={o.id} o={o} onSave={(v) => run(adminSaveOffer({ data: { token, offer: v } }))} />)}</div>
       </Section>
 

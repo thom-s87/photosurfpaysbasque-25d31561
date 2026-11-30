@@ -58,7 +58,7 @@ Supabase Auth : autoriser `…/admin` comme URL de redirection pour le lien de c
 ## À valider avec Thom
 
 - Règles de vente (30/11, Thom) : toujours le pack complet photos + vidéo, aucune vente annexe (plus de choix de livrables, plus de supplément par personne). Seul supplément : le déplacement selon le secteur.
-- Paiement : sport = acompte 30 % du total (déplacement compris), solde le jour J ; famille, groupes et cartes cadeaux = payés en entier (acompte = prix dans /admin).
+- Paiement (confirmé par Thom le 30/11) : toutes les prises de rendez-vous = acompte 30 % du total (déplacement compris), solde le jour J ; séances de groupe et cartes cadeaux = payées en entier (acompte = prix dans /admin).
 - Grille (plage / eau) : surf 1 h 120 / 150 €, surf 1 h 30 170 / 200 €, sports d’eau 1 h 120 / 150 € ; couple 180 / 210 €, grossesse 260 € (1 h) / 450 € (1 h 30), famille 290 / 320 €, bébé nageur 290 € (eau) ; groupes 1 h 30 350 / 380 € (10 max).
 - Déplacement (table `travel_zones`, modifiable dans /admin) : Anglet, Biarritz, Bayonne inclus ; Tarnos, Ondres, Boucau +5 € ; Bidart, Labenne +10 € ; Guéthary, Capbreton +15 € ; Saint-Jean-de-Luz, Ciboure, Hossegor +20 € ; Hendaye, Seignosse +30 €. Avec une carte cadeau, le déplacement se règle le jour J. Paliers intermédiaires à valider (seuls 5 € Tarnos/Ondres et 30 € Seignosse venaient du document de départ).
 - Anglet Surf Club : −50 % sur le prix de la séance (pas sur le déplacement), avec un code adhérent réglé dans /admin (vide = pas de remise en ligne). Pas de remise sur les cartes cadeaux. Bloc « Club partenaire » sur la page Sportif.

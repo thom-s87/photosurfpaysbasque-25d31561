@@ -42,7 +42,7 @@ const PAGES: SitePage[] = [
     title: "Photographe surf Anglet & Biarritz | Pays Basque",
     description: live
       ? "Photographe surf Pays Basque : photos et vidéos depuis la plage ou dans l'eau à Anglet, Biarritz et dans le sud des Landes. Surf, grossesse, famille, groupes et événements. Réservation et carte cadeau en ligne."
-      : "Photographe surf Pays Basque : sessions photo dans l'eau à Anglet et Biarritz dès 45 €. Surf, famille, grossesse et sports aquatiques. Réservation WhatsApp.",
+      : "Photographe surf Pays Basque : photos et vidéos depuis la plage ou dans l'eau à Anglet, Biarritz et dans le sud des Landes. Surf, grossesse, famille, groupes et événements. Pack photos + vidéo, carte cadeau.",
     keywords: "photographe surf anglet, photographe surf biarritz, photographe surf pays basque, photo surf anglet, shooting surf pays basque",
   },
   // Poles -------------------------------------------------------------------
@@ -67,7 +67,7 @@ const PAGES: SitePage[] = [
     title: "Photographe surf Anglet | Shooting photo dans l'eau",
     description: live
       ? "Photographe surf à Anglet : shooting depuis la plage ou dans l'eau au VVF, Cavaliers, Sables d'Or et La Barre. Réservation en ligne, galerie photos et vidéo livrée sous 48 à 72 h."
-      : "Photographe surf à Anglet : shooting dans l'eau au VVF, Cavaliers, Sables d'Or et La Barre. Sessions dès 45 €, photos livrées en 48 h.",
+      : "Photographe surf à Anglet : shooting depuis la plage ou dans l'eau au VVF, Cavaliers, Sables d'Or et La Barre. Pack photos + vidéo, galerie livrée sous 48 à 72 h.",
     keywords: "photographe surf anglet, photo surf anglet, photographe surf pays basque",
   },
   {
@@ -90,7 +90,7 @@ const PAGES: SitePage[] = [
     title: "Photographe bodysurf Pays Basque | Photos à l'eau",
     description: live
       ? "Spécialiste de la photo bodysurf au Pays Basque : tes vagues sans planche immortalisées à Anglet et Biarritz, depuis la plage ou dans l'eau. Réservation en ligne."
-      : "Spécialiste de la photo bodysurf au Pays Basque : tes vagues sans planche immortalisées à Anglet et Biarritz. Sessions dès 45 €.",
+      : "Spécialiste de la photo bodysurf au Pays Basque : tes vagues sans planche immortalisées à Anglet et Biarritz, depuis la plage ou dans l'eau. Pack photos + vidéo.",
   },
   {
     path: "/photographe-natation-pays-basque", name: "Natation", parent: "/sportif-pays-basque", pole: "sportif", service: "Shooting photo natation et triathlon",

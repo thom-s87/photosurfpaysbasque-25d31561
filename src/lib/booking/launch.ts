@@ -8,6 +8,14 @@ import { useEffect, useState } from "react";
  */
 export const ONLINE_BOOKING_LIVE = false;
 
+/**
+ * New pricing (full pack photos + video, grid of the redesign) shown everywhere,
+ * independently of online payment. While ONLINE_BOOKING_LIVE is false, customers
+ * book through WhatsApp. Decided by Thom on 30/11/2026: the old 45 €/h + packs
+ * model is withdrawn now.
+ */
+export const NEW_PRICING_LIVE = true;
+
 const KEY = "psb-apercu";
 
 /** ?apercu=1 turns the preview on for the browser session, ?apercu=0 turns it off. */

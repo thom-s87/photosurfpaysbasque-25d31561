@@ -40,7 +40,7 @@ const ShootingBebeNageurPaysBasque = () => (
     ]}
     pricing={
       <>
-        {ONLINE_BOOKING_LIVE ? <>Pack complet photos + vidéo, prix selon le mode de prise de vue, affiché avant paiement sur la page <a href="/reserver" className="underline">Réserver une session</a>. Tirages premium disponibles.</> : <>Session dès <strong>45€</strong>. Packs photos et tirages premium disponibles (voir page d'accueil).</>}
+        {ONLINE_BOOKING_LIVE ? <>Pack complet photos + vidéo, prix selon le mode de prise de vue, affiché avant paiement sur la page <a href="/reserver" className="underline">Réserver une session</a>. Tirages premium disponibles.</> : <>Pack complet photos + vidéo, tarif bébé nageur détaillé dans les <a href="/#tarifs" className="underline">tarifs</a>. Tirages premium disponibles.</>}
       </>
     }
     discoverLinks={[allLinks.famille, allLinks.grossesse, allLinks.hubFamille]}

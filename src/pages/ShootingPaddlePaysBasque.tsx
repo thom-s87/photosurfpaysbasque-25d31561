@@ -38,7 +38,7 @@ const ShootingPaddlePaysBasque = () => (
     ]}
     pricing={
       <>
-        {ONLINE_BOOKING_LIVE ? <>Pack complet photos + vidéo, prix selon le mode de prise de vue, affiché avant paiement sur la page <a href="/reserver" className="underline">Réserver une session</a>.</> : <>Session photo dès <strong>45€</strong> (1h sur l'eau). Tarifs packs photos détaillés sur la page d'accueil.</>}
+        {ONLINE_BOOKING_LIVE ? <>Pack complet photos + vidéo, prix selon le mode de prise de vue, affiché avant paiement sur la page <a href="/reserver" className="underline">Réserver une session</a>.</> : <>Pack complet photos + vidéo, prix selon le mode de prise de vue, détaillé dans les <a href="/#tarifs" className="underline">tarifs</a>.</>}
       </>
     }
     discoverLinks={[allLinks.surf, allLinks.bodysurf, allLinks.hubSurf]}

@@ -1,18 +1,25 @@
 import { CalendarCheck, CreditCard, Images, RefreshCw } from "lucide-react";
 import { BookingButtons } from "@/components/booking/BookingButtons";
 import { useCatalog } from "@/components/booking/useCatalog";
-import { useBookingPreview } from "@/lib/booking/launch";
+import { useOnlineBooking } from "@/lib/booking/launch";
+import { PRICE_GRID } from "@/lib/booking/grid";
+import { WHATSAPP_URL } from "@/lib/contact";
+import { Button } from "@/components/ui/button";
 import { CATEGORY_LABEL, euros, isConfigured, type Category } from "@/lib/booking/pricing";
 import { DELIVERY_DELAY } from "@/lib/booking/terms";
 
 /** Tarifs section of the home page once online booking is live (replaces 45 €/h + packs). */
 export function TarifsReservation() {
-  const apercu = useBookingPreview();
+  const { visible: online, apercu } = useOnlineBooking();
   const catalog = useCatalog(apercu);
-  const offers = (catalog?.offers ?? []).filter((o) => isConfigured(o) && o.bookable);
+  const dbOffers = (catalog?.offers ?? []).filter((o) => isConfigured(o) && o.bookable);
+  // Before go-live the database may be empty: show the same grid from the code.
+  const offers = dbOffers.length > 0 ? dbOffers : PRICE_GRID;
   const steps = [
-    { icon: CalendarCheck, title: "Tu réserves en ligne", text: "Ta séance, plage ou eau, ton secteur et un créneau libre dans le calendrier, à l’heure d’Anglet." },
-    { icon: CreditCard, title: "Paiement en ligne", text: "Sport : acompte de 30 %, solde le jour J. Famille, groupes et cartes cadeaux : réglés en entier." },
+    online
+      ? { icon: CalendarCheck, title: "Tu réserves en ligne", text: "Ta séance, plage ou eau, ton secteur et un créneau libre dans le calendrier, à l’heure d’Anglet." }
+      : { icon: CalendarCheck, title: "Tu me réserves", text: "Sur WhatsApp : ta séance, plage ou eau, ton secteur et tes dispos. Je te confirme le créneau." },
+    { icon: CreditCard, title: online ? "Paiement en ligne" : "Paiement", text: "Sport : acompte de 30 %, solde le jour J. Famille, groupes et cartes cadeaux : réglés en entier." },
     { icon: RefreshCw, title: "Météo : on décale", text: "Je confirme le spot la veille. Si la mer ne le permet pas, on reporte sans frais." },
     { icon: Images, title: "Ta galerie", text: `Pack complet : photos et vidéo retouchées, livrées sous ${DELIVERY_DELAY} dans ta galerie privée.` },
   ];
@@ -60,7 +67,13 @@ export function TarifsReservation() {
           </div>
         )}
         <p className="-mt-6 mb-10 text-center text-sm text-primary-foreground/70">Toujours le pack complet photos + vidéo, sans option · déplacement inclus à Anglet, Biarritz et Bayonne, de +5 € à +30 € ailleurs · adhérents Anglet Surf Club : −50 %.</p>
-        <div className="flex justify-center"><BookingButtons tone="dark" className="items-center" /></div>
+        <div className="flex justify-center">
+          {online ? <BookingButtons tone="dark" className="items-center" /> : (
+            <Button asChild size="lg" className="h-auto min-h-12 rounded-full bg-gradient-sunset px-8 py-3 text-base font-semibold text-foreground hover:opacity-90">
+              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">Réserver ma séance sur WhatsApp</a>
+            </Button>
+          )}
+        </div>
       </div>
     </section>
   );

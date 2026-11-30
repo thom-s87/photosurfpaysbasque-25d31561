@@ -134,3 +134,15 @@ test("regroupement par secteur : la journée ou la demi-journée suit le premier
   assert.equal(zonePeriod("2026-07-04T15:00:00Z", "half_day"), "2026-07-04 pm");
   assert.equal(zonePeriod("2026-07-04T15:00:00Z", "day"), "2026-07-04");
 });
+
+import { PRICE_GRID } from "./grid.ts";
+import { readFileSync } from "node:fs";
+test("la grille affichée sur le site = les formules de la base", () => {
+  const sql = readFileSync(new URL("../../../supabase/migrations/20261130100000_reservation_cartes_cadeaux.sql", import.meta.url), "utf8");
+  for (const r of PRICE_GRID) {
+    const m = new RegExp(`\\('${r.id}',\\s*'${r.category}',[^\\n]*?'${r.mode}',[^\\n]*?,\\s*(\\d+),\\s*(\\d+),\\s*(\\d+),`).exec(sql);
+    assert.ok(m, r.id);
+    assert.equal(Number(m[1]), r.durationMinutes, `${r.id} durée`);
+    assert.equal(Number(m[2]), r.priceCents, `${r.id} prix`);
+  }
+});

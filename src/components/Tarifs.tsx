@@ -7,7 +7,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { useScrollFadeIn } from "@/hooks/useScrollFadeIn";
-import { useOnlineBooking } from "@/lib/booking/launch";
+import { useOnlineBooking, NEW_PRICING_LIVE } from "@/lib/booking/launch";
 import { TarifsReservation } from "@/components/booking/TarifsReservation";
 
 const WHATSAPP_BOOK =
@@ -95,8 +95,8 @@ const tarifsFaqs = [
 export const Tarifs = () => {
   const ref = useScrollFadeIn();
   const { visible } = useOnlineBooking();
-  // Old 45 €/h + packs model, removed together with the online booking launch.
-  if (visible) return <TarifsReservation />;
+  // Old 45 €/h + packs model, withdrawn (NEW_PRICING_LIVE): the new grid is shown.
+  if (visible || NEW_PRICING_LIVE) return <TarifsReservation />;
 
   return (
     <section

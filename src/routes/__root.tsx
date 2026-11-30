@@ -54,7 +54,7 @@ const LOCAL_BUSINESS_JSONLD = JSON.stringify({
       },
       geo: { "@type": "GeoCoordinates", latitude: 43.505, longitude: -1.541 },
       areaServed: AREA_SERVED.map((name) => ({ "@type": "City", name })),
-      ...(ONLINE_BOOKING_LIVE ? { priceRange: "€€" } : { priceRange: "45€ - 150€" }),
+      priceRange: "120€ - 450€",
       currenciesAccepted: "EUR",
       openingHours: "Mo-Su 07:00-20:00",
       sameAs: ["https://www.instagram.com/photosurfpaysbasque"],
@@ -104,7 +104,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           ONLINE_BOOKING_LIVE
             ? "📸 Photographe surf à Anglet & Biarritz. Photos et vidéos depuis la plage ou dans l'eau. Réserve ton créneau en ligne, ou pose tes questions sur WhatsApp."
-            : "📸 Photographe surf à Anglet & Biarritz. Capture ta session dans l'eau dès 45€. Réservation rapide par WhatsApp ou tél. Réponse en 15 min !",
+            : "📸 Photographe surf à Anglet & Biarritz. Photos et vidéos depuis la plage ou dans l'eau, pack complet. Réservation rapide par WhatsApp ou tél. Réponse en 15 min !",
       },
       {
         name: "keywords",
@@ -128,7 +128,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           ONLINE_BOOKING_LIVE
             ? "Photographe surf à Anglet & Biarritz. Photos et vidéos depuis la plage ou dans l'eau. Famille, grossesse, natation. Réservation en ligne."
-            : "Photographe surf à Anglet & Biarritz. Sessions photo à l'eau dès 45€. Famille, grossesse, natation. Réservation WhatsApp.",
+            : "Photographe surf à Anglet & Biarritz. Photos et vidéos depuis la plage ou dans l'eau. Famille, grossesse, groupes. Réservation WhatsApp.",
       },
       { property: "og:url", content: "https://photosurfpaysbasque.fr/" },
       {

@@ -104,7 +104,7 @@ export const Hero = () => {
             </Button>
             )}
             <p className="text-primary-foreground/80 mt-3 text-sm">
-              {online.visible ? `Photos et vidéos · Livraison en ${DELIVERY_DELAY} · Acompte en ligne` : "À partir de 45€ · Livraison photos en 48h"}
+              {online.visible ? `Photos et vidéos · Livraison en ${DELIVERY_DELAY} · Acompte en ligne` : `Pack photos + vidéo · Livraison en ${DELIVERY_DELAY}`}
             </p>
           </div>
         </div>

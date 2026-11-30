@@ -5,7 +5,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { useScrollFadeIn } from "@/hooks/useScrollFadeIn";
-import { useOnlineBooking } from "@/lib/booking/launch";
+import { NEW_PRICING_LIVE, useOnlineBooking } from "@/lib/booking/launch";
 import { BALANCE_PAYMENT_METHODS, DELIVERY_DELAY } from "@/lib/booking/terms";
 import { giftCardPolicy } from "@/lib/gift-card-policy";
 
@@ -35,6 +35,18 @@ const onlineExtraFaqs = [
     answer: `Tu choisis la prestation et tu paies en ligne. Tu reçois aussitôt par e-mail une carte à imprimer ou à transférer, avec un code unique et une date d’expiration exacte : elle est valable ${giftCardPolicy.validityMonths} mois à compter de l’achat. La personne qui la reçoit choisit son créneau sur « Utiliser ma carte cadeau », sans rien payer de plus.`,
   },
 ];
+
+/** New pricing shown before online payment opens (booking through WhatsApp). */
+const pricingAnswers: Record<string, string> = {
+  "Combien coûte une session photo surf à Anglet ?": onlineAnswers["Combien coûte une session photo surf à Anglet ?"] as string,
+  "Peut-on venir en groupe ?":
+    "Oui ! Les séances couple, famille et groupe (team, EVJF, EVG, anniversaire, jusqu’à 10 personnes) ont leur propre prix, toujours en pack complet photos + vidéo. Écris-moi sur WhatsApp pour caler la date.",
+  "Quels moyens de paiement acceptez-vous ?":
+    "Sport : acompte de 30 % à la réservation, solde le jour de la séance. Famille, groupes et cartes cadeaux : réglés en entier à la réservation. Virement, PayPal ou espèces ; le paiement par carte en ligne arrive très bientôt.",
+};
+
+const withPricing = (list: { question: string; answer: string }[]) =>
+  list.map((f) => (pricingAnswers[f.question] ? { ...f, answer: pricingAnswers[f.question] as string } : f));
 
 const withOnline = (list: { question: string; answer: string }[]) =>
   list.map((f) => (onlineAnswers[f.question] ? { ...f, answer: onlineAnswers[f.question] as string } : f));
@@ -100,8 +112,8 @@ const allFaqs = [...visibleFaqs, ...accordionFaqs];
 export const FAQ = () => {
   const ref = useScrollFadeIn();
   const { visible: online } = useOnlineBooking();
-  const shownVisible = online ? withOnline(visibleFaqs) : visibleFaqs;
-  const shownAccordion = online ? [...withOnline(accordionFaqs), ...onlineExtraFaqs] : accordionFaqs;
+  const shownVisible = online ? withOnline(visibleFaqs) : NEW_PRICING_LIVE ? withPricing(visibleFaqs) : visibleFaqs;
+  const shownAccordion = online ? [...withOnline(accordionFaqs), ...onlineExtraFaqs] : NEW_PRICING_LIVE ? withPricing(accordionFaqs) : accordionFaqs;
   const shownAll = [...shownVisible, ...shownAccordion];
 
   return (

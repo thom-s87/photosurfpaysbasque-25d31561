@@ -4,9 +4,9 @@ import { MODES } from "@/lib/poles";
 import { useOnlineBooking } from "@/lib/booking/launch";
 import { WHATSAPP_URL } from "@/lib/contact";
 import plageImg from "@/assets/gallery/surfer-ilbaritz.jpg";
-import eauImg from "@/assets/gallery/surf-immersif-eau.jpg";
+import eauImg from "@/assets/surf-anglet-session.jpg";
 
-const IMAGES = { plage: { src: plageImg, alt: "Surfeur photographié au téléobjectif depuis la plage, à Ilbarritz" }, eau: { src: eauImg, alt: "Surfeur photographié dans l’eau, au ras de la vague" } };
+const IMAGES = { plage: { src: plageImg, alt: "Surfeur photographié au téléobjectif depuis la plage, à Ilbarritz" }, eau: { src: eauImg, alt: "Deux surfeurs sur la même planche, photographiés depuis l’eau" } };
 
 /** Home, step 2: the two ways of shooting. */
 export const ModesPriseDeVue = () => {
@@ -42,7 +42,7 @@ export const ModesPriseDeVue = () => {
             );
           })}
         </div>
-        <p className="mt-5 text-center text-sm text-muted-foreground">Les deux sont possibles pour toutes les séances : photos, vidéo, ou photos + vidéo.</p>
+        <p className="mt-5 text-center text-sm text-muted-foreground">Les deux sont possibles pour toutes les séances, toujours en pack complet photos + vidéo.</p>
       </div>
     </section>
   );

@@ -4,7 +4,6 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { MobileFixedCTA } from "@/components/MobileFixedCTA";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
-import { PlaceholderCard } from "@/components/PlaceholderCard";
 import { Button } from "@/components/ui/button";
 import type * as React from "react";
 
@@ -87,9 +86,11 @@ export const UniverseHub = ({
                   className="group relative aspect-[3/4] overflow-hidden rounded-lg shadow-lg retro-grain"
                 >
                   {c.placeholder ? (
-                    <div className="absolute inset-0 z-[1]">
-                      <PlaceholderCard whatsapp={whatsapp} />
-                    </div>
+                    // No photo of Thom's for this activity yet: plain card, the booking link stays below.
+                    <CardLink c={c} className="absolute inset-0 z-[1] bg-gradient-to-br from-blue-800 via-blue-600 to-cyan-500" aria-label={c.title}>
+                      <div className="absolute inset-0 retro-grain opacity-40" />
+                      <Camera className="absolute left-1/2 top-[30%] size-12 -translate-x-1/2 text-white/80" aria-hidden="true" />
+                    </CardLink>
                   ) : (
                     <CardLink c={c} className="absolute inset-0 z-[1]" aria-label={c.title}>
                       <img

@@ -1,6 +1,5 @@
 import { ServicePage } from "@/components/ServicePage";
 import { allLinks } from "@/components/DiscoverAlso";
-import heroImg from "@/assets/gallery/longe-cote-ocean.jpg";
 
 const WHATSAPP = "https://wa.me/33695349187?text=Bonjour%20Thom%20%F0%9F%8C%8A%20Je%20souhaite%20organiser%20une%20s%C3%A9ance%20photo%20longe-c%C3%B4te%20au%20Pays%20Basque.";
 
@@ -15,16 +14,9 @@ const PhotographeLongeCotePaysBasque = () => (
     eyebrow="Longe-côte · Pays Basque"
     h1="Photographe longe-côte au Pays Basque"
     intro="Pour les pratiquants, les groupes ou les clubs : des images vivantes prises directement dans l'eau, qui capturent l'ambiance, l'effort et la convivialité du longe-côte sur la côte basque."
-    heroImage={heroImg}
     heroAlt="Photographe longe-côte au Pays Basque dans l'océan"
     whatsapp={WHATSAPP}
-    galleryImages={[
-      { placeholder: true },
-      { placeholder: true },
-      { placeholder: true },
-      { placeholder: true },
-      { placeholder: true },
-    ]}
+    galleryImages={[]}
     process={[
       { title: "Brief club ou groupe", desc: "On définit ensemble le nombre de participants, le spot et les objectifs (réseaux, presse, souvenirs)." },
       { title: "Séance dans l'eau", desc: "Je shoote directement dans l'eau, au cœur du groupe, pour des images authentiques." },

@@ -11,9 +11,9 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import heroImg from "@/assets/famille-bebe-eau-1.jpg";
-import detailImg from "@/assets/famille-bebe-eau-2.jpg";
-import silhouetteImg from "@/assets/famille-bebe-eau-3.jpg";
+import heroImg from "@/assets/gallery/dad-and-baby.jpg";
+import detailImg from "@/assets/papa_surf.JPG";
+import silhouetteImg from "@/assets/pere_et_fils_surf.JPG";
 
 const WHATSAPP_URL = "https://wa.me/33695349187?text=Bonjour%20Thom%20%F0%9F%8C%8A%20Je%20souhaite%20r%C3%A9server%20une%20session%20photo%20surf%20au%20Pays%20Basque.%20Voici%20mes%20disponibilit%C3%A9s%20%3A%20...";
 
@@ -89,7 +89,7 @@ const ShootingFamilleBebeEauPaysBasque = () => {
               </Button>
             </div>
             <div className="rounded-2xl overflow-hidden shadow-2xl">
-              <img src={heroImg} alt="Famille avec bébé jouant dans l'eau au coucher du soleil au Pays Basque" width={1280} height={864} className="w-full h-auto object-cover" />
+              <img src={heroImg} alt="Papa et bébé dans l'eau, photo noir et blanc au Pays Basque" width={1280} height={864} className="w-full h-auto object-cover" />
             </div>
           </div>
         </section>
@@ -109,7 +109,7 @@ const ShootingFamilleBebeEauPaysBasque = () => {
         <section className="py-16 px-4">
           <div className="container mx-auto max-w-5xl grid md:grid-cols-2 gap-10 items-center">
             <div className="rounded-2xl overflow-hidden shadow-2xl order-2 md:order-1">
-              <img src={detailImg} alt="Maman et bébé pieds dans l'eau sur la plage au Pays Basque" loading="lazy" width={1280} height={864} className="w-full h-auto object-cover" />
+              <img src={detailImg} alt="Papa et son enfant qui surfent ensemble au Pays Basque" loading="lazy" width={1280} height={864} className="w-full h-auto object-cover" />
             </div>
             <div className="order-1 md:order-2 text-center md:text-left">
               <Sun className="w-10 h-10 text-golden mx-auto md:mx-0 mb-6" />
@@ -143,7 +143,7 @@ const ShootingFamilleBebeEauPaysBasque = () => {
               </p>
             </div>
             <div className="rounded-2xl overflow-hidden shadow-2xl">
-              <img src={silhouetteImg} alt="Famille marchant ensemble dans l'eau au coucher du soleil" loading="lazy" width={1280} height={864} className="w-full h-auto object-cover" />
+              <img src={silhouetteImg} alt="Père et fils en session de surf à Anglet" loading="lazy" width={1280} height={864} className="w-full h-auto object-cover" />
             </div>
           </div>
         </section>

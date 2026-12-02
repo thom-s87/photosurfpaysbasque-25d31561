@@ -4,10 +4,7 @@ import { allLinks } from "@/components/DiscoverAlso";
 import heroImg from "@/assets/gallery/pregnant-aqua.jpg";
 import g1 from "@/assets/gallery/dad-and-baby.jpg";
 import g2 from "@/assets/gallery/shooting-aquatique-maternite.jpg";
-import g3 from "@/assets/gallery/natation-split-underwater.jpg";
 import g4 from "@/assets/gallery/photo-aquatique-artistique.jpg";
-import g5 from "@/assets/gallery/nageur-action-eau.jpg";
-import g6 from "@/assets/gallery/natation-entrainement.jpg";
 
 const WHATSAPP = "https://wa.me/33695349187?text=Bonjour%20Thom%20%F0%9F%8C%8A%20Je%20souhaite%20organiser%20une%20s%C3%A9ance%20photo%20b%C3%A9b%C3%A9%20nageur.%20Pouvez-vous%20me%20renseigner%20sur%20les%20disponibilit%C3%A9s%20%3F";
 
@@ -28,10 +25,7 @@ const ShootingBebeNageurPaysBasque = () => (
     galleryImages={[
       { src: g1, alt: "Papa et bébé dans l'eau" },
       { src: g2, alt: "Séance aquatique douce" },
-      { src: g3, alt: "Vue split-underwater" },
       { src: g4, alt: "Photo aquatique artistique" },
-      { src: g5, alt: "Nageur en action" },
-      { src: g6, alt: "Entraînement natation enfant" },
     ]}
     process={[
       { title: "On en parle", desc: "Tu m'expliques l'âge de bébé, le lieu (piscine privée, océan, bassin bébé nageur) et tes envies." },

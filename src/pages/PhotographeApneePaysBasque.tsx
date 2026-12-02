@@ -1,11 +1,5 @@
 import { ServicePage } from "@/components/ServicePage";
 import { allLinks } from "@/components/DiscoverAlso";
-import heroImg from "@/assets/gallery/apnee-hero.jpg";
-import g1 from "@/assets/gallery/apnee-surface.jpg";
-import g2 from "@/assets/gallery/apnee-flottant.jpg";
-import g3 from "@/assets/gallery/apnee-silhouette.jpg";
-import g4 from "@/assets/gallery/apnee-portrait.jpg";
-import g5 from "@/assets/gallery/apnee-palmes.jpg";
 
 const WHATSAPP = "https://wa.me/33695349187?text=Bonjour%20Thom%20%F0%9F%8C%8A%20Je%20souhaite%20organiser%20un%20shooting%20apn%C3%A9e%20au%20Pays%20Basque.";
 
@@ -20,16 +14,9 @@ const PhotographeApneePaysBasque = () => (
     eyebrow="Apnée · Pays Basque"
     h1="Photographe apnée au Pays Basque"
     intro="Des images immersives pour capter la maîtrise du souffle, la fluidité des mouvements et la sensation de profondeur. Une approche calme et précise, au plus près du pratiquant."
-    heroImage={heroImg}
     heroAlt="Photographe apnée au Pays Basque shooting aquatique"
     whatsapp={WHATSAPP}
-    galleryImages={[
-      { src: g1, alt: "Apnéiste à la surface" },
-      { src: g2, alt: "Flottement apnéique" },
-      { src: g3, alt: "Silhouette sous l'eau" },
-      { src: g4, alt: "Portrait apnée" },
-      { src: g5, alt: "Palmes sous l'eau" },
-    ]}
+    galleryImages={[]}
     process={[
       { title: "Brief technique", desc: "On échange sur ton niveau, le lieu (piscine profonde, océan) et la mise en scène souhaitée." },
       { title: "Séance immersive", desc: "Je shoote en apnée, au plus proche, pour des images calmes et puissantes." },

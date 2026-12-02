@@ -14,7 +14,6 @@ import heroImg from "@/assets/gallery/duo-friends.jpg";
 import detailImg from "@/assets/gallery/surfeuse-pink-board.jpg";
 import silhouetteImg from "@/assets/gallery/souvenir-surfeuse.jpg";
 import g1 from "@/assets/gallery/surfeuse-hossegor.jpg";
-import g2 from "@/assets/gallery/surf-coucher-soleil.jpg";
 import g3 from "@/assets/gallery/satisfaction-surfer.jpg";
 import g4 from "@/assets/gallery/photo-aquatique-artistique.jpg";
 import g5 from "@/assets/gallery/surf-night-girl.jpg";
@@ -166,7 +165,6 @@ const ShootingEVJFPaysBasque = () => {
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
               {[
                 { src: g1, alt: "Copines à la plage shooting EVJF Pays Basque" },
-                { src: g2, alt: "Shooting EVJF coucher de soleil à Anglet" },
                 { src: g3, alt: "Future mariée et témoins sur la plage" },
                 { src: g4, alt: "Photo artistique EVJF dans l'eau à Biarritz" },
                 { src: g5, alt: "Ambiance EVJF en fin de journée au Pays Basque" },

@@ -107,3 +107,9 @@ Supabase Auth : autoriser `…/admin` comme URL de redirection pour le lien de c
 2. Appliquer la base de données, créer les créneaux habituels dans /admin, choisir le code adhérent ASC.
 3. Test complet sur l'aperçu `/reserver?apercu=1` avec la carte 4242 4242 4242 4242 : réservation, carte cadeau, utilisation du code, agenda et e-mails.
 4. Passage en réel : clé sk_live_ + webhook réel, BOOKING_LIVE_PAYMENTS=true, interrupteur « ouvert » dans /admin, `ONLINE_BOOKING_LIVE = true` (Claude), sitemap + llms.txt, fusion dans main, « Publier » dans Lovable, Search Console.
+
+## Photos (02/12)
+
+- Thom veut uniquement ses propres photos. 28 images générées supprimées (apnée, longe-côte, paddle, natation en piscine, famille/bébé à l'eau, coucher de soleil, surfeur dans le tube).
+- Apnée, longe-côte, paddle : pas d'image (choix de Thom, activités secondaires) ; page et carte avec une simple invitation à réserver.
+- Photos encore à remplacer quand Thom les aura : EVJF / EVG / anniversaire / team (pages EVJF et Groupes illustrées par des photos de surf), bébé nageur, famille dans l'eau.

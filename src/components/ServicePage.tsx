@@ -27,7 +27,8 @@ export interface ServicePageProps {
   eyebrow: string;
   h1: string;
   intro: string;
-  heroImage: string;
+  /** Omitted when Thom has no photo of this activity: a booking card is shown instead. */
+  heroImage?: string;
   heroAlt: string;
   whatsapp: string;
   galleryImages: { src?: string; alt?: string; placeholder?: boolean }[];
@@ -88,19 +89,23 @@ export const ServicePage = ({
               </Button>
             </div>
             <div className="rounded-2xl overflow-hidden shadow-2xl">
-              <img
-                src={heroImage}
-                alt={heroAlt}
-                width={1280}
-                height={864}
-                className="w-full h-auto object-cover"
-              />
+              {heroImage ? (
+                <img
+                  src={heroImage}
+                  alt={heroAlt}
+                  width={1280}
+                  height={864}
+                  className="w-full h-auto object-cover"
+                />
+              ) : (
+                <div className="aspect-[4/3]"><PlaceholderCard whatsapp={whatsapp} message="Ta séance ici" /></div>
+              )}
             </div>
           </div>
         </section>
 
-        {/* GALERIE */}
-        <section className="px-5 md:px-4 py-12 md:py-16 bg-card/40">
+        {/* GALERIE (only Thom's own photos) */}
+        {galleryImages.length > 0 && <section className="px-5 md:px-4 py-12 md:py-16 bg-card/40">
           <div className="container mx-auto max-w-6xl">
             <div className="text-center mb-8 md:mb-12">
               <Camera className="w-10 h-10 text-hot-pink mx-auto mb-4" />
@@ -127,7 +132,7 @@ export const ServicePage = ({
               ))}
             </div>
           </div>
-        </section>
+        </section>}
 
         {/* PROCESS */}
         <section className="px-5 md:px-4 py-12 md:py-16">

@@ -3,7 +3,7 @@ import heroImg from "@/assets/gallery/duo-friends.jpg";
 import teamImg from "@/assets/gallery/surf-club.jpg";
 import evjfImg from "@/assets/gallery/duo-friends.jpg";
 import evgImg from "@/assets/surf-anglet-lifestyle.jpg";
-import annivImg from "@/assets/gallery/surf-coucher-soleil.jpg";
+import annivImg from "@/assets/gallery/surf-club.jpg";
 
 const WHATSAPP = "https://wa.me/33695349187?text=" + encodeURIComponent('Bonjour Thom 🌊 Je souhaite organiser un shooting de groupe au Pays Basque.');
 const wa = (t: string) => "https://wa.me/33695349187?text=" + encodeURIComponent(t);

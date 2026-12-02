@@ -2,7 +2,7 @@
 // and the pole pages. Sub-offers without a dedicated page open WhatsApp.
 import sportImg from "@/assets/gallery/surfeuse-biarritz.jpg";
 import familleImg from "@/assets/gallery/couple-goal-grossesse.JPG";
-import groupesImg from "@/assets/gallery/duo-friends.jpg";
+import groupesImg from "@/assets/evjf/evjf-8.jpg";
 
 const wa = (text: string) => `https://wa.me/33695349187?text=${encodeURIComponent(text)}`;
 
@@ -57,7 +57,7 @@ export const POLES: Pole[] = [
     tagline: "Team, EVJF, EVG, anniversaire",
     desc: "La bande à l’eau ou sur la plage : fous rires, photo de groupe et souvenirs à partager.",
     image: groupesImg,
-    alt: "Amies qui rient au bord de l’océan",
+    alt: "Bande de copines qui courent dans l’eau du lac d’Hossegor",
     to: "/groupes-pays-basque",
     items: [
       { label: "Team", href: wa("Bonjour Thom 🌊 Je souhaite organiser un shooting pour notre team / équipe au Pays Basque.") },

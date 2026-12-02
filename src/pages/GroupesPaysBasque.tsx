@@ -1,7 +1,7 @@
 import { UniverseHub } from "@/components/UniverseHub";
-import heroImg from "@/assets/gallery/duo-friends.jpg";
+import heroImg from "@/assets/evjf/evjf-8.jpg";
 import teamImg from "@/assets/gallery/surf-club.jpg";
-import evjfImg from "@/assets/gallery/duo-friends.jpg";
+import evjfImg from "@/assets/evjf/evjf-4.jpg";
 import evgImg from "@/assets/surf-anglet-lifestyle.jpg";
 import annivImg from "@/assets/gallery/surf-club.jpg";
 
@@ -15,7 +15,7 @@ const GroupesPaysBasque = () => {
       h1='Shooting de groupe au Pays Basque'
       intro='Ta team, ton EVJF, ton EVG ou ton anniversaire : la bande à l’eau ou sur la plage, des fous rires et une vraie photo de groupe.'
       heroImage={heroImg}
-      heroAlt='Amies qui rient au bord de l’océan'
+      heroAlt='Bande de copines qui courent dans l’eau du lac d’Hossegor'
       whatsapp={WHATSAPP}
       cards={[
         { title: 'TEAM', desc: 'Ton équipe, ton club ou tes collègues réunis à l’océan.', image: teamImg, alt: 'Groupe de surfeurs d’un club', to: '/groupes-pays-basque', href: wa("Bonjour Thom 🌊 Je souhaite organiser un shooting pour notre team / équipe au Pays Basque."), cta: 'Demander une séance team' },

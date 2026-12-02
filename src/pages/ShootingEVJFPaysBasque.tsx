@@ -4,20 +4,21 @@ import { Button } from "@/components/ui/button";
 import { Heart, Sparkles, Sun, Users, Camera, Clock, CalendarDays } from "lucide-react";
 import { MobileFixedCTA } from "@/components/MobileFixedCTA";
 import { DiscoverAlso, allLinks } from "@/components/DiscoverAlso";
+import heroImg from "@/assets/evjf/evjf-4.jpg";
+import detailImg from "@/assets/evjf/evjf-2.jpg";
+import silhouetteImg from "@/assets/evjf/evjf-8.jpg";
+import g1 from "@/assets/evjf/evjf-1.jpg";
+import g2 from "@/assets/evjf/evjf-3.jpg";
+import g3 from "@/assets/evjf/evjf-9.jpg";
+import g4 from "@/assets/evjf/evjf-6.jpg";
+import g5 from "@/assets/evjf/evjf-7.jpg";
+import g6 from "@/assets/evjf/evjf-5.jpg";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import heroImg from "@/assets/gallery/duo-friends.jpg";
-import detailImg from "@/assets/gallery/surfeuse-pink-board.jpg";
-import silhouetteImg from "@/assets/gallery/souvenir-surfeuse.jpg";
-import g1 from "@/assets/gallery/surfeuse-hossegor.jpg";
-import g3 from "@/assets/gallery/satisfaction-surfer.jpg";
-import g4 from "@/assets/gallery/photo-aquatique-artistique.jpg";
-import g5 from "@/assets/gallery/surf-night-girl.jpg";
-import g6 from "@/assets/gallery/surfer-ilbaritz.jpg";
 
 const WHATSAPP_URL = "https://wa.me/33695349187?text=Bonjour%20Thom%20%F0%9F%8C%8A%20Je%20souhaite%20organiser%20un%20shooting%20EVJF%20au%20Pays%20Basque.%20Voici%20nos%20disponibilit%C3%A9s%20%3A%20...";
 
@@ -93,7 +94,7 @@ const ShootingEVJFPaysBasque = () => {
               </Button>
             </div>
             <div className="rounded-2xl overflow-hidden shadow-2xl">
-              <img src={heroImg} alt="Shooting EVJF entre copines sur la plage du Pays Basque" width={1280} height={864} className="w-full h-auto object-cover" />
+              <img src={heroImg} alt="Shooting EVJF : la bande de copines éclate de rire sur la plage de Biarritz, phare en fond" width={1280} height={864} className="w-full h-auto object-cover" />
             </div>
           </div>
         </section>
@@ -113,7 +114,7 @@ const ShootingEVJFPaysBasque = () => {
         <section className="py-16 px-4">
           <div className="container mx-auto max-w-5xl grid md:grid-cols-2 gap-10 items-center">
             <div className="rounded-2xl overflow-hidden shadow-2xl order-2 md:order-1">
-              <img src={detailImg} alt="Future mariée entre copines sur la plage d'Anglet" loading="lazy" width={1280} height={864} className="w-full h-auto object-cover" />
+              <img src={detailImg} alt="La future mariée et sa meilleure amie au coucher du soleil à Biarritz" loading="lazy" width={1280} height={864} className="w-full h-auto object-cover" />
             </div>
             <div className="order-1 md:order-2 text-center md:text-left">
               <Sun className="w-10 h-10 text-golden mx-auto md:mx-0 mb-6" />
@@ -147,7 +148,7 @@ const ShootingEVJFPaysBasque = () => {
               </p>
             </div>
             <div className="rounded-2xl overflow-hidden shadow-2xl">
-              <img src={silhouetteImg} alt="Surfeuse en action - shooting EVJF Pays Basque" loading="lazy" width={1280} height={864} className="w-full h-auto object-cover" />
+              <img src={silhouetteImg} alt="Les copines courent dans l’eau du lac d’Hossegor" loading="lazy" width={1280} height={864} className="w-full h-auto object-cover" />
             </div>
           </div>
         </section>
@@ -164,11 +165,12 @@ const ShootingEVJFPaysBasque = () => {
             </div>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
               {[
-                { src: g1, alt: "Copines à la plage shooting EVJF Pays Basque" },
-                { src: g3, alt: "Future mariée et témoins sur la plage" },
-                { src: g4, alt: "Photo artistique EVJF dans l'eau à Biarritz" },
-                { src: g5, alt: "Ambiance EVJF en fin de journée au Pays Basque" },
-                { src: g6, alt: "Groupe de copines bord de mer Anglet" },
+                { src: g1, alt: "EVJF entre copines sur la Grande Plage de Biarritz, rocher en fond" },
+                { src: g2, alt: "Future mariée et sa témoin qui rient face au phare de Biarritz" },
+                { src: g3, alt: "Photo de groupe EVJF en maillot sur la plage du lac d’Hossegor" },
+                { src: g4, alt: "Yoga en paddle pendant un EVJF sur le lac d’Hossegor, photo depuis l’eau" },
+                { src: g5, alt: "Bataille d’eau entre copines au bord du lac d’Hossegor" },
+                { src: g6, alt: "Pause allongée sur les paddles, photo noir et blanc" },
               ].map((img, i) => (
                 <div key={i} className="aspect-square overflow-hidden rounded-xl shadow-lg group">
                   <img

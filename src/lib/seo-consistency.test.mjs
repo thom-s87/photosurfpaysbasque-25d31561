@@ -14,13 +14,20 @@ test("every public route uses the shared head", () => {
   for (const { path } of entries) {
     const file = path === "/" ? "index" : path.slice(1);
     const route = read(`src/routes/${file}.tsx`);
-    assert.match(route, new RegExp(`pageHead\\("${path.replace(/[/-]/g, "\\$&")}"\\)`), path);
+    assert.match(route, new RegExp(`pageHead\\("${path.replace(/[/-]/g, "\\$&")}"[,)]`), path);
   }
 });
 
 test("titles are unique and not too long", () => {
   assert.equal(new Set(titles).size, titles.length);
   for (const t of titles) assert.ok(t.length <= 70, t);
+});
+
+test("gift card page carries its FAQ and price range for search engines", () => {
+  const route = read("src/routes/carte-cadeau-surf-pays-basque.tsx");
+  assert.match(route, /faqJsonLd\(GIFT_FAQ\)/);
+  assert.match(route, /giftCardJsonLd\(/);
+  assert.match(read("public/llms.txt"), /idée cadeau/i);
 });
 
 test("sitemap lists exactly the indexable pages", () => {

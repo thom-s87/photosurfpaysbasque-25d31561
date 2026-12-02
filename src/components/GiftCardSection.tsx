@@ -12,7 +12,7 @@ export function GiftCardSection() {
       <div className="mx-auto max-w-5xl">
         <p className="mb-3 flex items-center justify-center gap-2 text-sm font-semibold text-primary"><Gift className="size-4" aria-hidden="true" /> Nouveauté</p>
         <h2 id="gift-card-heading" className="mb-4 text-center font-display text-4xl text-foreground md:text-5xl">Carte cadeau PhotoSurfPaysBasque</h2>
-        <p className="mx-auto mb-4 max-w-2xl text-center text-base leading-relaxed text-muted-foreground">Offre la séance de ton choix : surf, couple, grossesse, famille, groupe… Pack complet photos + vidéo.</p>
+        <p className="mx-auto mb-4 max-w-2xl text-center text-base leading-relaxed text-muted-foreground">L’idée cadeau originale du Pays Basque : offre la séance de ton choix, surf, couple, grossesse, famille, groupe… Pack complet photos + vidéo.</p>
         <p className="mb-8 text-center text-lg font-semibold text-primary">À partir de {giftCardPrice} (surf 1 h depuis la plage) · tu choisis la séance et ses options</p>
         <Link to="/carte-cadeau-surf-pays-basque" className="block overflow-hidden rounded-lg shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4" aria-label="Découvrir la carte cadeau surf au Pays Basque">
           <img src={giftCardImg} alt="Carte cadeau PhotoSurfPaysBasque : une séance photo + vidéo à offrir, valable sur toutes les prestations" width={1536} height={1024} loading="lazy" className="aspect-[3/2] h-auto w-full object-contain" />

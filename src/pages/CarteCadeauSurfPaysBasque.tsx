@@ -8,6 +8,8 @@ import giftCardImg from "@/assets/carte-cadeau-photosurf-pays-basque.jpg";
 import { giftCardPolicy, giftCardPrice, GIFT_CARD_WHATSAPP_URL } from "@/lib/gift-card-policy";
 import { useOnlineBooking } from "@/lib/booking/launch";
 import { BookingButtons } from "@/components/booking/BookingButtons";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { GIFT_FAQ, GIFT_IDEAS, GIFT_OCCASIONS } from "@/lib/gift-card-content";
 
 export default function CarteCadeauSurfPaysBasque() {
   const { visible } = useOnlineBooking();
@@ -28,9 +30,25 @@ export default function CarteCadeauSurfPaysBasque() {
           </figure>
 
           <section aria-labelledby="gift-includes" className="mt-12 border-t border-border pt-10">
-            <h2 id="gift-includes" className="mb-5 font-display text-3xl text-foreground">Un shooting photo surf à offrir</h2>
-            <p className="max-w-3xl leading-relaxed text-muted-foreground">Pour un anniversaire ou simplement pour faire plaisir, offre une séance photo surf sur les spots du Pays Basque. PhotoSurfPaysBasque capture les sessions à Anglet, Biarritz et sur la côte basque.</p>
-            <p className="mt-4 flex items-start gap-3 font-medium text-foreground"><Camera className="mt-1 size-5 shrink-0 text-primary" aria-hidden="true" /> Toutes les photos et la vidéo de la séance sont incluses dans la carte cadeau.</p>
+            <h2 id="gift-includes" className="mb-5 font-display text-3xl text-foreground">Une idée cadeau originale au Pays Basque</h2>
+            <p className="max-w-3xl leading-relaxed text-muted-foreground">Plutôt qu’un objet, offre un moment : une séance photo et vidéo avec Thom, photographe surf à Anglet, sur la plage ou dans l’océan, d’Hendaye à Seignosse. La personne qui reçoit la carte choisit son créneau, et repart avec toutes ses photos et la vidéo retouchées.</p>
+            <p className="mt-4 flex items-start gap-3 font-medium text-foreground"><Camera className="mt-1 size-5 shrink-0 text-primary" aria-hidden="true" /> Pack complet photos + vidéo, valable sur toutes les séances.</p>
+            <ul className="mt-6 flex flex-wrap gap-2" aria-label="Occasions">
+              {GIFT_OCCASIONS.map((o) => <li key={o} className="rounded-full border-2 border-foreground/80 bg-card px-3 py-1 text-sm font-semibold">{o}</li>)}
+            </ul>
+          </section>
+
+          <section aria-labelledby="gift-ideas" className="mt-10 border-t border-border pt-10">
+            <h2 id="gift-ideas" className="mb-6 font-display text-3xl text-foreground">Que peut-on offrir&nbsp;?</h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {GIFT_IDEAS.map((g) => (
+                <a key={g.title} href={g.path} className="price-card group block rounded-2xl bg-card p-5 transition-transform hover:-translate-y-0.5">
+                  <p className="mb-1 flex items-baseline justify-between gap-3 font-semibold text-foreground">{g.title}<span className="shrink-0 rounded-lg bg-golden px-2 py-0.5 text-sm font-bold text-[#111010]">dès {g.from}</span></p>
+                  <p className="text-sm leading-relaxed text-muted-foreground">{g.text}</p>
+                </a>
+              ))}
+            </div>
+            <p className="mt-6 rounded-xl bg-primary/10 p-4 text-sm font-medium text-foreground">🎄 Cadeau de Noël de dernière minute ? La carte arrive par e-mail juste après le paiement, prête à imprimer ou à glisser sous le sapin.</p>
           </section>
 
           <section aria-labelledby="gift-conditions" className="mt-10 border-t border-border pt-10">
@@ -56,6 +74,18 @@ export default function CarteCadeauSurfPaysBasque() {
                 <Button asChild size="lg" className="h-auto min-h-11 whitespace-normal rounded-full bg-gradient-sunset px-7 py-3 text-foreground hover:opacity-90"><a href={GIFT_CARD_WHATSAPP_URL} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" /> Demander ma carte cadeau</a></Button>
               </>
             )}
+          </section>
+
+          <section aria-labelledby="gift-faq" className="mt-10 border-t border-border pt-10">
+            <h2 id="gift-faq" className="mb-6 font-display text-3xl text-foreground">Questions fréquentes</h2>
+            <Accordion type="single" collapsible className="space-y-3">
+              {GIFT_FAQ.map((q, i) => (
+                <AccordionItem key={q.question} value={`q${i}`} className="rounded-xl border-0 bg-card/80 px-5">
+                  <AccordionTrigger className="text-left font-medium text-foreground hover:no-underline">{q.question}</AccordionTrigger>
+                  <AccordionContent className="leading-relaxed text-muted-foreground">{q.answer}</AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
           </section>
         </div>
       </main>

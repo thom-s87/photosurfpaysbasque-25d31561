@@ -181,7 +181,7 @@ export const SITE_PAGES: Readonly<Record<string, SitePage>> = Object.fromEntries
 export const ALL_PAGES: readonly SitePage[] = PAGES;
 
 export const absoluteUrl = (path: string) => (path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}`);
-const absoluteAsset = (src: string) => (src.startsWith("http") ? src : `${SITE_URL}${src.startsWith("/") ? "" : "/"}${src}`);
+export const absoluteAsset = (src: string) => (src.startsWith("http") ? src : `${SITE_URL}${src.startsWith("/") ? "" : "/"}${src}`);
 
 /** Home → pole → page. */
 export function breadcrumbTrail(path: string): SitePage[] {

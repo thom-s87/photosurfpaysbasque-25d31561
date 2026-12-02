@@ -625,3 +625,8 @@ body { line-height: 1.6; }
   .logo-splash-img, .splash-ribbon { animation: none; }
   .splash-drop, .splash-ring, .splash-foam { display: none; }
 }
+
+/* Price grid in the art direction: ink outline + offset shadow, ribbon tags. */
+.price-card { box-shadow: 0 0 0 3px #111010, 7px 7px 0 #111010; }
+.price-tag { box-shadow: inset 0 0 0 2px #111010, 2px 2px 0 #111010; }
+.price-card h3.font-display { font-size: 2.4rem; }

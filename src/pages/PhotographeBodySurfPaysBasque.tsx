@@ -1,5 +1,6 @@
 import { ONLINE_BOOKING_LIVE } from "@/lib/booking/launch";
 import { Header } from "@/components/Header";
+import { BookingLink, BookingLabel } from "@/components/booking/BookingLink";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Waves, MapPin, Camera, Users } from "lucide-react";
@@ -82,10 +83,7 @@ const PhotographeBodySurfPaysBasque = () => {
                 Le body surf, c'est le plaisir brut de la glisse, au plus près de l'eau et des sensations. Je shoote sur toute la côte d'Anglet, de la Petite Chambre d'Amour (VVF) jusqu'à La Barre, en passant par les Sables d'Or, Marinella, les Corsaires, la Madrague, les Dunes et les Cavaliers.
               </p>
               <Button size="lg" className="bg-golden hover:bg-golden/90 text-foreground px-7 py-4 min-[375px]:px-8 min-[375px]:py-5 md:px-10 md:py-6 text-base min-[375px]:text-lg md:text-xl font-bold rounded-full shadow-2xl hover:opacity-90 transition-opacity w-full sm:w-auto" asChild>
-                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-                  <WhatsAppIcon className="w-6 h-6 mr-3" />
-                  Réserver via WhatsApp
-                </a>
+                <BookingLink wa={WHATSAPP_URL} categorie="sportif"><BookingLabel iconClassName="w-6 h-6 mr-3" whatsappText="Réserver via WhatsApp" onlineText="Réserver en ligne" /></BookingLink>
               </Button>
             </div>
             <div className="rounded-2xl overflow-hidden shadow-2xl">
@@ -237,10 +235,7 @@ const PhotographeBodySurfPaysBasque = () => {
             </p>
             <div className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center">
               <Button size="lg" className="bg-golden hover:bg-golden/90 text-foreground px-7 py-4 min-[375px]:px-8 min-[375px]:py-5 md:px-10 md:py-6 text-base min-[375px]:text-lg md:text-xl font-bold rounded-full shadow-2xl hover:opacity-90 transition-opacity w-full sm:w-auto" asChild>
-                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-                  <WhatsAppIcon className="w-6 h-6 mr-3" />
-                  Réserver via WhatsApp
-                </a>
+                <BookingLink wa={WHATSAPP_URL} categorie="sportif"><BookingLabel iconClassName="w-6 h-6 mr-3" whatsappText="Réserver via WhatsApp" onlineText="Réserver en ligne" /></BookingLink>
               </Button>
               <Button size="lg" variant="outline" className="px-7 py-4 md:px-10 md:py-6 text-base md:text-xl font-bold rounded-full shadow-lg w-full sm:w-auto" asChild>
                 <a href="tel:+33695349187">
@@ -285,10 +280,7 @@ const PhotographeBodySurfPaysBasque = () => {
               Un message suffit. Je vérifie les conditions à Anglet et on s'organise dans l'heure.
             </p>
             <Button size="lg" className="bg-golden hover:bg-golden/90 text-foreground px-8 py-5 min-[375px]:px-10 min-[375px]:py-6 md:px-12 md:py-7 text-base min-[375px]:text-lg md:text-xl font-bold rounded-full shadow-2xl hover:opacity-90 transition-opacity w-full sm:w-auto" asChild>
-              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-                <WhatsAppIcon className="w-8 h-8 mr-3" />
-                Réserver via WhatsApp
-              </a>
+              <BookingLink wa={WHATSAPP_URL} categorie="sportif"><BookingLabel iconClassName="w-8 h-8 mr-3" whatsappText="Réserver via WhatsApp" onlineText="Réserver en ligne" /></BookingLink>
             </Button>
           </div>
         </section>

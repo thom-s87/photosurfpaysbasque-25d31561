@@ -1,5 +1,6 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { BookingLink, BookingLabel } from "@/components/booking/BookingLink";
 import { Button } from "@/components/ui/button";
 import { Waves, Target, Droplets, Trophy, Users } from "lucide-react";
 import { NatationContactForm } from "@/components/NatationContactForm";
@@ -89,10 +90,7 @@ const PhotographeNatationPaysBasque = () => {
               className="bg-golden hover:bg-golden/90 text-foreground px-7 py-4 min-[375px]:px-8 min-[375px]:py-5 md:px-10 md:py-6 text-base min-[375px]:text-lg md:text-xl font-bold rounded-full shadow-2xl hover:opacity-90 transition-opacity w-full sm:w-auto"
               asChild
             >
-              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-                <WhatsAppIcon className="w-6 h-6 mr-3" />
-                Réserver via WhatsApp
-              </a>
+              <BookingLink wa={WHATSAPP_URL} categorie="sportif"><BookingLabel iconClassName="w-6 h-6 mr-3" whatsappText="Réserver via WhatsApp" onlineText="Réserver en ligne" /></BookingLink>
             </Button>
           </div>
         </section>
@@ -204,10 +202,7 @@ const PhotographeNatationPaysBasque = () => {
               className="bg-golden hover:bg-golden/90 text-foreground px-7 py-4 min-[375px]:px-8 min-[375px]:py-5 md:px-10 md:py-6 text-base min-[375px]:text-lg md:text-xl font-bold rounded-full shadow-2xl hover:opacity-90 transition-opacity w-full sm:w-auto"
               asChild
             >
-              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-                <WhatsAppIcon className="w-6 h-6 mr-3" />
-                Réserver via WhatsApp
-              </a>
+              <BookingLink wa={WHATSAPP_URL} categorie="sportif"><BookingLabel iconClassName="w-6 h-6 mr-3" whatsappText="Réserver via WhatsApp" onlineText="Réserver en ligne" /></BookingLink>
             </Button>
           </div>
         </section>
@@ -253,10 +248,7 @@ const PhotographeNatationPaysBasque = () => {
               className="bg-golden hover:bg-golden/90 text-foreground px-8 py-5 min-[375px]:px-10 min-[375px]:py-6 md:px-12 md:py-7 text-base min-[375px]:text-lg md:text-xl font-bold rounded-full shadow-2xl hover:opacity-90 transition-opacity w-full sm:w-auto"
               asChild
             >
-              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-                <WhatsAppIcon className="w-6 h-6 md:w-8 md:h-8 mr-2 md:mr-3" />
-                Réserver via WhatsApp
-              </a>
+              <BookingLink wa={WHATSAPP_URL} categorie="sportif"><BookingLabel iconClassName="w-6 h-6 md:w-8 md:h-8 mr-2 md:mr-3" whatsappText="Réserver via WhatsApp" onlineText="Réserver en ligne" /></BookingLink>
             </Button>
           </div>
         </section>

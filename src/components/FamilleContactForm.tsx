@@ -1,3 +1,5 @@
+import { OnlineBookingBlock } from "@/components/booking/BookingLink";
+import { useOnlineBooking } from "@/lib/booking/launch";
 import { useState } from "react";
 import { Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -64,7 +66,7 @@ const ChipGroup = ({
   </div>
 );
 
-export const FamilleContactForm = () => {
+const FamilleContactFormWhatsApp = () => {
   const { toast } = useToast();
   const [prenom, setPrenom] = useState("");
   const [telephone, setTelephone] = useState("");
@@ -177,4 +179,10 @@ export const FamilleContactForm = () => {
       </div>
     </section>
   );
+};
+
+/** WhatsApp form before launch; online booking once it is live. */
+export const FamilleContactForm = () => {
+  const { visible } = useOnlineBooking();
+  return visible ? <OnlineBookingBlock categorie="famille" wa={WHATSAPP_URL} /> : <FamilleContactFormWhatsApp />;
 };

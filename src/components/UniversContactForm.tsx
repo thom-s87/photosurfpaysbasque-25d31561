@@ -1,3 +1,5 @@
+import { OnlineBookingBlock } from "@/components/booking/BookingLink";
+import { useOnlineBooking } from "@/lib/booking/launch";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 
 const WHATSAPP_URL = "https://wa.me/33695349187?text=Bonjour%20Thom%20%F0%9F%8C%8A%20Je%20souhaite%20r%C3%A9server%20une%20session%20photo%20surf%20au%20Pays%20Basque.%20Voici%20mes%20disponibilit%C3%A9s%20%3A%20...";
 
-export const UniversContactForm = () => {
+const UniversContactFormWhatsApp = () => {
   const { toast } = useToast();
   const [prenom, setPrenom] = useState("");
   const [contact, setContact] = useState("");
@@ -94,4 +96,10 @@ export const UniversContactForm = () => {
       </div>
     </section>
   );
+};
+
+/** WhatsApp form before launch; online booking once it is live. */
+export const UniversContactForm = () => {
+  const { visible } = useOnlineBooking();
+  return visible ? <OnlineBookingBlock categorie="famille" wa={WHATSAPP_URL} /> : <UniversContactFormWhatsApp />;
 };

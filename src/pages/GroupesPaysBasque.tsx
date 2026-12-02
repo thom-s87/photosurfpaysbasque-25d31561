@@ -16,6 +16,7 @@ const GroupesPaysBasque = () => {
       heroImage={heroImg}
       heroAlt='Bande de copines qui courent dans l’eau du lac d’Hossegor'
       whatsapp={WHATSAPP}
+      categorie="groupes"
       cards={[
         { title: 'TEAM', desc: 'Ton équipe, ton club ou tes collègues réunis à l’océan.', image: teamImg, alt: 'Groupe de surfeurs d’un club', to: '/groupes-pays-basque', href: wa("Bonjour Thom 🌊 Je souhaite organiser un shooting pour notre team / équipe au Pays Basque."), cta: 'Demander une séance team' },
         { title: 'EVJF · EVG', desc: 'La future mariée ou le futur marié et sa bande, sur le sable ou dans l’eau, jusqu’au yoga paddle à Hossegor.', image: evjfImg, alt: 'EVJF entre copines sur la plage de Biarritz', to: '/shooting-evjf-pays-basque', cta: 'Voir l’EVJF · EVG' },

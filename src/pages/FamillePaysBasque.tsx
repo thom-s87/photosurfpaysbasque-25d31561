@@ -17,6 +17,7 @@ const FamillePaysBasque = () => {
       heroImage={heroImg}
       heroAlt='Couple sur la plage au coucher du soleil'
       whatsapp={WHATSAPP}
+      categorie="famille"
       cards={[
         { title: 'COUPLE', desc: 'Une balade à deux au coucher du soleil, sans pose figée.', image: coupleImg, alt: 'Couple en balade au coucher du soleil sur la côte basque', to: '/famille-pays-basque', href: wa("Bonjour Thom 🌊 Je souhaite organiser un shooting couple au Pays Basque."), cta: 'Demander une séance couple' },
         { title: 'GROSSESSE', desc: 'Ventre rond sur le sable ou dans l’eau.', image: grossesseImg, alt: 'Femme enceinte au bord de l’océan', to: '/photographe-grossesse-pays-basque', cta: 'Voir la grossesse' },

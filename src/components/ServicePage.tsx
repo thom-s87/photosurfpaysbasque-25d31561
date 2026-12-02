@@ -8,6 +8,8 @@ import { MobileFixedCTA } from "@/components/MobileFixedCTA";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { DiscoverAlso, allLinks } from "@/components/DiscoverAlso";
 import { PlaceholderCard } from "@/components/PlaceholderCard";
+import { BookingLink, BookingLabel } from "@/components/booking/BookingLink";
+import type { Category } from "@/lib/booking/pricing";
 import { Button } from "@/components/ui/button";
 import {
   Accordion,
@@ -31,6 +33,8 @@ export interface ServicePageProps {
   heroImage?: string;
   heroAlt: string;
   whatsapp: string;
+  /** Category pre-selected on /reserver once online booking is live. */
+  categorie?: Category;
   galleryImages: { src?: string; alt?: string; placeholder?: boolean }[];
   process: { title: string; desc: string }[];
   pricing: ReactNode;
@@ -49,6 +53,7 @@ export const ServicePage = ({
   heroImage,
   heroAlt,
   whatsapp,
+  categorie = "sportif",
   galleryImages,
   process,
   pricing,
@@ -82,10 +87,7 @@ export const ServicePage = ({
                 className="bg-gradient-sunset text-foreground px-8 py-5 md:px-10 md:py-6 text-base md:text-lg font-bold rounded-full shadow-2xl hover:opacity-90 w-full sm:w-auto whitespace-normal"
                 asChild
               >
-                <a href={whatsapp} target="_blank" rel="noopener noreferrer">
-                  <WhatsAppIcon className="w-5 h-5 mr-2" />
-                  Réserver ma session
-                </a>
+                <BookingLink wa={whatsapp} categorie={categorie}><BookingLabel iconClassName="w-5 h-5 mr-2" whatsappText="Réserver ma session" onlineText="Réserver ma session" /></BookingLink>
               </Button>
             </div>
             <div className="rounded-2xl overflow-hidden shadow-2xl">
@@ -98,7 +100,7 @@ export const ServicePage = ({
                   className="w-full h-auto object-cover"
                 />
               ) : (
-                <div className="aspect-[4/3]"><PlaceholderCard whatsapp={whatsapp} message="Ta séance ici" /></div>
+                <div className="aspect-[4/3]"><PlaceholderCard categorie={categorie} whatsapp={whatsapp} message="Ta séance ici" /></div>
               )}
             </div>
           </div>
@@ -117,7 +119,7 @@ export const ServicePage = ({
               {galleryImages.map((img, i) => (
                 <div key={i} className="aspect-square overflow-hidden rounded-xl shadow-lg group">
                   {img.placeholder ? (
-                    <PlaceholderCard whatsapp={whatsapp} />
+                    <PlaceholderCard categorie={categorie} whatsapp={whatsapp} />
                   ) : (
                     <img
                       src={img.src}
@@ -173,10 +175,7 @@ export const ServicePage = ({
               className="bg-gradient-sunset text-foreground px-8 py-5 md:px-10 md:py-6 text-base md:text-lg font-bold rounded-full shadow-2xl hover:opacity-90 whitespace-normal"
               asChild
             >
-              <a href={whatsapp} target="_blank" rel="noopener noreferrer">
-                <WhatsAppIcon className="w-5 h-5 mr-2" />
-                Réserver ma session
-              </a>
+              <BookingLink wa={whatsapp} categorie={categorie}><BookingLabel iconClassName="w-5 h-5 mr-2" whatsappText="Réserver ma session" onlineText="Réserver ma session" /></BookingLink>
             </Button>
           </div>
         </section>
@@ -237,10 +236,7 @@ export const ServicePage = ({
               className="bg-background text-foreground px-8 py-5 md:px-10 md:py-6 text-base md:text-lg font-bold rounded-full shadow-2xl hover:opacity-90 whitespace-normal"
               asChild
             >
-              <a href={whatsapp} target="_blank" rel="noopener noreferrer">
-                <WhatsAppIcon className="w-5 h-5 mr-2" />
-                Réserver ma session
-              </a>
+              <BookingLink wa={whatsapp} categorie={categorie}><BookingLabel iconClassName="w-5 h-5 mr-2" whatsappText="Réserver ma session" onlineText="Réserver ma session" /></BookingLink>
             </Button>
           </div>
         </section>

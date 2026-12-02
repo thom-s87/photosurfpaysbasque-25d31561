@@ -1,3 +1,5 @@
+import { OnlineBookingBlock } from "@/components/booking/BookingLink";
+import { useOnlineBooking } from "@/lib/booking/launch";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,7 +14,7 @@ const moisOptions = ["3", "4", "5", "6", "7", "8", "9"];
 const typeSeanceOptions = ["Seule", "En couple", "En famille"];
 const lieuOptions = ["Plage", "Autre"];
 
-export const GrossesseContactForm = () => {
+const GrossesseContactFormWhatsApp = () => {
   const { toast } = useToast();
   const [prenom, setPrenom] = useState("");
   const [contact, setContact] = useState("");
@@ -185,4 +187,10 @@ export const GrossesseContactForm = () => {
       </div>
     </section>
   );
+};
+
+/** WhatsApp form before launch; online booking once it is live. */
+export const GrossesseContactForm = () => {
+  const { visible } = useOnlineBooking();
+  return visible ? <OnlineBookingBlock categorie="famille" wa={WHATSAPP_URL} /> : <GrossesseContactFormWhatsApp />;
 };

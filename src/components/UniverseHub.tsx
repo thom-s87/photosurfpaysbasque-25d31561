@@ -6,6 +6,9 @@ import { MobileFixedCTA } from "@/components/MobileFixedCTA";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { Button } from "@/components/ui/button";
 import type * as React from "react";
+import { BookingLink, BookingLabel } from "@/components/booking/BookingLink";
+import { useOnlineBooking } from "@/lib/booking/launch";
+import type { Category } from "@/lib/booking/pricing";
 
 export interface HubCard {
   title: string;
@@ -27,13 +30,15 @@ interface UniverseHubProps {
   heroAlt: string;
   cards: HubCard[];
   whatsapp: string;
+  /** Category pre-selected on /reserver once online booking is live. */
+  categorie?: Category;
   backLabel?: string;
   /** Optional block shown right after the cards (e.g. the partner club). */
   extra?: React.ReactNode;
 }
 
-function CardLink({ c, className, children, ...rest }: { c: HubCard; className: string; children: React.ReactNode; "aria-label"?: string }) {
-  if (c.href) return <a href={c.href} target="_blank" rel="noopener noreferrer" className={className} {...rest}>{children}</a>;
+function CardLink({ c, className, children, categorie, ...rest }: { c: HubCard; className: string; children: React.ReactNode; categorie?: Category; "aria-label"?: string }) {
+  if (c.href) return <BookingLink wa={c.href} categorie={categorie} className={className} {...rest}>{children}</BookingLink>;
   return <Link to={c.to} className={className} {...rest}>{children}</Link>;
 }
 
@@ -45,7 +50,9 @@ export const UniverseHub = ({
   heroAlt,
   cards,
   whatsapp,
+  categorie,
   backLabel = "Retour à l'accueil", extra }: UniverseHubProps) => {
+  const online = useOnlineBooking();
   return (
     <div className="min-h-screen bg-background pb-16 md:pb-0 overflow-x-hidden">
       <Header />
@@ -87,12 +94,12 @@ export const UniverseHub = ({
                 >
                   {c.placeholder ? (
                     // No photo of Thom's for this activity yet: plain card, the booking link stays below.
-                    <CardLink c={c} className="absolute inset-0 z-[1] bg-gradient-to-br from-blue-800 via-blue-600 to-cyan-500" aria-label={c.title}>
+                    <CardLink categorie={categorie} c={c} className="absolute inset-0 z-[1] bg-gradient-to-br from-blue-800 via-blue-600 to-cyan-500" aria-label={c.title}>
                       <div className="absolute inset-0 retro-grain opacity-40" />
                       <Camera className="absolute left-1/2 top-[30%] size-12 -translate-x-1/2 text-white/80" aria-hidden="true" />
                     </CardLink>
                   ) : (
-                    <CardLink c={c} className="absolute inset-0 z-[1]" aria-label={c.title}>
+                    <CardLink categorie={categorie} c={c} className="absolute inset-0 z-[1]" aria-label={c.title}>
                       <img
                         src={c.image}
                         alt={c.alt}
@@ -142,10 +149,11 @@ export const UniverseHub = ({
               className="bg-gradient-sunset text-foreground px-8 py-5 md:px-10 md:py-6 text-base md:text-lg font-bold rounded-full shadow-2xl hover:opacity-90"
               asChild
             >
-              <a href={whatsapp} target="_blank" rel="noopener noreferrer">
-                📸 Réserver via WhatsApp
-              </a>
+              <BookingLink wa={whatsapp} categorie={categorie}><BookingLabel iconClassName="w-5 h-5 mr-2" whatsappText="Réserver via WhatsApp" onlineText="Réserver en ligne" /></BookingLink>
             </Button>
+            {online.visible && (
+              <p className="mt-4 text-sm text-muted-foreground">Une question avant de réserver ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-foreground">Écris-moi sur WhatsApp</a></p>
+            )}
             <div className="mt-8">
               <Link
                 to="/#univers"

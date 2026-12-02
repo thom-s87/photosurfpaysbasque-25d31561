@@ -7,6 +7,24 @@ import { WHATSAPP_URL } from "@/lib/contact";
 import { Button } from "@/components/ui/button";
 import { CATEGORY_LABEL, euros, isConfigured, type Category } from "@/lib/booking/pricing";
 import { DELIVERY_DELAY } from "@/lib/booking/terms";
+import { POLES } from "@/lib/poles";
+
+const ACCENT: Record<Category, { bg: string; title: string }> = {
+  sportif: { bg: "#0e6e8c", title: "#f5e43e" },
+  famille: { bg: "#e0106f", title: "#fbf7ee" },
+  groupes: { bg: "#f5e43e", title: "#e0106f" },
+};
+
+/** Ribbon price tag: yellow for the beach, ocean blue for the water. */
+function PriceTag({ kind, cents }: { kind: "plage" | "eau"; cents: number }) {
+  const beach = kind === "plage";
+  return (
+    <span className={`price-tag inline-flex items-stretch overflow-hidden rounded-lg ${beach ? "bg-[#f5e43e]" : "bg-[#0e6e8c] text-white"}`}>
+      <span className={`flex items-center px-1.5 text-[10px] font-bold uppercase tracking-widest ${beach ? "bg-[#111010]/10" : "bg-white/15"}`}>{beach ? "Plage" : "Eau"}</span>
+      <span className="font-display da-plain px-2 py-1 text-xl leading-none">{euros(cents)}</span>
+    </span>
+  );
+}
 
 /** Tarifs section of the home page once online booking is live (replaces 45 €/h + packs). */
 export function TarifsReservation() {
@@ -39,34 +57,47 @@ export function TarifsReservation() {
           ))}
         </div>
         {offers.length > 0 && (
-          <div className="mb-12 grid gap-6 md:grid-cols-3">
-            {(["sportif", "famille", "groupes"] as Category[]).map((c) => {
+          <div className="mb-14 grid gap-8 md:grid-cols-3 md:gap-6">
+            {(["sportif", "famille", "groupes"] as Category[]).map((c, i) => {
               const sessions = [...new Set(offers.filter((o) => o.category === c).map((o) => o.session))];
               if (sessions.length === 0) return null;
+              const pole = POLES.find((p) => p.key === c);
+              const accent = ACCENT[c];
               return (
-                <div key={c} className="rounded-2xl bg-primary-foreground p-6 text-foreground">
-                  <p className="mb-3 font-display text-3xl">{CATEGORY_LABEL[c].toUpperCase()}</p>
-                  <ul className="divide-y divide-border">
+                <article key={c} className={`price-card flex flex-col overflow-hidden rounded-2xl bg-[#fbf7ee] text-[#111010] ${i === 1 ? "md:-translate-y-3" : ""}`}>
+                  <header className="relative h-28 overflow-hidden border-b-[3px] border-[#111010]">
+                    {pole && <img src={pole.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
+                    <div className="absolute inset-0" style={{ background: `linear-gradient(100deg, ${accent.bg} 0%, ${accent.bg}cc 45%, transparent 100%)` }} />
+                    <h3 className="font-display absolute bottom-3 left-5 text-4xl tracking-wide" style={{ color: accent.title }}>{CATEGORY_LABEL[c].toUpperCase()}</h3>
+                  </header>
+                  <ul className="flex flex-1 flex-col gap-4 p-5">
                     {sessions.map((name) => {
                       const plage = offers.find((o) => o.session === name && o.mode === "plage");
                       const eau = offers.find((o) => o.session === name && o.mode === "eau");
+                      const [label, duration] = name.split(" · ");
                       return (
-                        <li key={name} className="py-3">
-                          <p className="font-semibold">{name}</p>
-                          <p className="mt-1 flex flex-wrap gap-x-4 text-sm">
-                            {plage && <span>Plage <b className="text-base">{euros(plage.priceCents ?? 0)}</b></span>}
-                            {eau && <span>Eau <b className="text-base">{euros(eau.priceCents ?? 0)}</b></span>}
+                        <li key={name}>
+                          <p className="mb-2 flex flex-wrap items-baseline gap-x-2 font-semibold leading-snug">
+                            {label}{duration && <span className="rounded-full bg-[#111010] px-2 py-0.5 text-xs font-bold text-[#fbf7ee]">{duration}</span>}
                           </p>
+                          <div className="flex flex-wrap gap-2 lg:flex-nowrap">
+                            {plage && <PriceTag kind="plage" cents={plage.priceCents ?? 0} />}
+                            {eau && <PriceTag kind="eau" cents={eau.priceCents ?? 0} />}
+                          </div>
                         </li>
                       );
                     })}
                   </ul>
-                </div>
+                </article>
               );
             })}
           </div>
         )}
-        <p className="-mt-6 mb-10 text-center text-sm text-primary-foreground/70">Toujours le pack complet photos + vidéo, sans option · déplacement inclus à Anglet, Biarritz et Bayonne, de +5 € à +30 € ailleurs · adhérents Anglet Surf Club : −50 %.</p>
+        <ul className="mb-10 flex flex-wrap justify-center gap-3 text-sm font-semibold">
+          <li className="rounded-full border-2 border-golden px-4 py-1.5 text-golden">📸 Pack complet photos + vidéo, sans option</li>
+          <li className="rounded-full border-2 border-primary-foreground/40 px-4 py-1.5 text-primary-foreground">🚐 Déplacement inclus à Anglet, Biarritz, Bayonne · +5 à +30 € ailleurs</li>
+          <li className="rounded-full border-2 border-hot-pink bg-hot-pink px-4 py-1.5 text-white">🏄 Anglet Surf Club : −50 %</li>
+        </ul>
         <div className="flex justify-center">
           {online ? <BookingButtons tone="dark" className="items-center" /> : (
             <Button asChild size="lg" className="h-auto min-h-12 rounded-full bg-gradient-sunset px-8 py-3 text-base font-semibold text-foreground hover:opacity-90">

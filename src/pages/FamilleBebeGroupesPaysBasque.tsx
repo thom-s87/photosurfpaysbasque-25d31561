@@ -17,6 +17,7 @@ const FamilleBebeGroupesPaysBasque = () => {
       heroImage={heroImg}
       heroAlt="Famille et enfants à la plage au Pays Basque"
       whatsapp={WHATSAPP}
+      categorie="famille"
       cards={[
         {
           title: "FAMILLE À LA PLAGE",

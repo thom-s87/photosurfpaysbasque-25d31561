@@ -1,3 +1,4 @@
+import { BookingLink } from "@/components/booking/BookingLink";
 import { useState } from "react";
 import { Instagram, Menu, Phone, X } from "lucide-react";
 import { POLES } from "@/lib/poles";
@@ -85,7 +86,7 @@ export const Header = () => {
                 {p.items.map((it) => it.to ? (
                   <Link key={it.label} to={it.to} onClick={() => setOpen(false)} className="rounded-full border border-primary-foreground/25 px-3 py-1.5 text-sm">{it.label}</Link>
                 ) : (
-                  <a key={it.label} href={it.href} target="_blank" rel="noopener noreferrer" className="rounded-full border border-primary-foreground/25 px-3 py-1.5 text-sm">{it.label}</a>
+                  <BookingLink key={it.label} wa={it.href ?? ""} categorie={p.key} className="rounded-full border border-primary-foreground/25 px-3 py-1.5 text-sm">{it.label}</BookingLink>
                 ))}
               </div>
             </div>

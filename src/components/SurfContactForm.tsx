@@ -1,3 +1,5 @@
+import { OnlineBookingBlock } from "@/components/booking/BookingLink";
+import { useOnlineBooking } from "@/lib/booking/launch";
 import { useState } from "react";
 import { format } from "date-fns";
 import { CalendarIcon, Waves } from "lucide-react";
@@ -15,7 +17,7 @@ const WHATSAPP_URL = "https://wa.me/33695349187?text=Bonjour%20Thom%20%F0%9F%8C%
 const niveauOptions = ["Débutant", "Intermédiaire", "Confirmé"];
 const spotOptions = ["Petite Chambre d'Amour", "Les Cavaliers", "La Barre", "Les Sables d'Or", "Autre"];
 
-export const SurfContactForm = () => {
+const SurfContactFormWhatsApp = () => {
   const { toast } = useToast();
   const [prenom, setPrenom] = useState("");
   const [telephone, setTelephone] = useState("");
@@ -196,4 +198,10 @@ export const SurfContactForm = () => {
       </div>
     </section>
   );
+};
+
+/** WhatsApp form before launch; online booking once it is live. */
+export const SurfContactForm = () => {
+  const { visible } = useOnlineBooking();
+  return visible ? <OnlineBookingBlock categorie="sportif" wa={WHATSAPP_URL} /> : <SurfContactFormWhatsApp />;
 };

@@ -1,5 +1,6 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { BookingLink, BookingLabel } from "@/components/booking/BookingLink";
 import { Button } from "@/components/ui/button";
 import { MapPin, Waves, Camera, Clock, Users } from "lucide-react";
 import { SurfContactForm } from "@/components/SurfContactForm";
@@ -306,10 +307,7 @@ const PhotographeSurfCavaliersAnglet = () => {
               className="bg-golden hover:bg-golden/90 text-foreground px-12 py-8 text-2xl font-bold rounded-full shadow-2xl transform hover:scale-105 transition-all duration-300"
               asChild
             >
-              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-                <WhatsAppIcon className="w-8 h-8 mr-3" />
-                Réserver via WhatsApp
-              </a>
+              <BookingLink wa={WHATSAPP_URL} categorie="sportif"><BookingLabel iconClassName="w-8 h-8 mr-3" whatsappText="Réserver via WhatsApp" onlineText="Réserver en ligne" /></BookingLink>
             </Button>
           </div>
         </section>

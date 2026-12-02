@@ -10,7 +10,6 @@ import { SessionLibre } from "@/components/SessionLibre";
 import { Tarifs } from "@/components/Tarifs";
 import { GiftCardSection } from "@/components/GiftCardSection";
 import { Gallery } from "@/components/Gallery";
-import { Tirages } from "@/components/Tirages";
 import { GoogleReviews } from "@/components/GoogleReviews";
 import { FAQ } from "@/components/FAQ";
 import { SessionForm } from "@/components/SessionForm";
@@ -44,8 +43,6 @@ const Index = () => {
         <Tarifs />
         <GiftCardSection />
         <Gallery />
-        <SectionCTA />
-        <Tirages />
         <SectionCTA />
         <GoogleReviews />
         <FAQ />

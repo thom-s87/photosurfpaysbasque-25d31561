@@ -25,6 +25,7 @@ const ShootingBebeNageurPaysBasque = () => (
     heroImage={heroImg}
     heroAlt="Bébé nageur qui regarde l’objectif, dans les bras de sa maman, en piscine"
     whatsapp={WHATSAPP}
+    categorie="famille"
     galleryImages={[
       { src: b1, alt: "Bébé qui rit aux éclats dans le bassin" },
       { src: b2, alt: "Maman et bébé, fous rires dans l’eau" },
@@ -40,7 +41,7 @@ const ShootingBebeNageurPaysBasque = () => (
     ]}
     pricing={
       <>
-        {ONLINE_BOOKING_LIVE ? <>Pack complet photos + vidéo, prix selon le mode de prise de vue, affiché avant paiement sur la page <a href="/reserver" className="underline">Réserver une session</a>. Tirages premium disponibles.</> : <>Pack complet photos + vidéo, tarif bébé nageur détaillé dans les <a href="/#tarifs" className="underline">tarifs</a>. Tirages premium disponibles.</>}
+        {ONLINE_BOOKING_LIVE ? <>Pack complet photos + vidéo, prix selon le mode de prise de vue, affiché avant paiement sur la page <a href="/reserver" className="underline">Réserver une session</a>.</> : <>Pack complet photos + vidéo, tarif bébé nageur détaillé dans les <a href="/#tarifs" className="underline">tarifs</a>.</>}
       </>
     }
     discoverLinks={[allLinks.famille, allLinks.grossesse, allLinks.hubFamille]}

@@ -1,5 +1,6 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { BookingLink, BookingLabel } from "@/components/booking/BookingLink";
 import { Button } from "@/components/ui/button";
 import { MapPin, Waves } from "lucide-react";
 import { SurfContactForm } from "@/components/SurfContactForm";
@@ -59,7 +60,7 @@ const faqItems = [
   },
   {
     question: "Combien coûte une session photo de surf à Anglet ?",
-    answer: "Les tarifs varient selon la durée et le type de prestation (photo seule, vidéo, ou les deux). Contacte-moi directement sur WhatsApp pour un devis personnalisé. Chaque session est unique et adaptée aux conditions du jour.",
+    answer: "C'est toujours le pack complet photos + vidéo : 120 € la session d'1 h depuis la plage, 150 € dans l'eau (170 € / 200 € pour 1 h 30). Le déplacement est inclus à Anglet, Biarritz et Bayonne. Adhérents de l'Anglet Surf Club : −50 %.",
   },
 ];
 
@@ -106,10 +107,7 @@ const PhotographeSurfAnglet = () => {
               className="bg-golden hover:bg-golden/90 text-foreground px-7 py-4 min-[375px]:px-8 min-[375px]:py-5 md:px-10 md:py-6 text-base min-[375px]:text-lg md:text-xl font-bold rounded-full shadow-2xl hover:opacity-90 transition-opacity w-full sm:w-auto"
               asChild
             >
-              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-                <WhatsAppIcon className="w-6 h-6 mr-3" />
-                Réserver via WhatsApp
-              </a>
+              <BookingLink wa={WHATSAPP_URL} categorie="sportif"><BookingLabel iconClassName="w-6 h-6 mr-3" whatsappText="Réserver via WhatsApp" onlineText="Réserver en ligne" /></BookingLink>
             </Button>
           </div>
         </section>
@@ -273,10 +271,7 @@ const PhotographeSurfAnglet = () => {
               className="bg-golden hover:bg-golden/90 text-foreground px-7 py-4 min-[375px]:px-8 min-[375px]:py-5 md:px-10 md:py-6 text-base min-[375px]:text-lg md:text-xl font-bold rounded-full shadow-2xl hover:opacity-90 transition-opacity w-full sm:w-auto"
               asChild
             >
-              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-                <WhatsAppIcon className="w-6 h-6 mr-3" />
-                Réserver via WhatsApp
-              </a>
+              <BookingLink wa={WHATSAPP_URL} categorie="sportif"><BookingLabel iconClassName="w-6 h-6 mr-3" whatsappText="Réserver via WhatsApp" onlineText="Réserver en ligne" /></BookingLink>
             </Button>
           </div>
         </section>
@@ -335,10 +330,7 @@ const PhotographeSurfAnglet = () => {
               className="bg-golden hover:bg-golden/90 text-foreground px-8 py-5 min-[375px]:px-10 min-[375px]:py-6 md:px-12 md:py-7 text-base min-[375px]:text-lg md:text-xl font-bold rounded-full shadow-2xl hover:opacity-90 transition-opacity w-full sm:w-auto"
               asChild
             >
-              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-                <WhatsAppIcon className="w-8 h-8 mr-3" />
-                Réserver via WhatsApp
-              </a>
+              <BookingLink wa={WHATSAPP_URL} categorie="sportif"><BookingLabel iconClassName="w-8 h-8 mr-3" whatsappText="Réserver via WhatsApp" onlineText="Réserver en ligne" /></BookingLink>
             </Button>
           </div>
         </section>

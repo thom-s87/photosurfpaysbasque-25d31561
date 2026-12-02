@@ -32,6 +32,11 @@ export default function Reserver() {
   const [error, setError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [cancelled, setCancelled] = useState(false);
+  const [focusCat, setFocusCat] = useState<Category | null>(null);
+  useEffect(() => {
+    const c = new URLSearchParams(window.location.search).get("categorie");
+    if (c && (CATEGORIES as string[]).includes(c)) setFocusCat(c as Category);
+  }, []);
   useEffect(() => {
     const token = new URLSearchParams(window.location.search).get("annule");
     if (!token) return;
@@ -79,7 +84,7 @@ export default function Reserver() {
 
       <Step n={1} title="Ta séance">
         <div className="grid gap-5">
-          {CATEGORIES.map((c) => {
+          {(focusCat ? [focusCat, ...CATEGORIES.filter((x) => x !== focusCat)] : CATEGORIES).map((c) => {
             const sessions = [...new Set(offers.filter((o) => o.category === c).map((o) => o.session))];
             if (sessions.length === 0) return null;
             return (

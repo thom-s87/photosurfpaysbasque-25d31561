@@ -1,3 +1,4 @@
+import { BookingLink } from "@/components/booking/BookingLink";
 import { ArrowRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { POLES } from "@/lib/poles";
@@ -28,7 +29,7 @@ export const Poles = () => (
                     {it.to ? (
                       <Link to={it.to} className="inline-flex min-h-10 items-center rounded-full border border-primary-foreground/25 px-4 text-sm font-medium hover:border-golden hover:text-golden">{it.label}</Link>
                     ) : (
-                      <a href={it.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center rounded-full border border-primary-foreground/25 px-4 text-sm font-medium hover:border-golden hover:text-golden">{it.label}</a>
+                      <BookingLink wa={it.href ?? ""} categorie={p.key} className="inline-flex min-h-10 items-center rounded-full border border-primary-foreground/25 px-4 text-sm font-medium hover:border-golden hover:text-golden">{it.label}</BookingLink>
                     )}
                   </li>
                 ))}

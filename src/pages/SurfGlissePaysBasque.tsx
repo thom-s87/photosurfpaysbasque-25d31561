@@ -17,6 +17,7 @@ const SurfGlissePaysBasque = () => {
       heroImage={heroImg}
       heroAlt="Surf de nuit féminin au Pays Basque"
       whatsapp={WHATSAPP}
+      categorie="sportif"
       cards={[
         {
           title: "SURF",

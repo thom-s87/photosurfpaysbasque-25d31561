@@ -16,6 +16,7 @@ const SportsAquatiquesPaysBasque = () => {
       heroImage={heroImg}
       heroAlt="Photographe sports aquatiques au Pays Basque"
       whatsapp={WHATSAPP}
+      categorie="sportif"
       cards={[
         {
           title: "NATATION",

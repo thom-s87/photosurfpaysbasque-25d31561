@@ -1,3 +1,5 @@
+import { OnlineBookingBlock } from "@/components/booking/BookingLink";
+import { useOnlineBooking } from "@/lib/booking/launch";
 import { useState } from "react";
 import { Waves } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -46,7 +48,7 @@ const ChipGroup = ({
   </div>
 );
 
-export const NatationContactForm = () => {
+const NatationContactFormWhatsApp = () => {
   const { toast } = useToast();
   const [prenom, setPrenom] = useState("");
   const [telephone, setTelephone] = useState("");
@@ -155,4 +157,10 @@ export const NatationContactForm = () => {
       </div>
     </section>
   );
+};
+
+/** WhatsApp form before launch; online booking once it is live. */
+export const NatationContactForm = () => {
+  const { visible } = useOnlineBooking();
+  return visible ? <OnlineBookingBlock categorie="sportif" wa={WHATSAPP_URL} /> : <NatationContactFormWhatsApp />;
 };

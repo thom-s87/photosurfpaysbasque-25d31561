@@ -18,6 +18,7 @@ const SportifPaysBasque = () => {
       heroImage={heroImg}
       heroAlt='Surfeuse sur une vague au Pays Basque'
       whatsapp={WHATSAPP}
+      categorie="sportif"
       extra={<ClubPartenaire />}
       cards={[
         { title: 'SURF', desc: 'Ta session sur les spots d’Anglet et de la côte.', image: surfImg, alt: 'Surfeur à Anglet', to: '/photographe-surf-anglet', cta: 'Voir le surf' },

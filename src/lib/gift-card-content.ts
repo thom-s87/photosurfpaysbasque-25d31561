@@ -28,6 +28,10 @@ export const GIFT_FAQ: { question: string; answer: string }[] = [
     answer: `Une séance photo et vidéo avec un photographe surf, sur la plage ou dans l’océan, à Anglet, Biarritz ou ailleurs sur la côte basque. La carte cadeau PhotoSurfPaysBasque est valable sur toutes les séances : surf, couple, grossesse, famille, bébé nageur, EVJF, EVG et groupes, à partir de ${eur(GIFT_LOW_CENTS)}.`,
   },
   {
+    question: "Quel cadeau offrir à un surfeur ou une surfeuse ?",
+    answer: `Une carte cadeau surf PhotoSurfPaysBasque : une session photo et vidéo de ses vagues, depuis la plage au téléobjectif ou dans l’eau à côté de lui, à Anglet, Biarritz ou Hossegor. Dès ${eur(GIFT_LOW_CENTS)} pour 1 h depuis la plage, toutes les photos et la vidéo retouchées incluses. Le cadeau que tout surfeur rêve de recevoir : se voir enfin surfer.`,
+  },
+  {
     question: "Combien coûte la carte cadeau ?",
     answer: `À partir de ${eur(GIFT_LOW_CENTS)} pour une session surf d’1 h depuis la plage. Tu choisis toi-même la séance et ses options (plage ou eau, durée, type de séance) : le prix s’affiche avant de payer. C’est toujours le pack complet photos + vidéo, sans supplément caché ; seul le déplacement hors Anglet, Biarritz et Bayonne se règle le jour de la séance.`,
   },

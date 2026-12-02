@@ -32,6 +32,7 @@ export default function CarteCadeauSurfPaysBasque() {
           <section aria-labelledby="gift-includes" className="mt-12 border-t border-border pt-10">
             <h2 id="gift-includes" className="mb-5 font-display text-3xl text-foreground">Une idée cadeau originale au Pays Basque</h2>
             <p className="max-w-3xl leading-relaxed text-muted-foreground">Plutôt qu’un objet, offre un moment : une séance photo et vidéo avec Thom, photographe surf à Anglet, sur la plage ou dans l’océan, d’Hendaye à Seignosse. La personne qui reçoit la carte choisit son créneau, et repart avec toutes ses photos et la vidéo retouchées.</p>
+            <p className="mt-4 max-w-3xl leading-relaxed text-muted-foreground"><strong className="text-foreground">Carte cadeau surf pour un surfeur ou une surfeuse :</strong> ses plus belles vagues en photo et en vidéo, depuis le sable ou dans l’eau à côté de lui. Le cadeau que tout surfeur rêve de recevoir : se voir enfin surfer.</p>
             <p className="mt-4 flex items-start gap-3 font-medium text-foreground"><Camera className="mt-1 size-5 shrink-0 text-primary" aria-hidden="true" /> Pack complet photos + vidéo, valable sur toutes les séances.</p>
             <ul className="mt-6 flex flex-wrap gap-2" aria-label="Occasions">
               {GIFT_OCCASIONS.map((o) => <li key={o} className="rounded-full border-2 border-foreground/80 bg-card px-3 py-1 text-sm font-semibold">{o}</li>)}

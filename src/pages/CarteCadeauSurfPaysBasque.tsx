@@ -23,7 +23,7 @@ export default function CarteCadeauSurfPaysBasque() {
           <p className="mx-auto mb-4 max-w-2xl text-center text-base leading-relaxed text-muted-foreground md:text-lg">Ton shooting photo surf. Pack complet : toutes les photos et la vidéo incluses.</p>
           <p className="mb-8 text-center text-xl font-semibold text-primary">{giftCardDuration} de shooting · {giftCardPrice}</p>
           <figure>
-            <img src={giftCardImg} alt="Carte cadeau PhotoSurfPaysBasque avec un surfeur dans une vague : ton shooting photo surf, photos et vidéo incluses" width={1536} height={1024} fetchPriority="high" className="aspect-[3/2] h-auto w-full rounded-lg object-contain shadow-xl" />
+            <img src={giftCardImg} alt="Carte cadeau PhotoSurfPaysBasque avec un surfeur dans une vague : une séance photo + vidéo à offrir, valable sur toutes les prestations" width={1536} height={1024} fetchPriority="high" className="aspect-[3/2] h-auto w-full rounded-lg object-contain shadow-xl" />
             <figcaption className="mt-3 text-center text-xs text-muted-foreground">Exemple de carte cadeau PhotoSurfPaysBasque.</figcaption>
           </figure>
 

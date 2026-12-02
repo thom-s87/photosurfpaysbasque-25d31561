@@ -51,7 +51,7 @@ export async function loadSettings(): Promise<BookingSettings> {
     giftCardValidityBasis: data.gift_card_validity_basis,
     weatherGraceDays: data.weather_grace_days,
     // The club code itself never leaves the server.
-    zoneLock: data.zone_lock ?? "day",
+    zoneLock: data.zone_lock ?? "half_day",
     halfDaySplit: String(data.half_day_split ?? "13:00").slice(0, 5),
     groupTravelFree: data.group_travel_free ?? true,
     club: { name: data.club_name, discountPercent: data.club_discount_percent, enabled: !!data.club_code && data.club_discount_percent > 0 },
@@ -266,6 +266,18 @@ export async function bookingBySession(sessionId: string) {
 // ---------------------------------------------------------------------------
 export interface GiftCardInput {
   offerId: string; recipientFirstName: string; buyerEmail: string; origin?: string | undefined;
+  /** Optional club member code: the card is sold at the member price. */
+  clubCode?: string | undefined;
+}
+
+/** Club discount for a gift card, checked against the code stored server-side. */
+async function giftClubDiscount(code: string | undefined, priceCents: number): Promise<number> {
+  const c = code?.trim();
+  if (!c) return 0;
+  const { data, error } = await db().from("booking_settings").select("club_code, club_discount_percent").eq("id", 1).single();
+  if (error) throw error;
+  if (!data.club_code || data.club_discount_percent <= 0 || c.toUpperCase() !== String(data.club_code).trim().toUpperCase()) throw new Error("CLUB_CODE_INVALID");
+  return Math.round((priceCents * data.club_discount_percent) / 100);
 }
 
 export const COMMITTED_OFFER_ID = "cadeau-180-photos-video";
@@ -279,12 +291,14 @@ export async function startGiftCardCheckout(input: GiftCardInput, opts: { admin?
     (offer.active || (opts.admin === true && offer.id === COMMITTED_OFFER_ID));
   if (!offer || !allowed || offer.priceCents == null) throw new Error("OFFER_UNAVAILABLE");
   const deliverables: Deliverables = deliverableChoices(offer).includes(PACK) ? PACK : (deliverableChoices(offer)[0] as Deliverables);
+  const clubDiscount = offer.id === COMMITTED_OFFER_ID ? 0 : await giftClubDiscount(input.clubCode, offer.priceCents);
+  const amount = offer.priceCents - clubDiscount;
   // Unique code; retry on the (very unlikely) collision.
   let card: { id: string; code: string } | null = null;
   for (let i = 0; i < 5 && !card; i++) {
     const { data, error } = await db().from("gift_cards").insert({
       code: generateGiftCode(), offer_id: offer.id, mode: offer.mode, deliverables,
-      offer_label: offer.label, duration_minutes: offer.durationMinutes, price_cents: offer.priceCents,
+      offer_label: offer.label, duration_minutes: offer.durationMinutes, price_cents: amount, club_discount_cents: clubDiscount,
       recipient_first_name: input.recipientFirstName, buyer_email: input.buyerEmail.toLowerCase(),
     }).select("id, code").single();
     if (!error) card = data;
@@ -295,8 +309,8 @@ export async function startGiftCardCheckout(input: GiftCardInput, opts: { admin?
   const origin = siteOrigin(input.origin);
   const session = await createCheckoutSession({
     name: `Carte cadeau · ${offer.label}`,
-    description: `Pour ${input.recipientFirstName} · ${MODE_LABEL[offer.mode]} · ${DELIVERABLES_LABEL[deliverables]}${offer.durationMinutes ? ` · ${durationLabel(offer.durationMinutes)}` : ""}`,
-    amountCents: offer.priceCents,
+    description: `Pour ${input.recipientFirstName}${clubDiscount > 0 ? " · tarif adhérent club" : ""} · ${MODE_LABEL[offer.mode]} · ${DELIVERABLES_LABEL[deliverables]}${offer.durationMinutes ? ` · ${durationLabel(offer.durationMinutes)}` : ""}`,
+    amountCents: amount,
     email: input.buyerEmail,
     successUrl: `${origin}/carte-cadeau-confirmee?session_id={CHECKOUT_SESSION_ID}`,
     cancelUrl: `${origin}/offrir?annule=1`,
@@ -311,7 +325,7 @@ export async function startGiftCardCheckout(input: GiftCardInput, opts: { admin?
 
 export type GiftCardRow = {
   id: string; code: string; offer_id: string; offer_label: string; mode: Mode; deliverables: Deliverables; duration_minutes: number | null;
-  price_cents: number; recipient_first_name: string; buyer_email: string; status: string; expires_at: string | null;
+  price_cents: number; club_discount_cents?: number | null; recipient_first_name: string; buyer_email: string; status: string; expires_at: string | null;
   purchased_at: string | null; card_sent_at: string | null; booking_id: string | null;
 };
 
@@ -326,6 +340,7 @@ export function giftCardView(c: GiftCardRow) {
     deliverables: DELIVERABLES_LABEL[c.deliverables],
     duration: c.duration_minutes ? durationLabel(c.duration_minutes) : null,
     price: euros(c.price_cents),
+    clubMember: (c.club_discount_cents ?? 0) > 0,
     expiresAt: c.expires_at,
     expiresLabel: c.expires_at ? formatGiftCardExpiry(new Date(c.expires_at)) : null,
   };
@@ -432,7 +447,7 @@ export function giftCardHtml(v: ReturnType<typeof giftCardView>) {
   return `<div style="border:4px solid #111;border-radius:14px;background:#fff;padding:22px;margin:8px 0 18px">
 <p style="margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#e0106f;font-weight:bold">Carte cadeau · PhotoSurfPaysBasque</p>
 <p style="font-size:24px;font-weight:bold;margin:10px 0 4px">Pour ${esc(v.recipient)}</p>
-<p style="margin:0 0 14px;font-size:16px">${esc(v.prestation)}</p>
+<p style="margin:0 0 14px;font-size:16px">${esc(v.prestation)}</p>${v.clubMember ? '<p style="margin:-8px 0 14px;font-size:13px;opacity:.8">Tarif adhérent club · carte du club à présenter le jour de la séance</p>' : ""}
 <table style="border-collapse:collapse;font-size:15px">
 ${row("Prise de vue", esc(v.mode))}
 ${row("Livrables", esc(v.deliverables))}

@@ -160,6 +160,12 @@ do $$ declare b bookings; begin
   b := hold_booking('surf-1h-plage', 'photos_video', (select v from t where k='x') + interval '25 days', 'C', 'c@ex.fr', '1', 1, 'x', null, 'tarnos-ondres-boucau', ' asc2027 ');
   assert b.club_discount_cents = 6000 and b.price_cents = 6500 and b.deposit_cents = 1950, 'club ' || b.price_cents || '/' || b.deposit_cents;
 end $$;
+-- gift card bought at the club member price keeps its discount on record
+do $$ begin
+  insert into gift_cards (code, offer_id, mode, deliverables, offer_label, duration_minutes, price_cents, club_discount_cents, recipient_first_name, buyer_email)
+  values ('PSPB-CLUB-0001', 'couple-plage', 'plage', 'photos_video', 'Couple 1 h', 60, 9000, 9000, 'C', 'c@ex.fr');
+  assert (select club_discount_cents from gift_cards where code = 'PSPB-CLUB-0001') = 9000;
+end $$;
 -- gift card outside the included area: travel left to pay on the day
 do $$ declare b bookings; begin
   insert into gift_cards (code, offer_id, mode, deliverables, offer_label, duration_minutes, price_cents, recipient_first_name, buyer_email, status, purchased_at, expires_at)
@@ -167,6 +173,9 @@ do $$ declare b bookings; begin
   b := redeem_gift_card('PSPB-ZONE-0001', (select v from t where k='x') + interval '26 days', 'Z', 'z@ex.fr', '1', 1, 'x', null, 'saint-jean-hossegor');
   assert b.paid_cents = 12000 and b.balance_cents = 2000 and b.travel_cents = 2000, 'gift travel ' || b.balance_cents;
 end $$;
+-- default is half-day grouping (Thom, 02/12/2026); the day mode is tested here
+do $$ begin assert (select zone_lock from booking_settings where id = 1) = 'half_day', 'default zone_lock'; end $$;
+update booking_settings set zone_lock = 'day';
 -- sector grouping (day): Hossegor in the morning keeps the day for Hossegor, travel offered after the first one
 do $$ declare b bookings; d timestamptz := (select v from t where k='x') + interval '30 days'; begin
   b := hold_booking('surf-1h-plage', 'photos_video', d, 'H1', 'h1@ex.fr', '1', 1, 'x', null, 'saint-jean-hossegor', null);

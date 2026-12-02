@@ -19,12 +19,17 @@ export default function OffrirSeance() {
   const [mode, setMode] = useState<Mode | null>(null);
   const [recipient, setRecipient] = useState("");
   const [email, setEmail] = useState("");
+  const [clubCode, setClubCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const offers = useMemo(() => (catalog?.offers ?? []).filter((o) => o.giftable && o.priceCents != null), [catalog]);
   const sessionOffers = offers.filter((o) => o.session === session);
   const offer = sessionOffers.find((o) => o.mode === mode) ?? null;
   const months = catalog?.giftCardValidityMonths ?? giftCardPolicy.validityMonths;
+  const club = catalog?.club;
+  const withClub = !!club?.enabled && clubCode.trim().length > 0;
+  const clubDiscount = offer?.priceCents != null && withClub ? Math.round((offer.priceCents * (club?.discountPercent ?? 0)) / 100) : 0;
+  const total = offer?.priceCents != null ? offer.priceCents - clubDiscount : null;
 
   if (!catalog) return <BookingShell kicker="Carte cadeau" title="Offrir une séance"><p className="flex items-center gap-2 text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Chargement…</p></BookingShell>;
   if (!catalog.open || offers.length === 0) {
@@ -38,15 +43,16 @@ export default function OffrirSeance() {
   const submit = async () => {
     if (!offer || !valid) return;
     setBusy(true); setError(null);
-    const r = await startGiftCard({ data: { offerId: offer.id, recipientFirstName: recipient.trim(), buyerEmail: email.trim(), origin: window.location.origin, apercu } })
+    const r = await startGiftCard({ data: { offerId: offer.id, recipientFirstName: recipient.trim(), buyerEmail: email.trim(), clubCode: withClub ? clubCode.trim() : undefined, origin: window.location.origin, apercu } })
       .catch(() => ({ ok: false as const, code: null, message: "Une erreur est survenue. Réessaie ou écris-moi sur WhatsApp." }));
     if (r.ok) { window.location.assign(r.url); return; }
     setBusy(false); setError(r.message);
+    if (r.code === "CLUB_CODE_INVALID") setClubCode("");
   };
 
   return (
     <BookingShell kicker="Carte cadeau" title="Offrir une séance" testMode={catalog.testMode}
-      intro={<p>Choisis la prestation, sans date : la personne qui reçoit la carte choisira elle-même son créneau. Tu reçois par e-mail une carte prête à imprimer ou à transférer.</p>}>
+      intro={<p>Valable sur toutes mes prestations, y compris au tarif adhérent du club. Choisis la prestation, sans date : la personne qui reçoit la carte choisira elle-même son créneau. Tu reçois par e-mail une carte prête à imprimer ou à transférer.</p>}>
       <Step n={1} title="La prestation">
         <div className="grid gap-6">
           {(["sportif", "famille", "groupes"] as Category[]).map((c) => {
@@ -79,7 +85,8 @@ export default function OffrirSeance() {
             <SummaryRow label="Contenu" value={PACK_LABEL} />
             {offer.durationMinutes && <SummaryRow label="Durée" value={durationLabel(offer.durationMinutes)} />}
             <SummaryRow label="Validité" value={`${months} mois à compter de l’achat`} />
-            <SummaryRow label="À payer (total)" value={euros(offer.priceCents)} strong />
+            {clubDiscount > 0 && <SummaryRow label={`Tarif adhérent ${club?.name ?? "club"}`} value={`−${euros(clubDiscount)}`} />}
+            <SummaryRow label="À payer (total)" value={euros(total ?? offer.priceCents)} strong />
           </dl>
         )}
       </Step>
@@ -88,11 +95,18 @@ export default function OffrirSeance() {
           <div><Label htmlFor="g-recipient">Prénom de la personne qui reçoit</Label><Input id="g-recipient" className="mt-1 h-11 text-base" value={recipient} onChange={(e) => setRecipient(e.target.value)} maxLength={40} /></div>
           <div><Label htmlFor="g-email">Ton e-mail (pour recevoir la carte)</Label><Input id="g-email" type="email" autoComplete="email" className="mt-1 h-11 text-base" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
         </div>
+        {club?.enabled && (
+          <div className="mt-4">
+            <Label htmlFor="g-club">La personne est adhérente {club.name} ? Code adhérent (−{club.discountPercent} %)</Label>
+            <Input id="g-club" className="mt-1 h-11 uppercase placeholder:normal-case" value={clubCode} onChange={(e) => setClubCode(e.target.value)} autoComplete="off" placeholder="Laisse vide sinon" />
+            <p className="mt-1 text-sm text-muted-foreground">Elle montrera sa carte du club le jour de la séance.</p>
+          </div>
+        )}
       </Step>
       <section className="border-t border-border pt-8">
         {error && <p role="alert" className="mb-4 rounded-lg bg-destructive/10 p-4 text-sm text-destructive">{error}</p>}
         <Button size="lg" disabled={!valid || busy} onClick={submit} className="h-auto min-h-12 w-full rounded-full bg-gradient-sunset px-8 py-3 text-base font-semibold text-foreground hover:opacity-90 sm:w-auto">
-          {busy ? <Loader2 className="animate-spin" /> : <Lock />} {offer?.priceCents != null ? `Payer ${euros(offer.priceCents)}` : "Payer"}
+          {busy ? <Loader2 className="animate-spin" /> : <Lock />} {total != null ? `Payer ${euros(total)}` : "Payer"}
         </Button>
         <p className="mt-3 flex items-start gap-2 text-sm text-muted-foreground"><Gift className="mt-0.5 size-4 shrink-0" /> Non remboursable, sous réserve des droits légaux. Un report météo conserve toujours le droit à la séance.</p>
       </section>

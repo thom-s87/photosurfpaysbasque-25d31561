@@ -83,7 +83,7 @@ Supabase Auth : autoriser `…/admin` comme URL de redirection pour le lien de c
 
 ## Regroupement par secteur (30/11)
 
-- Réglage `zone_lock` dans /admin : `day` (par défaut) = dès qu’une séance est réservée dans un secteur, le reste de la journée n’est proposé que dans ce secteur ; `half_day` = idem par matin / après-midi (coupure `half_day_split`, 13:00 par défaut) ; `off` = pas de regroupement.
+- Réglage `zone_lock` dans /admin : `half_day` (par défaut, choix de Thom le 02/12/2026) = dès qu’une séance est réservée dans un secteur, le reste de la demi-journée (matin / après-midi, coupure `half_day_split`, 13:00 par défaut) n’est proposé que dans ce secteur ; `day` = idem sur la journée entière ; `off` = pas de regroupement.
 - `group_travel_free` (oui par défaut) : le déplacement est offert aux séances suivantes du même secteur dans la même période (règle du document de départ).
 - Calendrier : les autres secteurs ne voient plus ces jours ; le secteur concerné voit un point jaune et « Déplacement offert ».
 - Base de données : `check_zone_period()` verrouille la période (verrou transactionnel) avant d’accepter une séance ; testé avec 8 réservations simultanées dans deux secteurs → un seul secteur obtient la journée. Les paiements abandonnés ne bloquent plus la journée.
@@ -116,3 +116,10 @@ Supabase Auth : autoriser `…/admin` comme URL de redirection pour le lien de c
 - EVJF : 9 photos de Thom (Biarritz + lac d’Hossegor) recadrées en 3:2 et étalonnées pareil (src/assets/evjf), sur les pages EVJF, Groupes, Famille-bébé-groupes et la carte Groupes de l’accueil.
 - Bébé nageur : 6 images tirées de la vidéo de Thom (logo « swim » du bonnet flouté), src/assets/bebe-nageur.
 - Photos encore à remplacer : anniversaire, famille dans l’eau, couple (hors grossesse), EVG plus tard.
+
+
+## Cartes cadeaux : toutes prestations, tarif club (02/12/2026)
+
+- Une carte cadeau peut être achetée pour n’importe quelle prestation active (sport, couple, grossesse, famille, bébé nageur, groupes).
+- Si la personne qui reçoit est adhérente du club, l’acheteur saisit le code adhérent : la carte est vendue −50 % (montant payé dans `gift_cards.price_cents`, remise dans `club_discount_cents`). Le code est vérifié côté serveur, jamais exposé. La carte, l’e-mail et la page d’utilisation rappellent de présenter la carte du club le jour J.
+- Le visuel de la carte reprend le logo splash et la typo du site (Alfa Slab One + Inter).

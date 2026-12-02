@@ -17,6 +17,7 @@ import surfeuseHossegor from "@/assets/gallery/surfeuse-hossegor.jpg";
 import bodyboardDay from "@/assets/gallery/bodyboard-day-session.jpg";
 import surfClub from "@/assets/gallery/surf-club.jpg";
 import duoFriends from "@/assets/gallery/duo-friends.jpg";
+import foilLac from "@/assets/gallery/foil-lac-pays-basque.jpg";
 
 const galleryImages = [
   { src: surferIlbaritz, alt: "Surfeur virage Ilbaritz - photographe surf Pays Basque action" },
@@ -29,6 +30,7 @@ const galleryImages = [
   { src: photoAquatique, alt: "Shooting aquatique artistique - photographe underwater Pays Basque" },
   { src: surfeuseHossegor, alt: "Surfeuse Hossegor - shooting surf féminin Pays Basque" },
   { src: bodyboardDay, alt: "Bodyboard session jour Anglet - photographe sport nautique" },
+  { src: foilLac, alt: "Foil sur un lac au Pays Basque - photo à fleur d'eau, photographe sport nautique" },
   { src: surfClub, alt: "Cours de surf école plage - photographe surf club Pays Basque" },
   { src: duoFriends, alt: "Duo surfeurs amis plage - photographe surf Pays Basque" },
 ];

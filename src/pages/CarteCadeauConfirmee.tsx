@@ -32,6 +32,7 @@ export default function CarteCadeauConfirmee() {
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Carte cadeau · PhotoSurfPaysBasque</p>
         <p className="mt-4 font-display text-4xl md:text-5xl">Pour {c.recipient}</p>
         <p className="mt-2 text-lg">{c.prestation}</p>
+        {c.clubMember && <p className="text-sm opacity-80">Tarif adhérent club · carte du club à présenter le jour de la séance</p>}
         <dl className="mt-6 grid gap-3 sm:grid-cols-2">
           <div><dt className="text-sm text-muted-foreground">Prise de vue</dt><dd className="font-semibold">{c.mode}</dd></div>
           <div><dt className="text-sm text-muted-foreground">Livrables</dt><dd className="font-semibold">{c.deliverables}</dd></div>

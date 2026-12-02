@@ -30,7 +30,7 @@ create table public.booking_settings (
   -- Geographic grouping: once a sector is booked for a day ('day') or a
   -- half-day ('half_day', split at half_day_split), only that sector is
   -- offered for the rest of the period. 'off' disables it.
-  zone_lock text not null default 'day' check (zone_lock in ('off', 'half_day', 'day')),
+  zone_lock text not null default 'half_day' check (zone_lock in ('off', 'half_day', 'day')),
   half_day_split time not null default '13:00',
   -- Travel supplement waived when Thom is already in the sector that period.
   group_travel_free boolean not null default true,
@@ -157,7 +157,8 @@ create table public.gift_cards (
   deliverables text not null check (deliverables in ('photos', 'video', 'photos_video')),
   offer_label text not null,
   duration_minutes integer,
-  price_cents integer not null,
+  price_cents integer not null,                -- amount paid (after club discount)
+  club_discount_cents integer not null default 0 check (club_discount_cents >= 0),
   recipient_first_name text not null,
   buyer_email text not null,
   status text not null default 'pending_payment'

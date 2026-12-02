@@ -85,6 +85,7 @@ export default function UtiliserCarteCadeau() {
           <dl className="mt-6 rounded-xl border-2 border-foreground/80 bg-card p-5">
             <SummaryRow label="Pour" value={card.recipient} />
             <SummaryRow label="Prestation" value={card.prestation} />
+            {card.clubMember && <SummaryRow label="Tarif" value="Adhérent club · carte du club à présenter le jour J" />}
             <SummaryRow label="Prise de vue" value={card.mode} />
             <SummaryRow label="Livrables" value={card.deliverables} />
             {card.duration && <SummaryRow label="Durée" value={card.duration} />}

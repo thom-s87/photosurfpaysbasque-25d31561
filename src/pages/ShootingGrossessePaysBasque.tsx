@@ -4,6 +4,17 @@ import { Button } from "@/components/ui/button";
 import { Heart, Sun, Camera, Users } from "lucide-react";
 import { UniversContactForm } from "@/components/UniversContactForm";
 import { MobileFixedCTA } from "@/components/MobileFixedCTA";
+import { PhotoMasonry, type MasonryPhoto } from "@/components/PhotoMasonry";
+import g_couple_soleil_entre_fronts from "@/assets/grossesse/couple-soleil-entre-fronts.jpg";
+import g_couple_baignade_coucher_soleil from "@/assets/grossesse/couple-baignade-coucher-soleil.jpg";
+import g_couple_pont_biarritz_coucher from "@/assets/grossesse/couple-pont-biarritz-coucher.jpg";
+import g_couple_balade_robe_blanche from "@/assets/grossesse/couple-balade-robe-blanche.jpg";
+import g_couple_mains_coeur_ventre from "@/assets/grossesse/couple-mains-coeur-ventre.jpg";
+import g_couple_vagues_joie from "@/assets/grossesse/couple-vagues-joie.jpg";
+import g_couple_front_contre_front_nb from "@/assets/grossesse/couple-front-contre-front-nb.jpg";
+import g_couple_plage_main_dans_la_main from "@/assets/grossesse/couple-plage-main-dans-la-main.jpg";
+import g_couple_rambarde_coucher_soleil from "@/assets/grossesse/couple-rambarde-coucher-soleil.jpg";
+import g_couple_dos_lumiere_doree from "@/assets/grossesse/couple-dos-lumiere-doree.jpg";
 import { DiscoverAlso, allLinks } from "@/components/DiscoverAlso";
 import {
   Accordion,
@@ -181,6 +192,8 @@ const ShootingGrossessePaysBasque = () => {
           </div>
         </section>
 
+        <PhotoMasonry title="Séances grossesse en couple" intro="Quelques images de séances réelles sur la côte basque, au coucher du soleil, à deux, les pieds dans l'eau ou sur les rochers." photos={GALLERY} />
+
         {/* RÉSERVER */}
         <section className="py-16 px-4 bg-card/60">
           <div className="container mx-auto max-w-4xl text-center">
@@ -239,5 +252,19 @@ const ShootingGrossessePaysBasque = () => {
     </div>
   );
 };
+
+
+const GALLERY: MasonryPhoto[] = [
+  { src: g_couple_soleil_entre_fronts, o: "P", alt: "Couple front contre front, le soleil entre eux, shooting grossesse au Pays Basque" },
+  { src: g_couple_baignade_coucher_soleil, o: "L", alt: "Couple dans l'océan au coucher du soleil, séance grossesse à fleur d'eau" },
+  { src: g_couple_pont_biarritz_coucher, o: "P", alt: "Couple enlacé sur un pont face au coucher de soleil à Biarritz" },
+  { src: g_couple_balade_robe_blanche, o: "P", alt: "Future maman en robe blanche et son compagnon, balade au coucher du soleil sur la côte basque" },
+  { src: g_couple_mains_coeur_ventre, o: "P", alt: "Mains en cœur sur le ventre rond, séance grossesse en couple" },
+  { src: g_couple_vagues_joie, o: "P", alt: "Future maman qui court dans les vagues avec son compagnon" },
+  { src: g_couple_front_contre_front_nb, o: "P", alt: "Portrait noir et blanc d'un couple attendant un bébé, contre les rochers" },
+  { src: g_couple_plage_main_dans_la_main, o: "P", alt: "Couple main dans la main sur la plage au soleil couchant" },
+  { src: g_couple_rambarde_coucher_soleil, o: "P", alt: "Couple face à l'océan au coucher du soleil, shooting grossesse Pays Basque" },
+  { src: g_couple_dos_lumiere_doree, o: "P", alt: "Couple de dos dans la lumière dorée au bord de l'eau" },
+];
 
 export default ShootingGrossessePaysBasque;

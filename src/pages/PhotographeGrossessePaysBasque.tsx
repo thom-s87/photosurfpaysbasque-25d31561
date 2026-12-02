@@ -8,6 +8,13 @@ import { MobileFixedCTA } from "@/components/MobileFixedCTA";
 import heroImg from "@/assets/grossesse-hero.jpg";
 import middleImg from "@/assets/grossesse-middle.jpg";
 import bottomImg from "@/assets/grossesse-bottom.jpg";
+import { PhotoMasonry, type MasonryPhoto } from "@/components/PhotoMasonry";
+import g_grossesse_rochers_phare from "@/assets/grossesse/grossesse-rochers-phare.jpg";
+import g_grossesse_plongee_bleue from "@/assets/grossesse/grossesse-plongee-bleue.jpg";
+import g_couple_ventre_sous_eau_nb from "@/assets/grossesse/couple-ventre-sous-eau-nb.jpg";
+import g_grossesse_aquarelle_nb from "@/assets/grossesse/grossesse-aquarelle-nb.jpg";
+import g_grossesse_sirene_nuit from "@/assets/grossesse/grossesse-sirene-nuit.jpg";
+import g_grossesse_vague_horizon from "@/assets/grossesse/grossesse-vague-horizon.jpg";
 import {
   Accordion,
   AccordionContent,
@@ -158,6 +165,8 @@ const PhotographeGrossessePaysBasque = () => {
           </div>
         </section>
 
+        <PhotoMasonry title="Grossesse dans l'eau et au bord de l'océan" intro="Sous l'eau, en piscine ou dans l'océan : des images douces et graphiques, en couleur ou en noir et blanc." photos={GALLERY} />
+
         {/* ===== SECTION 5 : RÉSERVER ===== */}
         <section className="py-16 px-4 bg-card/60">
           <div className="container mx-auto max-w-4xl text-center">
@@ -231,5 +240,15 @@ const PhotographeGrossessePaysBasque = () => {
     </div>
   );
 };
+
+
+const GALLERY: MasonryPhoto[] = [
+  { src: g_grossesse_rochers_phare, o: "P", alt: "Femme enceinte sur les rochers à marée basse, falaise et phare en contre-jour" },
+  { src: g_grossesse_plongee_bleue, o: "L", alt: "Femme enceinte qui plonge sous l'eau, shooting grossesse aquatique" },
+  { src: g_couple_ventre_sous_eau_nb, o: "P", alt: "Mains du couple sur le ventre rond sous l'eau, photo noir et blanc" },
+  { src: g_grossesse_sirene_nuit, o: "L", alt: "Femme enceinte qui nage sous l'eau dans une ambiance nocturne" },
+  { src: g_grossesse_aquarelle_nb, o: "P", alt: "Future maman allongée au fond de la piscine, cheveux en suspension, noir et blanc" },
+  { src: g_grossesse_vague_horizon, o: "L", alt: "Vague au coucher du soleil à hauteur d'eau, ambiance shooting grossesse dans l'océan" },
+];
 
 export default PhotographeGrossessePaysBasque;

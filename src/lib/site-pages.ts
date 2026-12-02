@@ -150,9 +150,9 @@ const PAGES: SitePage[] = [
   },
   // Groupes ------------------------------------------------------------------
   {
-    path: "/shooting-evjf-pays-basque", name: "EVJF", parent: "/groupes-pays-basque", pole: "groupes", service: "Shooting photo EVJF",
+    path: "/shooting-evjf-pays-basque", name: "EVJF · EVG", parent: "/groupes-pays-basque", pole: "groupes", service: "Shooting photo EVJF et EVG",
     title: "Photographe EVJF Biarritz | Shooting plage & océan",
-    description: "Shooting EVJF à Biarritz, Anglet et au Pays Basque : photos naturelles à la plage ou dans l'eau, ambiance fun, océan, sunset et souvenirs de groupe.",
+    description: "Shooting EVJF et EVG à Biarritz, Anglet et Hossegor : photos et vidéo à la plage ou dans l'eau, yoga paddle, ambiance fun, océan, sunset et souvenirs de groupe.",
   },
   // Carte cadeau et réservation ---------------------------------------------
   {

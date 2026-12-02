@@ -2,8 +2,7 @@ import { UniverseHub } from "@/components/UniverseHub";
 import heroImg from "@/assets/evjf/evjf-8.jpg";
 import teamImg from "@/assets/gallery/surf-club.jpg";
 import evjfImg from "@/assets/evjf/evjf-4.jpg";
-import evgImg from "@/assets/surf-anglet-lifestyle.jpg";
-import annivImg from "@/assets/gallery/surf-club.jpg";
+import annivImg from "@/assets/evjf/evjf-7.jpg";
 
 const WHATSAPP = "https://wa.me/33695349187?text=" + encodeURIComponent('Bonjour Thom 🌊 Je souhaite organiser un shooting de groupe au Pays Basque.');
 const wa = (t: string) => "https://wa.me/33695349187?text=" + encodeURIComponent(t);
@@ -19,9 +18,8 @@ const GroupesPaysBasque = () => {
       whatsapp={WHATSAPP}
       cards={[
         { title: 'TEAM', desc: 'Ton équipe, ton club ou tes collègues réunis à l’océan.', image: teamImg, alt: 'Groupe de surfeurs d’un club', to: '/groupes-pays-basque', href: wa("Bonjour Thom 🌊 Je souhaite organiser un shooting pour notre team / équipe au Pays Basque."), cta: 'Demander une séance team' },
-        { title: 'EVJF', desc: 'La future mariée et sa bande, sur le sable ou dans l’eau, jusqu’au yoga paddle à Hossegor.', image: evjfImg, alt: 'Amies en EVJF au bord de l’eau', to: '/shooting-evjf-pays-basque', cta: 'Voir l’EVJF' },
-        { title: 'EVG', desc: 'Surf, body ou baignade entre potes, défis photo compris.', image: evgImg, alt: 'Surfeurs entre amis', to: '/groupes-pays-basque', href: wa("Bonjour Thom 🌊 Je souhaite organiser un shooting EVG au Pays Basque."), cta: 'Demander une séance EVG' },
-        { title: 'ANNIVERSAIRE', desc: 'Un anniversaire au coucher du soleil, photo de groupe incluse.', image: annivImg, alt: 'Coucher de soleil sur l’océan', to: '/groupes-pays-basque', href: wa("Bonjour Thom 🌊 Je souhaite organiser un shooting pour un anniversaire au Pays Basque."), cta: 'Demander une séance anniversaire' },
+        { title: 'EVJF · EVG', desc: 'La future mariée ou le futur marié et sa bande, sur le sable ou dans l’eau, jusqu’au yoga paddle à Hossegor.', image: evjfImg, alt: 'EVJF entre copines sur la plage de Biarritz', to: '/shooting-evjf-pays-basque', cta: 'Voir l’EVJF · EVG' },
+        { title: 'ANNIVERSAIRE', desc: 'Un anniversaire au coucher du soleil, photo de groupe incluse.', image: annivImg, alt: 'Bande d’amis qui s’éclabousse au bord du lac d’Hossegor', to: '/groupes-pays-basque', href: wa("Bonjour Thom 🌊 Je souhaite organiser un shooting pour un anniversaire au Pays Basque."), cta: 'Demander une séance anniversaire' },
       ]}
     />
   );

@@ -61,8 +61,7 @@ export const POLES: Pole[] = [
     to: "/groupes-pays-basque",
     items: [
       { label: "Team", href: wa("Bonjour Thom 🌊 Je souhaite organiser un shooting pour notre team / équipe au Pays Basque.") },
-      { label: "EVJF", to: "/shooting-evjf-pays-basque" },
-      { label: "EVG", href: wa("Bonjour Thom 🌊 Je souhaite organiser un shooting EVG au Pays Basque.") },
+      { label: "EVJF · EVG", to: "/shooting-evjf-pays-basque" },
       { label: "Anniversaire", href: wa("Bonjour Thom 🌊 Je souhaite organiser un shooting pour un anniversaire au Pays Basque.") },
     ],
   },

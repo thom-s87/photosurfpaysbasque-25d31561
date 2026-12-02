@@ -31,7 +31,11 @@ const WhatsAppIcon = ({ className }: { className?: string }) => (
 const faqItems = [
   {
     question: "Combien de personnes peuvent participer au shooting EVJF ?",
-    answer: "Les séances s'adaptent à votre groupe : de 2 à 10 copines environ. Au-delà, on en parle ensemble pour organiser ça au mieux.",
+    answer: "Les séances s'adaptent à votre groupe : de 2 à 10 personnes environ. Au-delà, on en parle ensemble pour organiser ça au mieux.",
+  },
+  {
+    question: "Faites-vous aussi les EVG ?",
+    answer: "Oui, même formule pour les enterrements de vie de garçon : sur la plage, dans les vagues ou pendant une activité sur le lac d’Hossegor (paddle, défis en équipe). Même prix, même pack photos + vidéo.",
   },
   {
     question: "Peut-on faire le shooting EVJF pendant une activité dans l’eau ?",
@@ -79,16 +83,16 @@ const ShootingEVJFPaysBasque = () => {
           <div className="container mx-auto max-w-5xl grid md:grid-cols-2 gap-8 md:gap-10 items-center">
             <div className="text-center md:text-left">
               <p className="text-sm uppercase tracking-widest text-primary font-medium mb-4">
-                Shooting EVJF · Pays Basque
+                Shooting EVJF · EVG · Pays Basque
               </p>
               <h1 className="text-3xl min-[375px]:text-4xl md:text-6xl font-bold mb-6 md:mb-8 bg-gradient-to-r from-primary via-hot-pink to-primary bg-clip-text text-transparent leading-tight font-bebas-neue tracking-wide">
-                Shooting EVJF au Pays Basque
+                Shooting EVJF &amp; EVG au Pays Basque
               </h1>
               <p className="text-base min-[375px]:text-lg md:text-xl text-foreground/80 leading-relaxed mb-4 md:mb-6">
-                Photographe EVJF à Anglet & Biarritz, je capture vos plus belles journées entre copines au bord de l'océan : fous rires, complicité et souvenirs uniques sur la côte basque 🌊
+                Photographe EVJF et EVG à Anglet, Biarritz et Hossegor, je capture vos plus belles journées entre copines ou entre potes au bord de l'océan : fous rires, complicité et souvenirs uniques sur la côte basque 🌊
               </p>
               <p className="text-base md:text-lg text-foreground/70 leading-relaxed mb-8 md:mb-10">
-                Une séance fun, naturelle et 100% sans pression, pour fêter la future mariée dans un cadre incroyable.
+                Une séance fun, naturelle et 100% sans pression, pour fêter la future mariée ou le futur marié dans un cadre incroyable.
               </p>
               <Button size="lg" className="bg-golden hover:bg-golden/90 text-foreground px-7 py-4 min-[375px]:px-8 min-[375px]:py-5 md:px-10 md:py-6 text-base min-[375px]:text-lg md:text-xl font-bold rounded-full shadow-2xl hover:opacity-90 transition-opacity w-full sm:w-auto" asChild>
                 <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
@@ -136,7 +140,7 @@ const ShootingEVJFPaysBasque = () => {
             <Users className="w-10 h-10 text-primary mx-auto mb-6" />
             <h2 className="text-3xl md:text-4xl font-bold mb-8 text-primary">Adapté à votre groupe</h2>
             <p className="text-lg text-foreground/70 leading-relaxed max-w-3xl mx-auto">
-              Que vous soyez 2 ou 10 copines, la séance s'adapte à votre énergie. Pieds dans l'eau, sur le sable ou dans les vagues : on choisit ensemble l'ambiance qui vous ressemble.
+              Que vous soyez 2 ou 10, entre copines ou entre potes, la séance s'adapte à votre énergie. Pieds dans l'eau, sur le sable ou dans les vagues : on choisit ensemble l'ambiance qui vous ressemble.
             </p>
           </div>
         </section>
@@ -170,7 +174,7 @@ const ShootingEVJFPaysBasque = () => {
               <Sparkles className="w-10 h-10 text-hot-pink mx-auto md:mx-0 mb-6" />
               <h2 className="text-3xl md:text-4xl font-bold mb-6 text-primary">Un souvenir à garder à vie</h2>
               <p className="text-lg text-foreground/70 leading-relaxed">
-                Plus qu'un shooting, c'est un moment de partage avant le grand jour. Des photos vraies, naturelles et lumineuses à offrir à la future mariée et à toute la team.
+                Plus qu'un shooting, c'est un moment de partage avant le grand jour. Des photos vraies, naturelles et lumineuses à offrir à la future mariée ou au futur marié, et à toute la team.
               </p>
             </div>
             <div className="rounded-2xl overflow-hidden shadow-2xl">
@@ -304,7 +308,7 @@ const ShootingEVJFPaysBasque = () => {
         <section className="py-14 md:py-20 px-5 md:px-4 bg-gradient-to-r from-primary via-hot-pink to-golden">
           <div className="container mx-auto text-center max-w-3xl">
             <Heart className="w-10 h-10 md:w-12 md:h-12 text-primary-foreground/80 mx-auto mb-5 md:mb-6" />
-            <h2 className="text-3xl min-[375px]:text-4xl md:text-5xl font-bold text-primary-foreground mb-4">Prêtes à fêter la future mariée ?</h2>
+            <h2 className="text-3xl min-[375px]:text-4xl md:text-5xl font-bold text-primary-foreground mb-4">Prêts à fêter les futurs mariés ?</h2>
             <p className="text-primary-foreground/90 text-base min-[375px]:text-lg md:text-xl mb-8 md:mb-10 leading-relaxed">
               Un message suffit pour organiser votre shooting EVJF au Pays Basque.
             </p>

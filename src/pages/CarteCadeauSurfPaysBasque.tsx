@@ -5,7 +5,7 @@ import { TopBanner } from "@/components/TopBanner";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import giftCardImg from "@/assets/carte-cadeau-photosurf-pays-basque.jpg";
-import { giftCardPolicy, giftCardPrice, giftCardDuration, GIFT_CARD_WHATSAPP_URL } from "@/lib/gift-card-policy";
+import { giftCardPolicy, giftCardPrice, GIFT_CARD_WHATSAPP_URL } from "@/lib/gift-card-policy";
 import { useOnlineBooking } from "@/lib/booking/launch";
 import { BookingButtons } from "@/components/booking/BookingButtons";
 
@@ -20,8 +20,8 @@ export default function CarteCadeauSurfPaysBasque() {
           <Button asChild variant="link" className="mb-6 h-auto px-0 text-muted-foreground"><Link to="/"><ArrowLeft aria-hidden="true" /> Accueil</Link></Button>
           <p className="mb-3 flex items-center justify-center gap-2 text-sm font-semibold text-primary"><Gift className="size-4" aria-hidden="true" /> Nouveauté · PhotoSurfPaysBasque</p>
           <h1 className="mb-4 text-center font-display text-4xl leading-tight text-foreground md:text-6xl">Carte cadeau shooting photo surf au Pays Basque</h1>
-          <p className="mx-auto mb-4 max-w-2xl text-center text-base leading-relaxed text-muted-foreground md:text-lg">Ton shooting photo surf. Pack complet : toutes les photos et la vidéo incluses.</p>
-          <p className="mb-8 text-center text-xl font-semibold text-primary">{giftCardDuration} de shooting · {giftCardPrice}</p>
+          <p className="mx-auto mb-4 max-w-2xl text-center text-base leading-relaxed text-muted-foreground md:text-lg">Offre la séance de ton choix : surf, couple, grossesse, famille, groupe… Pack complet photos + vidéo.</p>
+          <p className="mb-8 text-center text-xl font-semibold text-primary">À partir de {giftCardPrice} · tu choisis la séance et ses options</p>
           <figure>
             <img src={giftCardImg} alt="Carte cadeau PhotoSurfPaysBasque avec un surfeur dans une vague : une séance photo + vidéo à offrir, valable sur toutes les prestations" width={1536} height={1024} fetchPriority="high" className="aspect-[3/2] h-auto w-full rounded-lg object-contain shadow-xl" />
             <figcaption className="mt-4 text-center text-sm font-semibold text-primary">Hep ! Toi, petit malin 😏 cette carte n’est qu’un spécimen : elle n’est pas valable sans achat en ligne et son code unique.</figcaption>
@@ -44,7 +44,7 @@ export default function CarteCadeauSurfPaysBasque() {
 
           <section aria-labelledby="gift-offer" className="mt-10 border-t border-border pt-10">
             <h2 id="gift-offer" className="mb-4 font-display text-3xl text-foreground">Offrir une carte cadeau</h2>
-            <p className="mb-3 text-lg font-semibold text-primary">{giftCardPrice} · {giftCardDuration} de shooting · Photos + vidéo incluses</p>
+            <p className="mb-3 text-lg font-semibold text-primary">À partir de {giftCardPrice} · photos + vidéo incluses · plage ou eau, durée et type de séance au choix</p>
             {visible ? (
               <>
                 <p className="mb-6 max-w-2xl leading-relaxed text-muted-foreground">Choisis la prestation et paie en ligne : tu reçois aussitôt par e-mail une carte prête à imprimer ou à transférer, avec son code et sa date d’expiration.</p>

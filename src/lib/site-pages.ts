@@ -3,7 +3,7 @@
 // Google, visitors and AI assistants all read the same server-rendered
 // information. Titles of pages that already rank are kept as they are.
 import { ONLINE_BOOKING_LIVE } from "@/lib/booking/launch";
-import { giftCardDuration, giftCardPolicy, giftCardPrice } from "@/lib/gift-card-policy";
+import { giftCardPolicy, giftCardPrice } from "@/lib/gift-card-policy";
 import ogDefault from "@/assets/surf-anglet-hero.jpg";
 
 export const SITE_URL = "https://photosurfpaysbasque.fr";
@@ -158,7 +158,7 @@ const PAGES: SitePage[] = [
   {
     path: "/carte-cadeau-surf-pays-basque", name: "Carte cadeau", parent: "/", service: "Carte cadeau shooting photo surf",
     title: "Carte cadeau shooting surf Pays Basque | PhotoSurfPaysBasque",
-    description: `Carte cadeau surf au Pays Basque : ${giftCardDuration} de shooting à ${giftCardPrice}, pack photos + vidéo inclus. Valable ${giftCardPolicy.validityMonths} mois, un report accepté. Anglet et Biarritz.`,
+    description: `Carte cadeau surf au Pays Basque dès ${giftCardPrice} : la séance au choix (surf, couple, grossesse, famille, groupe), pack photos + vidéo inclus. Valable ${giftCardPolicy.validityMonths} mois, un report accepté. Anglet et Biarritz.`,
   },
   {
     path: "/reserver", name: "Réserver", parent: "/", index: live,

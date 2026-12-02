@@ -22,7 +22,8 @@ export const giftCardPolicy = {
   timezone: "Europe/Paris",
 } as const;
 
-/** Current public gift card shown on the home page and gift card page. */
+/** Starting price shown on the home page and gift card page ("à partir de"):
+ *  the buyer picks the session and its options on /offrir. */
 export const giftCardOffer = {
   priceCents: 12000,
   currency: "EUR",
@@ -44,7 +45,7 @@ export const committedGiftCardOffer = {
 export const giftCardPrice = new Intl.NumberFormat("fr-FR", { style: "currency", currency: giftCardOffer.currency, maximumFractionDigits: 0 }).format(giftCardOffer.priceCents / 100);
 export const giftCardDuration = `${giftCardOffer.durationMinutes / 60} h`;
 
-export const GIFT_CARD_WHATSAPP_URL = `https://wa.me/33695349187?text=${encodeURIComponent(`Bonjour Thom, je souhaite offrir une carte cadeau pour un shooting photo surf de ${giftCardDuration} à ${giftCardPrice}, pack photos + vidéo. Peux-tu m’aider à préparer ma carte cadeau ?`)}`;
+export const GIFT_CARD_WHATSAPP_URL = `https://wa.me/33695349187?text=${encodeURIComponent(`Bonjour Thom, je souhaite offrir une carte cadeau (à partir de ${giftCardPrice}, pack photos + vidéo). Voici la séance que j’aimerais offrir : Peux-tu m’aider à préparer ma carte cadeau ?`)}`;
 
 /** Wall-clock parts of an instant in a time zone. */
 function zonedParts(date: Date, timeZone: string) {

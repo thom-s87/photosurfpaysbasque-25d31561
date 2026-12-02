@@ -11,7 +11,6 @@ import { Tarifs } from "@/components/Tarifs";
 import { GiftCardSection } from "@/components/GiftCardSection";
 import { Gallery } from "@/components/Gallery";
 import { Tirages } from "@/components/Tirages";
-import { Process } from "@/components/Process";
 import { GoogleReviews } from "@/components/GoogleReviews";
 import { FAQ } from "@/components/FAQ";
 import { SessionForm } from "@/components/SessionForm";
@@ -23,8 +22,10 @@ import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { SectionCTA } from "@/components/SectionCTA";
 import { SurfEnClub } from "@/components/SurfEnClub";
 import { SessionLibrePopup } from "@/components/SessionLibrePopup";
+import { useOnlineBooking } from "@/lib/booking/launch";
 
 const Index = () => {
+  const online = useOnlineBooking();
   return (
     <div className="min-h-screen bg-background pb-16 md:pb-0">
       <TopBanner />
@@ -46,11 +47,10 @@ const Index = () => {
         <SectionCTA />
         <Tirages />
         <SectionCTA />
-        <Process />
-        <SectionCTA />
         <GoogleReviews />
         <FAQ />
-        <SessionForm />
+        {/* Request form for WhatsApp bookings; replaced by online booking at launch. */}
+        {!online.visible && <SessionForm />}
         <ContactCTA />
         <SeoAccordion />
       </main>

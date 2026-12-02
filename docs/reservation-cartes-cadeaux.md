@@ -94,3 +94,16 @@ Supabase Auth : autoriser `…/admin` comme URL de redirection pour le lien de c
 - À chaque réservation confirmée (paiement ou carte cadeau) : événement dans Google Agenda (jaune, rappels la veille et 1 h 30 avant, client, téléphone, secteur, montant à encaisser, lien WhatsApp) + e-mail à Thom « 📸 Léa a réservé le … · Anglet ». Une seule fois par réservation (`owner_notified_at`).
 - Vente de carte cadeau : e-mail « 🎁 Carte cadeau vendue ».
 - Sans Resend, les e-mails clients (confirmation, carte cadeau) partent du Gmail de Thom via le même script (quota Google : 100 e-mails par jour).
+
+## Finalisation de l'accueil (02/12)
+
+- Section « Comment ça marche » (4 étapes) supprimée : doublon de « Comment ça fonctionne ? » (tarifs).
+- Formulaire « Préparer votre séance » : affiché tant que la réservation passe par WhatsApp, masqué automatiquement au lancement (`ONLINE_BOOKING_LIVE`).
+- Carte cadeau : « pack photos + vidéo » partout (`giftCardOffer.videoIncluded`, testé). L'image de la carte affiche toujours « toutes les photos numériques incluses », ce qui reste exact.
+
+## Ordre de lancement
+
+1. Secrets Lovable : STRIPE_SECRET_KEY (sk_test_), STRIPE_WEBHOOK_SECRET, ADMIN_EMAILS ; script Google (GOOGLE_SCRIPT_URL, GOOGLE_SCRIPT_TOKEN).
+2. Appliquer la base de données, créer les créneaux habituels dans /admin, choisir le code adhérent ASC.
+3. Test complet sur l'aperçu `/reserver?apercu=1` avec la carte 4242 4242 4242 4242 : réservation, carte cadeau, utilisation du code, agenda et e-mails.
+4. Passage en réel : clé sk_live_ + webhook réel, BOOKING_LIVE_PAYMENTS=true, interrupteur « ouvert » dans /admin, `ONLINE_BOOKING_LIVE = true` (Claude), sitemap + llms.txt, fusion dans main, « Publier » dans Lovable, Search Console.

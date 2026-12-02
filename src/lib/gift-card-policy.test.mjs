@@ -11,6 +11,7 @@ test("la carte cadeau actuelle coûte 120 euros pour une heure, photos incluses"
   assert.equal(giftCardOffer.currency, "EUR");
   assert.equal(giftCardOffer.durationMinutes, 60);
   assert.equal(giftCardOffer.allDigitalPhotosIncluded, true);
+  assert.equal(giftCardOffer.videoIncluded, true);
 });
 
 test("l’engagement à 180 euros avec vidéo est respecté", () => {

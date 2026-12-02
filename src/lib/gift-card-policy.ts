@@ -28,6 +28,8 @@ export const giftCardOffer = {
   currency: "EUR",
   durationMinutes: 60,
   allDigitalPhotosIncluded: true,
+  /** Full pack since 30/11/2026: photos + video, no add-ons. */
+  videoIncluded: true,
 } as const;
 
 /** Commitment already made to a customer: 180 EUR, photos + video included. */
@@ -42,7 +44,7 @@ export const committedGiftCardOffer = {
 export const giftCardPrice = new Intl.NumberFormat("fr-FR", { style: "currency", currency: giftCardOffer.currency, maximumFractionDigits: 0 }).format(giftCardOffer.priceCents / 100);
 export const giftCardDuration = `${giftCardOffer.durationMinutes / 60} h`;
 
-export const GIFT_CARD_WHATSAPP_URL = `https://wa.me/33695349187?text=${encodeURIComponent(`Bonjour Thom, je souhaite offrir une carte cadeau pour un shooting photo surf de ${giftCardDuration} à ${giftCardPrice}, avec toutes les photos numériques incluses. Peux-tu m’aider à préparer ma carte cadeau ?`)}`;
+export const GIFT_CARD_WHATSAPP_URL = `https://wa.me/33695349187?text=${encodeURIComponent(`Bonjour Thom, je souhaite offrir une carte cadeau pour un shooting photo surf de ${giftCardDuration} à ${giftCardPrice}, pack photos + vidéo. Peux-tu m’aider à préparer ma carte cadeau ?`)}`;
 
 /** Wall-clock parts of an instant in a time zone. */
 function zonedParts(date: Date, timeZone: string) {

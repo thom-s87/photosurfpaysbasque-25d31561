@@ -20,17 +20,17 @@ export default function CarteCadeauSurfPaysBasque() {
           <Button asChild variant="link" className="mb-6 h-auto px-0 text-muted-foreground"><Link to="/"><ArrowLeft aria-hidden="true" /> Accueil</Link></Button>
           <p className="mb-3 flex items-center justify-center gap-2 text-sm font-semibold text-primary"><Gift className="size-4" aria-hidden="true" /> Nouveauté · PhotoSurfPaysBasque</p>
           <h1 className="mb-4 text-center font-display text-4xl leading-tight text-foreground md:text-6xl">Carte cadeau shooting photo surf au Pays Basque</h1>
-          <p className="mx-auto mb-4 max-w-2xl text-center text-base leading-relaxed text-muted-foreground md:text-lg">Ton shooting photo surf. Toutes les photos numériques incluses.</p>
+          <p className="mx-auto mb-4 max-w-2xl text-center text-base leading-relaxed text-muted-foreground md:text-lg">Ton shooting photo surf. Pack complet : toutes les photos et la vidéo incluses.</p>
           <p className="mb-8 text-center text-xl font-semibold text-primary">{giftCardDuration} de shooting · {giftCardPrice}</p>
           <figure>
-            <img src={giftCardImg} alt="Carte cadeau PhotoSurfPaysBasque avec un surfeur dans une vague : ton shooting photo surf, toutes les photos numériques incluses" width={1536} height={1024} fetchPriority="high" className="aspect-[3/2] h-auto w-full rounded-lg object-contain shadow-xl" />
+            <img src={giftCardImg} alt="Carte cadeau PhotoSurfPaysBasque avec un surfeur dans une vague : ton shooting photo surf, photos et vidéo incluses" width={1536} height={1024} fetchPriority="high" className="aspect-[3/2] h-auto w-full rounded-lg object-contain shadow-xl" />
             <figcaption className="mt-3 text-center text-xs text-muted-foreground">Exemple de carte cadeau PhotoSurfPaysBasque.</figcaption>
           </figure>
 
           <section aria-labelledby="gift-includes" className="mt-12 border-t border-border pt-10">
             <h2 id="gift-includes" className="mb-5 font-display text-3xl text-foreground">Un shooting photo surf à offrir</h2>
             <p className="max-w-3xl leading-relaxed text-muted-foreground">Pour un anniversaire ou simplement pour faire plaisir, offre une séance photo surf sur les spots du Pays Basque. PhotoSurfPaysBasque capture les sessions à Anglet, Biarritz et sur la côte basque.</p>
-            <p className="mt-4 flex items-start gap-3 font-medium text-foreground"><Camera className="mt-1 size-5 shrink-0 text-primary" aria-hidden="true" /> Toutes les photos numériques de la séance sont incluses dans la carte cadeau.</p>
+            <p className="mt-4 flex items-start gap-3 font-medium text-foreground"><Camera className="mt-1 size-5 shrink-0 text-primary" aria-hidden="true" /> Toutes les photos et la vidéo de la séance sont incluses dans la carte cadeau.</p>
           </section>
 
           <section aria-labelledby="gift-conditions" className="mt-10 border-t border-border pt-10">
@@ -44,7 +44,7 @@ export default function CarteCadeauSurfPaysBasque() {
 
           <section aria-labelledby="gift-offer" className="mt-10 border-t border-border pt-10">
             <h2 id="gift-offer" className="mb-4 font-display text-3xl text-foreground">Offrir une carte cadeau</h2>
-            <p className="mb-3 text-lg font-semibold text-primary">{giftCardPrice} · {giftCardDuration} de shooting · Toutes les photos numériques incluses</p>
+            <p className="mb-3 text-lg font-semibold text-primary">{giftCardPrice} · {giftCardDuration} de shooting · Photos + vidéo incluses</p>
             {visible ? (
               <>
                 <p className="mb-6 max-w-2xl leading-relaxed text-muted-foreground">Choisis la prestation et paie en ligne : tu reçois aussitôt par e-mail une carte prête à imprimer ou à transférer, avec son code et sa date d’expiration.</p>

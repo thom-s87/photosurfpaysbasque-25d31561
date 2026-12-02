@@ -158,7 +158,7 @@ const PAGES: SitePage[] = [
   {
     path: "/carte-cadeau-surf-pays-basque", name: "Carte cadeau", parent: "/", service: "Carte cadeau shooting photo surf",
     title: "Carte cadeau shooting surf Pays Basque | PhotoSurfPaysBasque",
-    description: `Carte cadeau surf au Pays Basque : ${giftCardDuration} de shooting à ${giftCardPrice}, toutes les photos numériques incluses. Valable ${giftCardPolicy.validityMonths} mois, un report accepté. Anglet et Biarritz.`,
+    description: `Carte cadeau surf au Pays Basque : ${giftCardDuration} de shooting à ${giftCardPrice}, pack photos + vidéo inclus. Valable ${giftCardPolicy.validityMonths} mois, un report accepté. Anglet et Biarritz.`,
   },
   {
     path: "/reserver", name: "Réserver", parent: "/", index: live,

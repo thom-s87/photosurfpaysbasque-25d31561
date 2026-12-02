@@ -114,4 +114,5 @@ Supabase Auth : autoriser `…/admin` comme URL de redirection pour le lien de c
 - Apnée, longe-côte : pas d’image (choix de Thom, activités secondaires) ; page et carte avec une simple invitation à réserver.
 - Paddle : 6 photos de Thom en mer (Biarritz, Chambre d’Amour) + le yoga paddle d’Hossegor, harmonisées comme l’EVJF (src/assets/paddle). EVJF et paddle mentionnent la version Aqua pendant les activités de Hossegor Lake Paddle (plage du Rey, hossegor-lake-paddle.com), activité réservée chez eux.
 - EVJF : 9 photos de Thom (Biarritz + lac d’Hossegor) recadrées en 3:2 et étalonnées pareil (src/assets/evjf), sur les pages EVJF, Groupes, Famille-bébé-groupes et la carte Groupes de l’accueil.
-- Photos encore à remplacer quand Thom les aura : EVG / anniversaire / team (pages EVJF et Groupes illustrées par des photos de surf), bébé nageur, famille dans l'eau.
+- Bébé nageur : 6 images tirées de la vidéo de Thom (logo « swim » du bonnet flouté), src/assets/bebe-nageur.
+- Photos encore à remplacer : anniversaire, famille dans l’eau, couple (hors grossesse), EVG plus tard.

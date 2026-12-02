@@ -1,10 +1,13 @@
 import { ServicePage } from "@/components/ServicePage";
 import { ONLINE_BOOKING_LIVE } from "@/lib/booking/launch";
 import { allLinks } from "@/components/DiscoverAlso";
-import heroImg from "@/assets/gallery/pregnant-aqua.jpg";
-import g1 from "@/assets/gallery/dad-and-baby.jpg";
-import g2 from "@/assets/gallery/shooting-aquatique-maternite.jpg";
-import g4 from "@/assets/gallery/photo-aquatique-artistique.jpg";
+import heroImg from "@/assets/bebe-nageur/bebe-nageur-3.jpg";
+import b1 from "@/assets/bebe-nageur/bebe-nageur-1.jpg";
+import b2 from "@/assets/bebe-nageur/bebe-nageur-2.jpg";
+import b4 from "@/assets/bebe-nageur/bebe-nageur-4.jpg";
+import b5 from "@/assets/bebe-nageur/bebe-nageur-5.jpg";
+import b6 from "@/assets/bebe-nageur/bebe-nageur-6.jpg";
+import papa from "@/assets/gallery/dad-and-baby.jpg";
 
 const WHATSAPP = "https://wa.me/33695349187?text=Bonjour%20Thom%20%F0%9F%8C%8A%20Je%20souhaite%20organiser%20une%20s%C3%A9ance%20photo%20b%C3%A9b%C3%A9%20nageur.%20Pouvez-vous%20me%20renseigner%20sur%20les%20disponibilit%C3%A9s%20%3F";
 
@@ -20,12 +23,15 @@ const ShootingBebeNageurPaysBasque = () => (
     h1="Shooting bébé nageur au Pays Basque"
     intro="Un souvenir unique de votre bébé dans l'eau, en piscine ou dans l'océan, dans un cadre rassurant et bienveillant. Des images douces, naturelles et pleines d'émotion."
     heroImage={heroImg}
-    heroAlt="Shooting bébé nageur en piscine au Pays Basque"
+    heroAlt="Bébé nageur qui regarde l’objectif, dans les bras de sa maman, en piscine"
     whatsapp={WHATSAPP}
     galleryImages={[
-      { src: g1, alt: "Papa et bébé dans l'eau" },
-      { src: g2, alt: "Séance aquatique douce" },
-      { src: g4, alt: "Photo aquatique artistique" },
+      { src: b1, alt: "Bébé qui rit aux éclats dans le bassin" },
+      { src: b2, alt: "Maman et bébé, fous rires dans l’eau" },
+      { src: b4, alt: "Bébé qui applaudit dans la piscine" },
+      { src: papa, alt: "Papa et bébé dans l’eau, photo noir et blanc" },
+      { src: b6, alt: "Petite nageuse avec ses lunettes, tout sourire" },
+      { src: b5, alt: "Enfant qui saute dans le bassin, bras écartés" },
     ]}
     process={[
       { title: "On en parle", desc: "Tu m'expliques l'âge de bébé, le lieu (piscine privée, océan, bassin bébé nageur) et tes envies." },

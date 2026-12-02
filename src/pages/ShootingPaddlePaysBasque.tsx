@@ -1,9 +1,13 @@
 import { ServicePage } from "@/components/ServicePage";
 import { ONLINE_BOOKING_LIVE } from "@/lib/booking/launch";
 import { allLinks } from "@/components/DiscoverAlso";
-import heroImg from "@/assets/evjf/evjf-6.jpg";
-import g1 from "@/assets/evjf/evjf-5.jpg";
-import g2 from "@/assets/evjf/evjf-7.jpg";
+import heroImg from "@/assets/paddle/paddle-3.jpg";
+import p1 from "@/assets/paddle/paddle-1.jpg";
+import p2 from "@/assets/paddle/paddle-2.jpg";
+import p4 from "@/assets/paddle/paddle-4.jpg";
+import p5 from "@/assets/paddle/paddle-5.jpg";
+import p6 from "@/assets/paddle/paddle-6.jpg";
+import yoga from "@/assets/evjf/evjf-6.jpg";
 
 const WHATSAPP = "https://wa.me/33695349187?text=Bonjour%20Thom%20%F0%9F%8C%8A%20Je%20souhaite%20organiser%20une%20s%C3%A9ance%20photo%20paddle%20au%20Pays%20Basque.%20Pouvez-vous%20me%20renseigner%20sur%20les%20disponibilit%C3%A9s%20%3F";
 
@@ -17,13 +21,17 @@ const ShootingPaddlePaysBasque = () => (
     }}
     eyebrow="Paddle · Pays Basque"
     h1="Shooting paddle au Pays Basque"
-    intro="Une séance photo sur l'eau, en stand up paddle : balade, session sportive ou cours de yoga paddle sur le lac d'Hossegor. Je te photographie et te filme depuis l'eau, au caisson, ou depuis la rive."
-    heroAlt="Cours de yoga paddle sur le lac d’Hossegor, photographié depuis l’eau"
+    intro="Une séance photo sur l'eau, en stand up paddle : balade ou session sportive en mer, face au phare de Biarritz et à la Chambre d'Amour, ou cours de yoga paddle sur le lac d'Hossegor. Je te photographie et te filme depuis l'eau, au caisson, ou depuis la rive."
+    heroAlt="Deux paddleurs en mer devant le phare de Biarritz, photographiés au ras de l’eau"
     heroImage={heroImg}
     whatsapp={WHATSAPP}
     galleryImages={[
-      { src: g1, alt: "Pause allongée sur les paddles au lac d’Hossegor, photo noir et blanc" },
-      { src: g2, alt: "Bataille d’eau au bord du lac d’Hossegor après la séance de paddle" },
+      { src: p5, alt: "Paddleur en lycra de club, pagaie rouge, en mer au Pays Basque" },
+      { src: p1, alt: "Paddleur à genoux sur sa planche, sourire, falaises d’Anglet en fond" },
+      { src: p4, alt: "Coup de pagaie devant la plage et la maison basque de la Chambre d’Amour" },
+      { src: p2, alt: "Chute en paddle face au phare de Biarritz" },
+      { src: p6, alt: "Deux paddleurs côte à côte vers le large" },
+      { src: yoga, alt: "Cours de yoga paddle sur le lac d’Hossegor, photographié depuis l’eau" },
     ]}
     process={[
       { title: "On échange par WhatsApp", desc: "Tu me dis tes envies, on choisit le spot et le créneau (idéalement matin ou golden hour)." },

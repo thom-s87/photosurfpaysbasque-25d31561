@@ -2,7 +2,7 @@ import { UniverseHub } from "@/components/UniverseHub";
 import heroImg from "@/assets/gallery/surf-de-nuit-feminin.jpg";
 import surfImg from "@/assets/gallery/surfeur-pro-competition.jpg";
 import bodyImg from "@/assets/gallery/body-surfer-yellow.jpg";
-import paddleImg from "@/assets/evjf/evjf-6.jpg";
+import paddleImg from "@/assets/paddle/paddle-5.jpg";
 
 const WHATSAPP = "https://wa.me/33695349187?text=Bonjour%20Thom%20%F0%9F%8C%8A%20Je%20souhaite%20r%C3%A9server%20une%20session%20photo%20surf%2C%20body%20surf%20ou%20paddle%20au%20Pays%20Basque.";
 
@@ -38,7 +38,7 @@ const SurfGlissePaysBasque = () => {
           title: "PADDLE",
           desc: "Des images naturelles sur l'eau pour une session sportive ou contemplative.",
           image: paddleImg,
-          alt: "Yoga paddle sur le lac d’Hossegor",
+          alt: "Paddleur à la pagaie rouge en mer au Pays Basque",
           to: "/shooting-paddle-pays-basque",
           cta: "Découvrir le paddle",
         },

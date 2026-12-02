@@ -17,6 +17,7 @@ export function GiftCardSection() {
         <Link to="/carte-cadeau-surf-pays-basque" className="block overflow-hidden rounded-lg shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4" aria-label="Découvrir la carte cadeau surf au Pays Basque">
           <img src={giftCardImg} alt="Carte cadeau PhotoSurfPaysBasque : une séance photo + vidéo à offrir, valable sur toutes les prestations" width={1536} height={1024} loading="lazy" className="aspect-[3/2] h-auto w-full object-contain" />
         </Link>
+        <p className="mt-4 text-center text-sm font-semibold text-primary">Hep ! Toi, petit malin 😏 cette carte n’est qu’un spécimen : elle n’est pas valable sans achat en ligne et son code unique.</p>
         <div className="mt-7 flex flex-wrap justify-center gap-x-7 gap-y-3 text-sm text-muted-foreground">
           <span className="flex items-center gap-2"><CalendarDays className="size-4 text-primary" aria-hidden="true" /> Valable {giftCardPolicy.validityMonths} mois</span>
           <span className="flex items-center gap-2"><RefreshCw className="size-4 text-primary" aria-hidden="true" /> {giftCardPolicy.maxReschedules} report accepté · météo : toujours reporté</span>

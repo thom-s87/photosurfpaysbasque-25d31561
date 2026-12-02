@@ -7,7 +7,9 @@ import { readFileSync, readdirSync } from "node:fs";
 const root = new URL("../../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
 const registry = read("src/lib/site-pages.ts");
-const entries = [...registry.matchAll(/\{\s*\n\s*path: "([^"]+)",([\s\S]*?)\n  \},/g)].map(([, path, body]) => ({ path, body, indexable: !/\bindex:/.test(body) }));
+const live = /export const ONLINE_BOOKING_LIVE = true;/.test(read("src/lib/booking/launch.ts"));
+const indexable = (body) => !/\bindex:/.test(body) || (live && /\bindex: live\b/.test(body));
+const entries = [...registry.matchAll(/\{\s*\n\s*path: "([^"]+)",([\s\S]*?)\n  \},/g)].map(([, path, body]) => ({ path, body, indexable: indexable(body) }));
 const titles = entries.map((e) => /title: "([^"]+)"/.exec(e.body)?.[1]);
 
 test("every public route uses the shared head", () => {

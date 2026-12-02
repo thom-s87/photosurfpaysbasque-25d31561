@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
  * on "Réservation en ligne ouverte" in /admin (and live Stripe keys are set).
  * Until then, the new parcours is visible only with ?apercu=1 (Stripe test mode).
  */
-export const ONLINE_BOOKING_LIVE = false;
+export const ONLINE_BOOKING_LIVE = true;
 
 /**
  * New pricing (full pack photos + video, grid of the redesign) shown everywhere,

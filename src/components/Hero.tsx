@@ -1,5 +1,7 @@
 import { Button } from "@/components/ui/button";
 import logoImg from "@/assets/logo-photosurfpaysbasque.png";
+import heroDesktop from "@/assets/hero-surf-anglet-thom.jpg";
+import heroMobile from "@/assets/hero-surf-anglet-thom-mobile.jpg";
 import { BookingButtons } from "@/components/booking/BookingButtons";
 import { useOnlineBooking } from "@/lib/booking/launch";
 import { DELIVERY_DELAY } from "@/lib/booking/terms";
@@ -32,13 +34,11 @@ export const Hero = () => {
   return (
     <section id="accueil" className="relative min-h-screen flex items-end overflow-hidden retro-grain">
       {/* Background image with parallax */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat scale-110"
-        style={{
-          backgroundImage: `url('https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=1920&q=80')`,
-          transform: `translateY(${parallaxOffset}px) scale(1.1)`,
-        }}
-      />
+      {/* Thom's own photo (surfer, Anglet). Portrait crop on mobile. */}
+      <picture className="absolute inset-0 block" style={{ transform: `translateY(${parallaxOffset}px) scale(1.1)` }}>
+        <source media="(max-width: 767px)" srcSet={heroMobile} />
+        <img src={heroDesktop} alt="" aria-hidden="true" width={2400} height={1600} fetchPriority="high" decoding="async" className="h-full w-full object-cover object-[50%_40%]" />
+      </picture>
       {/* Premium purple overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-night via-deep-purple/55 to-night/55" />
       {/* Sunset glow overlay */}

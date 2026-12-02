@@ -160,13 +160,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "preconnect", href: "https://images.unsplash.com", crossOrigin: "anonymous" },
-      {
-        rel: "preload",
-        as: "image",
-        href: "https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=1920&q=80",
-        fetchPriority: "high",
-      },
     ],
     scripts: [
       { type: "application/ld+json", children: LOCAL_BUSINESS_JSONLD },

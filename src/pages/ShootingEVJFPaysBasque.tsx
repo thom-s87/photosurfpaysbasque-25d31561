@@ -1,7 +1,7 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
-import { Heart, Sparkles, Sun, Users, Camera, Clock, CalendarDays } from "lucide-react";
+import { Heart, Sparkles, Sun, Users, Camera, Clock, CalendarDays, Waves, ExternalLink } from "lucide-react";
 import { MobileFixedCTA } from "@/components/MobileFixedCTA";
 import { DiscoverAlso, allLinks } from "@/components/DiscoverAlso";
 import heroImg from "@/assets/evjf/evjf-4.jpg";
@@ -10,7 +10,7 @@ import silhouetteImg from "@/assets/evjf/evjf-8.jpg";
 import g1 from "@/assets/evjf/evjf-1.jpg";
 import g2 from "@/assets/evjf/evjf-3.jpg";
 import g3 from "@/assets/evjf/evjf-9.jpg";
-import g4 from "@/assets/evjf/evjf-6.jpg";
+import aquaImg from "@/assets/evjf/evjf-6.jpg";
 import g5 from "@/assets/evjf/evjf-7.jpg";
 import g6 from "@/assets/evjf/evjf-5.jpg";
 import {
@@ -32,6 +32,10 @@ const faqItems = [
   {
     question: "Combien de personnes peuvent participer au shooting EVJF ?",
     answer: "Les séances s'adaptent à votre groupe : de 2 à 10 copines environ. Au-delà, on en parle ensemble pour organiser ça au mieux.",
+  },
+  {
+    question: "Peut-on faire le shooting EVJF pendant une activité dans l’eau ?",
+    answer: "Oui, en version Aqua : je vous photographie et vous filme depuis l’eau pendant un yoga paddle ou des défis en équipe sur le lac d’Hossegor. L’activité se réserve auprès de Hossegor Lake Paddle (plage du Rey, hossegor-lake-paddle.com).",
   },
   {
     question: "Où se déroule la séance EVJF au Pays Basque ?",
@@ -137,6 +141,28 @@ const ShootingEVJFPaysBasque = () => {
           </div>
         </section>
 
+        {/* AQUA : activité sur le lac d'Hossegor */}
+        <section className="py-16 px-4 bg-card/60">
+          <div className="container mx-auto max-w-5xl grid md:grid-cols-2 gap-10 items-center">
+            <div className="rounded-2xl overflow-hidden shadow-2xl order-2 md:order-1">
+              <img src={aquaImg} alt="EVJF en yoga paddle sur le lac d’Hossegor, photographié depuis l’eau" loading="lazy" width={1600} height={1067} className="w-full h-auto object-cover" />
+            </div>
+            <div className="text-center md:text-left order-1 md:order-2">
+              <Waves className="w-10 h-10 text-hot-pink mx-auto md:mx-0 mb-6" />
+              <h2 className="text-3xl md:text-4xl font-bold mb-6 text-primary">Aussi dans l’eau : yoga paddle à Hossegor</h2>
+              <p className="text-lg text-foreground/70 leading-relaxed mb-4">
+                Envie d’une EVJF plus sportive ou plus zen ? En version Aqua, je vous suis dans l’eau, au caisson, pendant une activité sur le lac d’Hossegor : yoga paddle, défis en équipe, relais paddle ou pirogue hawaïenne.
+              </p>
+              <p className="text-base text-foreground/70 leading-relaxed mb-6">
+                L’activité se réserve auprès de Hossegor Lake Paddle, plage du Rey. Moi, je m’occupe des photos et de la vidéo.
+              </p>
+              <a href="https://www.hossegor-lake-paddle.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-semibold text-primary underline underline-offset-4">
+                Voir les activités de Hossegor Lake Paddle <ExternalLink className="size-4" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        </section>
+
         {/* SECTION 4 + IMAGE */}
         <section className="py-16 px-4">
           <div className="container mx-auto max-w-5xl grid md:grid-cols-2 gap-10 items-center">
@@ -168,7 +194,6 @@ const ShootingEVJFPaysBasque = () => {
                 { src: g1, alt: "EVJF entre copines sur la Grande Plage de Biarritz, rocher en fond" },
                 { src: g2, alt: "Future mariée et sa témoin qui rient face au phare de Biarritz" },
                 { src: g3, alt: "Photo de groupe EVJF en maillot sur la plage du lac d’Hossegor" },
-                { src: g4, alt: "Yoga en paddle pendant un EVJF sur le lac d’Hossegor, photo depuis l’eau" },
                 { src: g5, alt: "Bataille d’eau entre copines au bord du lac d’Hossegor" },
                 { src: g6, alt: "Pause allongée sur les paddles, photo noir et blanc" },
               ].map((img, i) => (

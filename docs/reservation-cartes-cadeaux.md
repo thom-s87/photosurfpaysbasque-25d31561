@@ -111,6 +111,7 @@ Supabase Auth : autoriser `…/admin` comme URL de redirection pour le lien de c
 ## Photos (02/12)
 
 - Thom veut uniquement ses propres photos. 28 images générées supprimées (apnée, longe-côte, paddle, natation en piscine, famille/bébé à l'eau, coucher de soleil, surfeur dans le tube).
-- Apnée, longe-côte, paddle : pas d'image (choix de Thom, activités secondaires) ; page et carte avec une simple invitation à réserver.
+- Apnée, longe-côte : pas d’image (choix de Thom, activités secondaires) ; page et carte avec une simple invitation à réserver.
+- Paddle : photos de Thom au lac d’Hossegor (yoga paddle, pause sur les paddles). EVJF et paddle mentionnent la version Aqua pendant les activités de Hossegor Lake Paddle (plage du Rey, hossegor-lake-paddle.com), activité réservée chez eux.
 - EVJF : 9 photos de Thom (Biarritz + lac d’Hossegor) recadrées en 3:2 et étalonnées pareil (src/assets/evjf), sur les pages EVJF, Groupes, Famille-bébé-groupes et la carte Groupes de l’accueil.
 - Photos encore à remplacer quand Thom les aura : EVG / anniversaire / team (pages EVJF et Groupes illustrées par des photos de surf), bébé nageur, famille dans l'eau.

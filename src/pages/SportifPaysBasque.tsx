@@ -4,6 +4,7 @@ import heroImg from "@/assets/gallery/surfeuse-biarritz.jpg";
 import surfImg from "@/assets/surf-anglet-hero.jpg";
 import bodyImg from "@/assets/gallery/body-surfer-yellow.jpg";
 import natationImg from "@/assets/natation-hero.jpg";
+import paddleImg from "@/assets/evjf/evjf-6.jpg";
 
 const WHATSAPP = "https://wa.me/33695349187?text=" + encodeURIComponent('Bonjour Thom 🌊 Je souhaite réserver une session photo surf / sport d’eau au Pays Basque.');
 const wa = (t: string) => "https://wa.me/33695349187?text=" + encodeURIComponent(t);
@@ -21,7 +22,7 @@ const SportifPaysBasque = () => {
       cards={[
         { title: 'SURF', desc: 'Ta session sur les spots d’Anglet et de la côte.', image: surfImg, alt: 'Surfeur à Anglet', to: '/photographe-surf-anglet', cta: 'Voir le surf' },
         { title: 'BODY SURF', desc: 'Tes vagues sans planche, au ras de l’eau.', image: bodyImg, alt: 'Body surfeur dans une vague', to: '/photographe-body-surf-pays-basque', cta: 'Voir le body surf' },
-        { title: 'PADDLE', desc: 'Balade ou session sur l’eau, au lever du jour.', placeholder: true, to: '/shooting-paddle-pays-basque', cta: 'Voir le paddle' },
+        { title: 'PADDLE', desc: 'Balade, session ou yoga paddle sur le lac d’Hossegor.', image: paddleImg, alt: 'Yoga paddle sur le lac d’Hossegor', to: '/shooting-paddle-pays-basque', cta: 'Voir le paddle' },
         { title: 'NATATION', desc: 'Entraînements, compétitions, vues sous l’eau.', image: natationImg, alt: 'Nageur en action', to: '/photographe-natation-pays-basque', cta: 'Voir la natation' },
         { title: 'LONGE-CÔTE', desc: 'Ton groupe ou ton club en pleine marche aquatique.', placeholder: true, to: '/photographe-longe-cote-pays-basque', cta: 'Voir le longe-côte' },
         { title: 'APNÉE', desc: 'Portraits et immersions dans le bleu basque.', placeholder: true, to: '/photographe-apnee-pays-basque', cta: 'Voir l’apnée' },
